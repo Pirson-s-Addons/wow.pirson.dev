@@ -51,8 +51,8 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 85720,
-		"version": "2.17"
+		"downloads": 86634,
+		"version": "2.18"
 	},
 	{
 		"id": "dq",
@@ -78,8 +78,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 73664,
-		"version": "3.13"
+		"downloads": 77328,
+		"version": "3.17"
 	},
 	{
 		"id": "hn",
@@ -105,8 +105,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 59252,
-		"version": "1.06"
+		"downloads": 60339,
+		"version": "1.07"
 	},
 	{
 		"id": "hb",
@@ -132,8 +132,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 39322,
-		"version": "1.11"
+		"downloads": 41068,
+		"version": "1.12"
 	},
 	{
 		"id": "st",
@@ -159,8 +159,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 18066,
-		"version": "1.13"
+		"downloads": 18270,
+		"version": "1.14"
 	},
 	{
 		"id": "gr",
@@ -186,8 +186,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 14533,
-		"version": "1.06"
+		"downloads": 15103,
+		"version": "1.08"
 	},
 	{
 		"id": "rq",
@@ -221,8 +221,8 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 9570,
-		"version": "1.15"
+		"downloads": 9974,
+		"version": "1.17"
 	},
 	{
 		"id": "tk",
@@ -248,8 +248,8 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 7016,
-		"version": "1.07"
+		"downloads": 7056,
+		"version": "1.08"
 	},
 	{
 		"id": "dr",
@@ -275,7 +275,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 4131,
+		"downloads": 4191,
 		"version": "1.05"
 	},
 	{
@@ -302,7 +302,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 3166,
+		"downloads": 3216,
 		"version": "1.04"
 	},
 	{
@@ -357,7 +357,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 1434,
+		"downloads": 1443,
 		"version": "1.08"
 	},
 	{
@@ -396,7 +396,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 1126,
+		"downloads": 1130,
 		"version": "1.11"
 	},
 	{
@@ -427,8 +427,8 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 806,
-		"version": "1.09"
+		"downloads": 814,
+		"version": "1.10"
 	},
 	{
 		"id": "mh",
@@ -462,7 +462,7 @@
 				"Wrath Classic"
 			]
 		],
-		"downloads": 803,
+		"downloads": 804,
 		"version": "1.11"
 	},
 	{
@@ -493,7 +493,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 720,
+		"downloads": 723,
 		"version": "1.05"
 	},
 	{
@@ -520,8 +520,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 541,
-		"version": "1.05"
+		"downloads": 586,
+		"version": "1.07"
 	},
 	{
 		"id": "er",
@@ -547,7 +547,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 499,
+		"downloads": 515,
 		"version": "1.07"
 	},
 	{
@@ -601,8 +601,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 259,
-		"version": "1.05"
+		"downloads": 282,
+		"version": "1.07"
 	},
 	{
 		"id": "tt",
@@ -628,7 +628,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 195,
+		"downloads": 196,
 		"version": "1.07"
 	},
 	{
@@ -710,7 +710,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 111,
+		"downloads": 123,
 		"version": "1.02"
 	},
 	{
@@ -765,7 +765,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 65,
-		"version": "1.01"
+		"downloads": 99,
+		"version": "1.03"
 	}
 ]
