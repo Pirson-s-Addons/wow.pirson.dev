@@ -51,7 +51,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 86634,
+		"downloads": 89256,
 		"version": "2.18"
 	},
 	{
@@ -78,7 +78,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 77328,
+		"downloads": 80691,
 		"version": "3.17"
 	},
 	{
@@ -105,7 +105,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 60339,
+		"downloads": 61011,
 		"version": "1.07"
 	},
 	{
@@ -132,7 +132,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 41068,
+		"downloads": 44421,
 		"version": "1.12"
 	},
 	{
@@ -159,7 +159,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 18270,
+		"downloads": 19630,
 		"version": "1.14"
 	},
 	{
@@ -186,7 +186,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 15103,
+		"downloads": 15430,
 		"version": "1.08"
 	},
 	{
@@ -221,7 +221,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 9974,
+		"downloads": 10077,
 		"version": "1.17"
 	},
 	{
@@ -248,7 +248,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 7056,
+		"downloads": 7095,
 		"version": "1.08"
 	},
 	{
@@ -275,7 +275,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 4191,
+		"downloads": 4241,
 		"version": "1.05"
 	},
 	{
@@ -302,7 +302,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 3216,
+		"downloads": 3261,
 		"version": "1.04"
 	},
 	{
@@ -357,7 +357,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 1443,
+		"downloads": 1445,
 		"version": "1.08"
 	},
 	{
@@ -396,7 +396,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 1130,
+		"downloads": 1131,
 		"version": "1.11"
 	},
 	{
@@ -427,7 +427,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 814,
+		"downloads": 819,
 		"version": "1.10"
 	},
 	{
@@ -462,7 +462,7 @@
 				"Wrath Classic"
 			]
 		],
-		"downloads": 804,
+		"downloads": 805,
 		"version": "1.11"
 	},
 	{
@@ -493,7 +493,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 723,
+		"downloads": 727,
 		"version": "1.05"
 	},
 	{
@@ -520,7 +520,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 586,
+		"downloads": 618,
 		"version": "1.07"
 	},
 	{
@@ -547,7 +547,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 515,
+		"downloads": 519,
 		"version": "1.07"
 	},
 	{
@@ -601,7 +601,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 282,
+		"downloads": 307,
 		"version": "1.07"
 	},
 	{
@@ -659,6 +659,61 @@
 		"version": "1.08"
 	},
 	{
+		"id": "pr",
+		"slug": "profession-reagents",
+		"name": "Profession Reagents",
+		"repo": "ProfessionReagents",
+		"url": "https://www.curseforge.com/wow/addons/profession-reagents",
+		"cf": 1831424,
+		"color": "#1eff00",
+		"cat": [
+			"Professions",
+			"Profesiones"
+		],
+		"one": [
+			"Which professions use each reagent",
+			"Qué profesiones usan cada componente"
+		],
+		"en": "Which professions use each reagent and at what skill, plus disenchant results.",
+		"es": "Qué profesiones usan cada componente y en qué nivel, y qué da al desencantar.",
+		"clients": [
+			[
+				"Retail",
+				"Retail"
+			],
+			[
+				"WoW Forever",
+				"WoW Forever"
+			],
+			[
+				"MoP Classic",
+				"MoP Classic"
+			],
+			[
+				"Cataclysm Classic",
+				"Cataclysm Classic"
+			],
+			[
+				"Wrath Classic",
+				"Wrath Classic"
+			],
+			[
+				"TBC Classic",
+				"TBC Classic"
+			],
+			[
+				"Classic Era",
+				"Classic Era"
+			],
+			[
+				"Legacy (WoD to Shadowlands)",
+				"Legado (WoD a Shadowlands)"
+			]
+		],
+		"downloads": 124,
+		"version": "1.03"
+	},
+	{
 		"id": "cx",
 		"slug": "chocolate-xp-bar",
 		"name": "Chocolate XP Bar",
@@ -712,60 +767,5 @@
 		],
 		"downloads": 123,
 		"version": "1.02"
-	},
-	{
-		"id": "pr",
-		"slug": "profession-reagents",
-		"name": "Profession Reagents",
-		"repo": "ProfessionReagents",
-		"url": "https://www.curseforge.com/wow/addons/profession-reagents",
-		"cf": 1831424,
-		"color": "#1eff00",
-		"cat": [
-			"Professions",
-			"Profesiones"
-		],
-		"one": [
-			"Which professions use each reagent",
-			"Qué profesiones usan cada componente"
-		],
-		"en": "Which professions use each reagent and at what skill, plus disenchant results.",
-		"es": "Qué profesiones usan cada componente y en qué nivel, y qué da al desencantar.",
-		"clients": [
-			[
-				"Retail",
-				"Retail"
-			],
-			[
-				"WoW Forever",
-				"WoW Forever"
-			],
-			[
-				"MoP Classic",
-				"MoP Classic"
-			],
-			[
-				"Cataclysm Classic",
-				"Cataclysm Classic"
-			],
-			[
-				"Wrath Classic",
-				"Wrath Classic"
-			],
-			[
-				"TBC Classic",
-				"TBC Classic"
-			],
-			[
-				"Classic Era",
-				"Classic Era"
-			],
-			[
-				"Legacy (WoD to Shadowlands)",
-				"Legado (WoD a Shadowlands)"
-			]
-		],
-		"downloads": 99,
-		"version": "1.03"
 	}
 ]
