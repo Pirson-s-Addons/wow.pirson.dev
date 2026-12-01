@@ -51,8 +51,8 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 89256,
-		"version": "2.18"
+		"downloads": 90548,
+		"version": "2.19"
 	},
 	{
 		"id": "dq",
@@ -78,8 +78,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 80691,
-		"version": "3.17"
+		"downloads": 84823,
+		"version": "3.19"
 	},
 	{
 		"id": "hn",
@@ -105,7 +105,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 61011,
+		"downloads": 61665,
 		"version": "1.07"
 	},
 	{
@@ -132,8 +132,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 44421,
-		"version": "1.12"
+		"downloads": 49372,
+		"version": "1.14"
 	},
 	{
 		"id": "st",
@@ -159,8 +159,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 19630,
-		"version": "1.14"
+		"downloads": 20402,
+		"version": "1.15"
 	},
 	{
 		"id": "gr",
@@ -186,7 +186,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 15430,
+		"downloads": 15842,
 		"version": "1.08"
 	},
 	{
@@ -205,8 +205,8 @@
 			"Abandon quests in bulk, in one click",
 			"Abandona misiones en bloque con un clic"
 		],
-		"en": "Abandon or untrack quests in bulk: all, the ones you tick or a whole zone.",
-		"es": "Abandona o deja de seguir misiones: todas, las que marques o las de una zona.",
+		"en": "Abandon or untrack quests in bulk: all, the ones you tick, a zone or a color.",
+		"es": "Abandona o deja de seguir misiones: todas, las marcadas, las de una zona o un color.",
 		"clients": [
 			[
 				"WoW Forever",
@@ -221,8 +221,8 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 10077,
-		"version": "1.17"
+		"downloads": 10495,
+		"version": "1.18"
 	},
 	{
 		"id": "tk",
@@ -248,7 +248,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 7095,
+		"downloads": 7134,
 		"version": "1.08"
 	},
 	{
@@ -275,7 +275,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 4241,
+		"downloads": 4307,
 		"version": "1.05"
 	},
 	{
@@ -302,7 +302,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 3261,
+		"downloads": 3305,
 		"version": "1.04"
 	},
 	{
@@ -357,7 +357,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 1445,
+		"downloads": 1452,
 		"version": "1.08"
 	},
 	{
@@ -396,7 +396,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 1131,
+		"downloads": 1133,
 		"version": "1.11"
 	},
 	{
@@ -427,7 +427,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 819,
+		"downloads": 824,
 		"version": "1.10"
 	},
 	{
@@ -462,7 +462,7 @@
 				"Wrath Classic"
 			]
 		],
-		"downloads": 805,
+		"downloads": 807,
 		"version": "1.11"
 	},
 	{
@@ -493,7 +493,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 727,
+		"downloads": 728,
 		"version": "1.05"
 	},
 	{
@@ -520,7 +520,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 618,
+		"downloads": 696,
 		"version": "1.07"
 	},
 	{
@@ -547,34 +547,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 519,
-		"version": "1.07"
-	},
-	{
-		"id": "lg",
-		"slug": "leave-instance-group",
-		"name": "Leave Instance Group",
-		"repo": "LeaveInstanceGroup",
-		"url": "https://www.curseforge.com/wow/addons/leave-instance-group",
-		"cf": 1349365,
-		"color": "#1eff00",
-		"cat": [
-			"Utility",
-			"Utilidad"
-		],
-		"one": [
-			"Leave instance groups from your portrait",
-			"Sal del grupo de instancia desde el retrato"
-		],
-		"en": "Adds the missing Leave Instance Group option to your portrait menu.",
-		"es": "Añade la opción que falta para salir del grupo de instancia en tu retrato.",
-		"clients": [
-			[
-				"MoP Classic",
-				"MoP Classic"
-			]
-		],
-		"downloads": 308,
+		"downloads": 534,
 		"version": "1.07"
 	},
 	{
@@ -601,7 +574,34 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 307,
+		"downloads": 319,
+		"version": "1.08"
+	},
+	{
+		"id": "lg",
+		"slug": "leave-instance-group",
+		"name": "Leave Instance Group",
+		"repo": "LeaveInstanceGroup",
+		"url": "https://www.curseforge.com/wow/addons/leave-instance-group",
+		"cf": 1349365,
+		"color": "#1eff00",
+		"cat": [
+			"Utility",
+			"Utilidad"
+		],
+		"one": [
+			"Leave instance groups from your portrait",
+			"Sal del grupo de instancia desde el retrato"
+		],
+		"en": "Adds the missing Leave Instance Group option to your portrait menu.",
+		"es": "Añade la opción que falta para salir del grupo de instancia en tu retrato.",
+		"clients": [
+			[
+				"MoP Classic",
+				"MoP Classic"
+			]
+		],
+		"downloads": 308,
 		"version": "1.07"
 	},
 	{
@@ -710,7 +710,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 124,
+		"downloads": 148,
 		"version": "1.03"
 	},
 	{
@@ -765,7 +765,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 123,
+		"downloads": 124,
 		"version": "1.02"
 	}
 ]
