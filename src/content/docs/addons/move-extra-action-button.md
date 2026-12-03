@@ -32,6 +32,8 @@ sidebar:
 
 ## Installation
 
+Install it with the CurseForge app, the Wago app or WowUp, which keep it updated, or by hand:
+
 1. Download the zip from the [latest release](https://github.com/Pirson-s-Addons/MoveExtraActionButton/releases/latest) or from [CurseForge](https://www.curseforge.com/wow/addons/move-extra-action-button).
 2. Extract the `MoveExtraActionButton` folder into:
    - TBC Anniversary: `World of Warcraft/_anniversary_/Interface/AddOns/`

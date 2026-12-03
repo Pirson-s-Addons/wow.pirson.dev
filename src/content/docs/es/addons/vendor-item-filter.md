@@ -40,6 +40,8 @@ sidebar:
 
 ## Instalación
 
+Instálalo con la app de CurseForge, la de Wago o WowUp, que lo mantienen actualizado, o a mano:
+
 1. Descarga el zip de la [última release](https://github.com/Pirson-s-Addons/VendorItemFilter/releases/latest) o de [CurseForge](https://www.curseforge.com/wow/addons/vendor-item-filter).
 2. Extrae la carpeta `VendorItemFilter` en:
    - `World of Warcraft/_classic_/Interface/AddOns/` (Mists of Pandaria Classic)

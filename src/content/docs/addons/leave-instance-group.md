@@ -30,6 +30,8 @@ In Mists of Pandaria Classic the **Leave Instance Group** option does not show u
 
 ## Installation
 
+Install it with the CurseForge app, the Wago app or WowUp, which keep it updated, or by hand:
+
 1. Download the zip from the [latest release](https://github.com/Pirson-s-Addons/LeaveInstanceGroup/releases/latest) or from [CurseForge](https://www.curseforge.com/wow/addons/leave-instance-group).
 2. Extract the `LeaveInstanceGroup` folder into `World of Warcraft/_classic_/Interface/AddOns/`.
 3. Restart WoW and enable the addon.

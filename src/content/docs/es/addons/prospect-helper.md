@@ -22,6 +22,7 @@ Prospect Helper revisa tus bolsas en busca de menas que se puedan prospectar y l
 - La lista se actualiza sola cuando cambian tus bolsas.
 - Ventana movible y con scroll.
 - Botón en el minimapa (LibDBIcon / LibDataBroker).
+- **Mando**: la ventana funciona con mando: la cruceta o el stick izquierdo pasan de un botón a otro, A pulsa, X hace clic derecho, B cierra, el stick derecho y LB/RB desplazan, y una barra bajo la ventana dice qué hace cada botón. A en el botón de prospectar de una mena la prospecta.
 - Traducido a 20 idiomas.
 
 ## Uso
@@ -31,6 +32,8 @@ Prospect Helper revisa tus bolsas en busca de menas que se puedan prospectar y l
 - Marca una mena y pulsa el botón de su lado una vez por cada prospección.
 
 ## Instalación
+
+Instálalo con la app de CurseForge, la de Wago o WowUp, que lo mantienen actualizado, o a mano:
 
 1. Descarga el zip desde la [última release](https://github.com/Pirson-s-Addons/ProspectHelper/releases/latest) o desde [CurseForge](https://www.curseforge.com/wow/addons/prospect-helper).
 2. Extrae la carpeta `ProspectHelper` en:

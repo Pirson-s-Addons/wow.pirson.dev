@@ -94,7 +94,7 @@ Dungeon Quest Atlas lists every **dungeon quest** of **WoW Forever** in a window
 | `/dqa config` | Opens the options |
 | `/dqa mode` | Choose Full Atlas or Adventure Mode |
 | `/dqa runs` | Opens the list of your dungeon runs |
-| `/dqa tracker` | Shows the dungeon run window again if you closed it |
+| `/dqa tracker` | Shows the dungeon run window again if you closed it (or Shift + right-click the minimap button) |
 | `/dqa rolls` | Opens the loot roll history |
 | `/dqa rare` | Shows a test rare alert, to see how it looks |
 | `/dqa rfk` | Opens a dungeon by its shortcut (`stocks`, `gnomer`, `dala`...) |
@@ -112,6 +112,8 @@ Dungeon Quest Atlas lists every **dungeon quest** of **WoW Forever** in a window
 | `/dqa debug` | Debug messages in the chat |
 
 ## Installation
+
+Install it with the CurseForge app, the Wago app or WowUp, which keep it updated, or by hand:
 
 1. Get it from [CurseForge](https://www.curseforge.com/wow/addons/dungeon-quest-atlas) or download the zip from the [latest release](https://github.com/Pirson-s-Addons/DungeonQuestAtlas/releases/latest).
 2. Extract the `DungeonQuestAtlas` folder into `World of Warcraft/_forever_/Interface/AddOns/`.
@@ -168,10 +170,16 @@ if api and api.version == 1 then
     api.GetItemSources(itemID)        -- { { who, where, chance } | { quest, where }, ... } who drops it
     api.GetQuestPlaces(questID, "starts") -- { { name, mapID, x, y }, ... } quest giver ("ends": turn-in)
     api.GetRuns()                     -- { { key, name, started, duration, finished, deaths, bosses, loot, needs, party }, ... } your runs, newest first
+    api.EvaluateItem(link)            -- { pct, gain, empty, upgrade, blocked, lowerArmor, against } does the item upgrade you (Loot Advisor)
+    api.GetUpgradeAdvice(link)        -- { me, members = { { name, class, result } }, unknown } who in your group it upgrades most
 end
 ```
 
 `status` is one of `api.STATUS`: `AVAILABLE`, `IN_LOG`, `READY`, `COMPLETED`, `BLOCKED`. The `DungeonQuestAtlas` global is the addon's internal namespace: it is not stable, use the API.
+
+:::caution
+**Dungeon locator:** the way this addon finds your position, floor and group on the dungeon maps (its code, calibration and stair data, and the party messages) is not free to use. Any addon that copies, ports or reworks it from this code will be reported to the sites that host it. If you want to use it, [open an issue](https://github.com/Pirson-s-Addons/DungeonQuestAtlas/issues) first and we will reach an agreement. See [LICENSE](https://github.com/Pirson-s-Addons/DungeonQuestAtlas/blob/main/LICENSE).
+:::
 
 ### Where the data comes from
 

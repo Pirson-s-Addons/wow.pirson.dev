@@ -36,6 +36,8 @@ sidebar:
 - **Party sharing**: group members with GatherRadar see the nodes you find, and you see theirs, live.
 - **Session panel**: nodes gathered and materials obtained, with icons, totals and per hour.
 - **Works in your language**: herbs, ore, treasure and fishing pools are recognized by their in-game name in every official language; nodes new to Forever are learned as you gather.
+- **Tracking alert and button**: when Find Herbs or Find Minerals is off, a warning shows at login or after dying, and a button turns it back on with one click. Unlock it to drag it anywhere, use the sliders in Options > General, or Shift + drag it even while locked.
+- **Profession Reagents** (optional): with [Profession Reagents](/addons/profession-reagents/) installed, hovering an ore vein or herb shows what it can give and how often, in every game language.
 - Settings in the game's own **Options → AddOns** panel, 20 languages, no libraries.
 
 ## Usage
@@ -46,6 +48,8 @@ sidebar:
 - **Options → AddOns → GatherRadar → Data**: saved nodes, duplicates, import (choose the kinds), delete and forget everything.
 
 ## Installation
+
+Install it with the CurseForge app, the Wago app or WowUp, which keep it updated, or by hand:
 
 1. Download the zip from [CurseForge](https://www.curseforge.com/wow/addons/gather-radar) or the [latest release](https://github.com/Pirson-s-Addons/GatherRadar/releases/latest).
 2. Extract the `GatherRadar` folder into `World of Warcraft/_forever_/Interface/AddOns/`.

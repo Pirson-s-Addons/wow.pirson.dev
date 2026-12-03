@@ -50,6 +50,7 @@ sidebar:
 - **Paid** button on every debt: it does not delete anything, it asks the other player to confirm. The debt leaves both ledgers only when they type `/ttt accept paid`; with `/ttt cancel paid` it stays in both.
 - Minimap icon: left click opens the Ledger, right click shows or hides the board.
 - **Options → AddOns → Azeroth TicTacToe**: an About page with the rules, links and commands, and a **General** page with minimap button, sounds, accept challenges and board size.
+- **Gamepad**: the board and the Goblin Ledger work with a gamepad. D-pad or left stick moves between buttons, A clicks, X right-clicks, B closes, the right stick and LB/RB scroll, and a bar under the window shows what each button does.
 - Translated into 20 languages.
 
 ## Usage
@@ -63,6 +64,8 @@ Commands follow your client's language (for example `/ttt aceptar` in Spanish); 
 - `/ttt accept paid` / `/ttt cancel paid` confirms or denies that a debt has been paid.
 
 ## Installation
+
+Install it with the CurseForge app, the Wago app or WowUp, which keep it updated, or by hand:
 
 Install it from [CurseForge](https://www.curseforge.com/wow/addons/azeroth-tic-tac-toe), or by hand:
 

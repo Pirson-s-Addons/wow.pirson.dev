@@ -33,6 +33,8 @@ El valor y el porcentaje van cada uno donde quieras: **izquierda**, **centro** o
 - Solo al pasar el ratón, por marco: oculta el texto hasta que pases por la barra, con su formato y posición.
 - Cada marco se activa o desactiva por separado: desactivado, vuelve al comportamiento de Blizzard.
 - Por marco y por barra: valor (completo, abreviado, solo el actual u oculto), porcentaje (sí o no) y la posición de cada uno: izquierda, centro, derecha, fuera a la izquierda o fuera a la derecha.
+- Por marco y por barra: la fuente de sus textos. La lista tiene las fuentes del juego, Goodmountain (incluida) y las que añadan otros addons con LibSharedMedia (SharedMedia, Details, ElvUI...), cada una escrita con su propio aspecto, y su tamaño.
+- **Aplicar a...**: copia los ajustes de un marco en los marcos que marques, de un clic.
 - Texto opcional en las barras de poder (activado por defecto). Si lo desactivas, esas barras vuelven al comportamiento de Blizzard.
 - El texto se oculta cuando no hay unidad o está muerta, así nunca tapa el "Muerto" del propio juego.
 - Ligero, sin librerías. Los ajustes están en el panel del propio juego: **Opciones → AddOns**.
@@ -43,6 +45,8 @@ El valor y el porcentaje van cada uno donde quieras: **izquierda**, **centro** o
 - **Opciones → AddOns → Health Bar Text Forever → General**: eliges un marco, lo activas o desactivas y configuras sus barras de vida y de poder; además, "Mostrar en las barras de poder".
 
 ## Instalación
+
+Instálalo con la app de CurseForge, la de Wago o WowUp, que lo mantienen actualizado, o a mano:
 
 1. Descarga el zip de la [última release](https://github.com/Pirson-s-Addons/HealthBarTextForever/releases/latest).
 2. Extrae la carpeta `HealthBarTextForever` en `World of Warcraft/_forever_/Interface/AddOns/`.

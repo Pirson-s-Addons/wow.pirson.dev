@@ -22,6 +22,7 @@ Prospect Helper scans your bags for prospectable ores and lists them in a small 
 - The list refreshes automatically as your bags change.
 - Movable, scrollable window.
 - Minimap button (LibDBIcon / LibDataBroker).
+- **Gamepad**: the window works with a gamepad. D-pad or left stick moves between buttons, A clicks, X right-clicks, B closes, the right stick and LB/RB scroll, and a bar under the window shows what each button does. A on an ore's prospect button prospects it.
 - Translated into 20 languages.
 
 ## Usage
@@ -31,6 +32,8 @@ Prospect Helper scans your bags for prospectable ores and lists them in a small 
 - Tick an ore, then click the button next to it once per prospect.
 
 ## Installation
+
+Install it with the CurseForge app, the Wago app or WowUp, which keep it updated, or by hand:
 
 1. Download the zip from the [latest release](https://github.com/Pirson-s-Addons/ProspectHelper/releases/latest) or from [CurseForge](https://www.curseforge.com/wow/addons/prospect-helper).
 2. Extract the `ProspectHelper` folder into:

@@ -19,15 +19,20 @@ sidebar:
 - Una **casilla** junto a cada misión para marcarla.
 - Botones **Seleccionar todas** / **Deseleccionar todas**.
 - **Abandonar seleccionadas** abandona solo las misiones marcadas; **Abandonar todas** abandona todas las del registro. Los dos piden confirmación antes.
+- **Seleccionar zona** (WoW Forever): elige una zona de la lista para marcar todas sus misiones y luego pulsa **Abandonar seleccionadas**.
+- **Seleccionar por color** (WoW Forever): marca todas las misiones de un color de dificultad (gris, verde, amarillo, naranja, rojo), con su rango de niveles.
+- **Seguimiento** (WoW Forever): sigue o deja de seguir todas las misiones de golpe, o zona a zona, con el seguimiento de misiones del propio juego. Las misiones entran o salen de una en una, así ves el rastreador llenarse o vaciarse.
 - Cada misión abandonada aparece en el chat.
 - Funciona en el registro de misiones clásico (TBC Anniversary, Mists) y en el del mapa del mundo (WoW Forever). Traducido a 20 idiomas.
 
 ## Uso
 
 - Abre el registro de misiones (`L`), marca las que quieras quitar y pulsa **Abandonar seleccionadas**, o pulsa **Abandonar todas**.
-- No tiene comandos ni ajustes.
+- En WoW Forever los botones van en una barra fina bajo el registro, de su mismo ancho (cabe en mapas reducidos como Leatrix Maps): **Seleccionar** abre un menú en dos secciones, Selección (Seleccionar todas, Deseleccionar todas, Seleccionar zona, Seleccionar por color) y Organizar (Seguimiento, y Plegar todo o Desplegar todo según el registro), más Abandonar todas; **Abandonar (N)** abandona las misiones marcadas.
 
 ## Instalación
+
+Instálalo con la app de CurseForge, la de Wago o WowUp, que lo mantienen actualizado, o a mano:
 
 1. Descarga el zip de la [última release](https://github.com/Pirson-s-Addons/RemoveQuestie/releases/latest) o de [CurseForge](https://www.curseforge.com/wow/addons/remove-questie).
 2. Extrae la carpeta `RemoveQuestie` en la carpeta AddOns de tu versión del juego:

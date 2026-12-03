@@ -37,6 +37,8 @@ It works with **every seal in WoW Forever**: Seal of Fury, Command, Righteousnes
 
 ## Installation
 
+Install it with the CurseForge app, the Wago app or WowUp, which keep it updated, or by hand:
+
 1. Download the zip from the [latest release](https://github.com/Pirson-s-Addons/SealTimersForever/releases/latest).
 2. Extract the `SealTimersForever` folder into `World of Warcraft/_forever_/Interface/AddOns/`.
 3. Restart WoW and enable the addon.

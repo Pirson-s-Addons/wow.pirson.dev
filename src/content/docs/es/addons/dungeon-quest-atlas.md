@@ -94,7 +94,7 @@ Dungeon Quest Atlas reúne todas las **misiones de mazmorra** de **WoW Forever**
 | `/dqa config` | Abre las opciones |
 | `/dqa mode` | Elige Atlas completo o Modo aventura |
 | `/dqa runs` | Abre la lista de tus partidas de mazmorra |
-| `/dqa tracker` | Vuelve a mostrar la ventana de la partida si la cerraste |
+| `/dqa tracker` | Vuelve a mostrar la ventana de la partida si la cerraste (o Mayús + clic derecho en el botón del minimapa) |
 | `/dqa rolls` | Abre el historial de tiradas de botín |
 | `/dqa rare` | Enseña un aviso de raro de prueba, para ver cómo queda |
 | `/dqa rfk` | Abre una mazmorra por su atajo (`stocks`, `gnomer`, `dala`...) |
@@ -112,6 +112,8 @@ Dungeon Quest Atlas reúne todas las **misiones de mazmorra** de **WoW Forever**
 | `/dqa debug` | Mensajes de depuración en el chat |
 
 ## Instalación
+
+Instálalo con la app de CurseForge, la de Wago o WowUp, que lo mantienen actualizado, o a mano:
 
 1. Consíguelo en [CurseForge](https://www.curseforge.com/wow/addons/dungeon-quest-atlas) o descarga el zip de la [última release](https://github.com/Pirson-s-Addons/DungeonQuestAtlas/releases/latest).
 2. Extrae la carpeta `DungeonQuestAtlas` en `World of Warcraft/_forever_/Interface/AddOns/`.
@@ -168,10 +170,16 @@ if api and api.version == 1 then
     api.GetItemSources(itemID)        -- { { who, where, chance } | { quest, where }, ... } quién lo suelta
     api.GetQuestPlaces(questID, "starts") -- { { name, mapID, x, y }, ... } quién da la misión ("ends": dónde se entrega)
     api.GetRuns()                     -- { { key, name, started, duration, finished, deaths, bosses, loot, needs, party }, ... } tus partidas, la más reciente primero
+    api.EvaluateItem(link)            -- { pct, gain, empty, upgrade, blocked, lowerArmor, against } si el objeto te mejora (Loot Advisor)
+    api.GetUpgradeAdvice(link)        -- { me, members = { { name, class, result } }, unknown } a quién del grupo mejora más
 end
 ```
 
 `status` es uno de `api.STATUS`: `AVAILABLE`, `IN_LOG`, `READY`, `COMPLETED`, `BLOCKED`. El global `DungeonQuestAtlas` es el namespace interno del addon: no es estable, usa la API.
+
+:::caution
+**Localizador de mazmorras:** la forma en que este addon encuentra tu posición, tu planta y a tu grupo en los mapas de mazmorra (su código, los datos de calibración y de escaleras, y los mensajes al grupo) no es de uso libre. Cualquier addon que lo copie, lo porte o lo rehaga a partir de este código será reportado a las webs que lo alojen. Si quieres usarlo, [abre un issue](https://github.com/Pirson-s-Addons/DungeonQuestAtlas/issues) primero y llegaremos a un acuerdo. Consulta la [LICENSE](https://github.com/Pirson-s-Addons/DungeonQuestAtlas/blob/main/LICENSE).
+:::
 
 ### De dónde salen los datos
 

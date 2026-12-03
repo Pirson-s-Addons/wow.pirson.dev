@@ -48,6 +48,7 @@ sidebar:
 - Classic emoticons (`:)`, `:D`, `<3`...) converted too, without touching links or URLs.
 - Reaction wheel that looks and works like the game's own **Ping Wheel**: hold **the key you choose** (keyboard, combination or mouse button), point the mouse towards a reaction and release; release on the center X to cancel. Pages of 4 reactions (one per 4 reaction images), switched with the mouse wheel or a key of your choice, all of them chosen by you.
 - Settings live in the game's own **Options → AddOns** panel: sizes, what to convert, the wheel key, the wheel reactions and the height of your own reaction.
+- **Gamepad**: the emoji panel works with a gamepad. D-pad or left stick moves between buttons, A clicks, X right-clicks, B closes, the right stick and LB/RB scroll, and a bar under the window shows what each button does.
 - Lightweight, no libraries.
 
 ## Usage
@@ -58,6 +59,8 @@ sidebar:
 - **Other players'** reactions appear above their nameplate. If you don't use friendly nameplates, the addon turns them on only while the reaction lasts and puts them back as they were. *Hide reactions* hides other players' reactions, and then the addon never touches nameplates.
 
 ## Installation
+
+Install it with the CurseForge app, the Wago app or WowUp, which keep it updated, or by hand:
 
 1. Download the zip from [CurseForge](https://www.curseforge.com/wow/addons/emoji-react) or the [latest release](https://github.com/Pirson-s-Addons/EmojiReact/releases/latest).
 2. Extract the `EmojiReact` folder into `World of Warcraft/_forever_/Interface/AddOns/`.

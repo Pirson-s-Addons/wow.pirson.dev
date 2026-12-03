@@ -34,6 +34,8 @@ Plugin de [HandyNotes](https://www.curseforge.com/wow/addons/handynotes) que mar
 
 ## Instalación
 
+Instálalo con la app de CurseForge, la de Wago o WowUp, que lo mantienen actualizado, o a mano:
+
 1. Descarga el zip de la [última release](https://github.com/Pirson-s-Addons/HandyNotes_DungeonRaidLocations-Forever/releases/latest) o de [CurseForge](https://www.curseforge.com/wow/addons/handynotes-dungeon-raid-locations-forever).
 2. Extrae la carpeta `HandyNotes_DungeonRaidLocations-Forever` en `World of Warcraft/_forever_/Interface/AddOns/`.
 3. Reinicia WoW y activa el addon.

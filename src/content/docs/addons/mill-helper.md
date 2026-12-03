@@ -22,6 +22,7 @@ Mill Helper scans your bags for millable herbs and lists them in a small window.
 - The list refreshes automatically as your bags change.
 - Movable, scrollable window.
 - Minimap button (LibDBIcon / LibDataBroker).
+- **Gamepad**: the window works with a gamepad. D-pad or left stick moves between buttons, A clicks, X right-clicks, B closes, the right stick and LB/RB scroll, and a bar under the window shows what each button does. A on a herb's mill button mills it.
 - Translated into 20 languages.
 
 ## Usage
@@ -31,6 +32,8 @@ Mill Helper scans your bags for millable herbs and lists them in a small window.
 - Tick an herb, then click the button next to it once per mill.
 
 ## Installation
+
+Install it with the CurseForge app, the Wago app or WowUp, which keep it updated, or by hand:
 
 1. Download the zip from the [latest release](https://github.com/Pirson-s-Addons/MillHelper/releases/latest) or from [CurseForge](https://www.curseforge.com/wow/addons/mill-helper).
 2. Extract the `MillHelper` folder into `World of Warcraft/_classic_/Interface/AddOns/` (Mists, Cataclysm and Wrath Classic all use `_classic_`).

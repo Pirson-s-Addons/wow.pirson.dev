@@ -39,10 +39,13 @@ WoW Translator reads incoming chat messages and adds the meaning of WoW jargon n
 - `/wt search <word>` — look up a translation directly.
 - `/wt en <text>` — compose a message in English.
 - `/wt` — list the commands.
+- `/wtr` and `/wowtranslator` work exactly like `/wt` (handy if another addon also uses `/wt`).
 
 The options panel has General (enable, colour, target language, slang in other languages, test and reset buttons), Categories, Expansions, Chat Channels, Ignored Words and Help.
 
 ## Installation
+
+Install it with the CurseForge app, the Wago app or WowUp, which keep it updated, or by hand:
 
 1. Download the zip from the [latest release](https://github.com/Pirson-s-Addons/WoW-Translator/releases/latest) or from [CurseForge](https://www.curseforge.com/wow/addons/wow-translator).
 2. Extract the `WoWTranslator` folder into the `Interface/AddOns/` folder of your game version:

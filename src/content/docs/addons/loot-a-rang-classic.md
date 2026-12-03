@@ -26,6 +26,8 @@ sidebar:
 
 ## Installation
 
+Install it with the CurseForge app, the Wago app or WowUp, which keep it updated, or by hand:
+
 1. Download the zip from the [latest release](https://github.com/Pirson-s-Addons/Loot-A-Rang-Classic/releases/latest) or from [CurseForge](https://www.curseforge.com/wow/addons/loot-a-rang-classic).
 2. Extract the `LootARangClassic` folder into `World of Warcraft/_classic_/Interface/AddOns/`.
 3. Restart WoW and enable the addon.

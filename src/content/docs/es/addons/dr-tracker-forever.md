@@ -23,6 +23,12 @@ WoW Forever oculta el registro de combate a los addons y su propio sistema de DR
 el DR se cuenta con **tus lanzamientos y los de tu grupo**, los fallos e inmunidades que da el juego y
 los efectos que el juego deja ver (fuera de combate, todos).
 
+Los controles se agrupan en categorías de DR como en WoW Classic. **Golpe en los riñones**, **Choque de
+Escarcha** y **Control mental** tienen su propio DR; los aturdimientos y raíces de talentos y armas
+(Impacto, Especialización en mazas, Seccionar mejorado...) se cuentan aparte de los normales; Disparo de
+dispersión cuenta como incapacitación. Ceguera, Expulsar no-muertos, Encadenar no-muerto, los
+silencios y Desarmar no se muestran: en Classic no tienen DR.
+
 ## Comandos
 
 - `/drf` — opciones

@@ -25,11 +25,13 @@ Highlights the next spell of your rotation on your action bar, for the 9 classes
 ## Features
 
 - Glows the spell on the Blizzard action bars (stance bar included: paladin auras, warrior stances, druid forms, stealth) and shows it in a movable icon.
+- The icon shows the **key** of the recommended spell; icon size, key size and where the key goes are set in *Options > General*, with a preview.
 - Picks the rotation from the talent tree where you spent the most points.
 - **Your own rotation**: in *Options > AddOns > Rotation Guide > My rotation* (or `/rg editor`) create per-tree profiles with the spells in your spellbook, order them and choose when each one is used. **Export** gives you a code to share; **Import** saves a friend's code as a new profile without touching yours, and you can switch profiles any time.
 - Only suggests spells you know, picking your highest rank.
 - Works around Forever's hidden combat data: it tracks your own DoTs, buffs and totems from your casts.
 - **Heal warning**: when your health drops below a threshold (40 % by default), your self-heal or defensive (Flash Heal, Evasion, Shield Wall...) covers the icon and glows red on your bar. Health is hidden from addons in Forever, so the game itself decides when it shows: the addon never reads your health.
+- **Gamepad**: the import and export window works with a gamepad; its help bar and shortcuts only appear while a gamepad is in use.
 - **Adapts to the situation**: long buffs, weapon imbues and your pet before the pull; big cooldowns saved for elites and bosses; tank trees play their damage tree when solo; AoE, melee/ranged, stealth and shapeshift aware.
 
 ## Commands
@@ -46,6 +48,8 @@ Highlights the next spell of your rotation on your action bar, for the 9 classes
 | `/rg editor` | Opens the rotation and profile editor |
 
 ## Installation
+
+Install it with the CurseForge app, the Wago app or WowUp, which keep it updated, or by hand:
 
 1. Get it from [CurseForge](https://www.curseforge.com/wow/addons/rotation-guide) or download the zip from the [latest release](https://github.com/Pirson-s-Addons/RotationGuide/releases/latest).
 2. Extract the `RotationGuide` folder into the `Interface/AddOns/` folder of your WoW Forever installation.

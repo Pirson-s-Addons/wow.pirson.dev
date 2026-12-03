@@ -32,6 +32,8 @@ En Mists of Pandaria Classic la opción para **abandonar el grupo de instancia**
 
 ## Instalación
 
+Instálalo con la app de CurseForge, la de Wago o WowUp, que lo mantienen actualizado, o a mano:
+
 1. Descarga el zip de la [última release](https://github.com/Pirson-s-Addons/LeaveInstanceGroup/releases/latest) o de [CurseForge](https://www.curseforge.com/wow/addons/leave-instance-group).
 2. Extrae la carpeta `LeaveInstanceGroup` en `World of Warcraft/_classic_/Interface/AddOns/`.
 3. Reinicia el juego y activa el addon.

@@ -50,6 +50,7 @@ sidebar:
 - Botón **Pagado** en cada deuda: no borra nada, pide al otro jugador que lo confirme. La deuda sale de los dos libros solo cuando el otro escribe `/ttt aceptar pagado`; con `/ttt cancelar pagado` se queda en los dos.
 - Icono de minimapa: clic izquierdo abre el Libro de cuentas, clic derecho muestra u oculta el tablero.
 - **Opciones → AddOns → Azeroth TicTacToe**: página Acerca de con las reglas, enlaces y comandos, y página **General** con botón del minimapa, sonidos, aceptar retos y tamaño del tablero.
+- **Mando**: el tablero y el Libro de cuentas goblin funcionan con mando: la cruceta o el stick izquierdo pasan de un botón a otro, A pulsa, X hace clic derecho, B cierra, el stick derecho y LB/RB desplazan, y una barra bajo la ventana dice qué hace cada botón.
 - Traducido a 20 idiomas.
 
 ## Uso
@@ -63,6 +64,8 @@ Los comandos van en el idioma de tu cliente; los de inglés (`accept`, `cancel`,
 - `/ttt aceptar pagado` / `/ttt cancelar pagado` confirma o niega que una deuda se ha pagado.
 
 ## Instalación
+
+Instálalo con la app de CurseForge, la de Wago o WowUp, que lo mantienen actualizado, o a mano:
 
 Instálalo desde [CurseForge](https://www.curseforge.com/wow/addons/azeroth-tic-tac-toe), o a mano:
 

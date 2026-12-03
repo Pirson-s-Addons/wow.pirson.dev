@@ -23,6 +23,12 @@ WoW Forever hides the combat log from addons and its own DR system is switched o
 counted from **your casts and your group's**, the misses and immunities the game reports, and the
 effects the game lets addons see (all of them out of combat).
 
+Crowd control is grouped into DR categories like in WoW Classic. **Kidney Shot**, **Frost Shock** and
+**Mind Control** have their own DR; stuns and roots from talents and weapons (Impact, Mace
+Specialization, Improved Hamstring...) are tracked apart from the regular ones; Scatter Shot counts as
+an incapacitate. Blind, Turn Undead, Shackle Undead, silences and Disarm are not shown: they have no DR
+in Classic.
+
 ## Commands
 
 - `/drf` — settings

@@ -37,6 +37,8 @@ Funciona con **todos los sellos de WoW Forever**: Sello de Furia, de Orden, de R
 
 ## Instalación
 
+Instálalo con la app de CurseForge, la de Wago o WowUp, que lo mantienen actualizado, o a mano:
+
 1. Descarga el zip de la [última release](https://github.com/Pirson-s-Addons/SealTimersForever/releases/latest).
 2. Extrae la carpeta `SealTimersForever` en `World of Warcraft/_forever_/Interface/AddOns/`.
 3. Reinicia el juego y activa el addon.

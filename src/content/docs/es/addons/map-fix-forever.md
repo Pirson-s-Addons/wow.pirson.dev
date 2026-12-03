@@ -35,6 +35,8 @@ En WoW Forever (1.60.1), los mapas nuevos (mapa del mundo, Kalimdor, Durotar, Is
 
 ## Instalación
 
+Instálalo con la app de CurseForge, la de Wago o WowUp, que lo mantienen actualizado, o a mano:
+
 1. Descarga el zip de la [última release](https://github.com/Pirson-s-Addons/MapFixForever/releases/latest).
 2. Extrae la carpeta `MapFixForever` en `World of Warcraft/_forever_/Interface/AddOns/`.
 3. Reinicia el juego y activa el addon.

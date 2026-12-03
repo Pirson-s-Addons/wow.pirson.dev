@@ -48,6 +48,7 @@ sidebar:
 - También convierte los emoticonos clásicos (`:)`, `:D`, `<3`...) sin tocar enlaces ni URLs.
 - Rueda de reacciones igual que la **Ping Wheel** del propio juego: mantén **la tecla que tú elijas** (tecla, combinación o botón del ratón), apunta con el ratón hacia una reacción y suelta; soltando en la X del centro se cancela. Páginas de 4 reacciones (una por cada 4 imágenes de reacción) que cambias con la rueda del ratón o con la tecla que elijas, todas elegidas por ti.
 - Los ajustes están en el panel del propio juego, **Opciones → AddOns**: tamaños, qué convertir, la tecla de la rueda, sus reacciones y la altura de tu propia reacción.
+- **Mando**: el panel de emojis funciona con mando: la cruceta o el stick izquierdo pasan de un botón a otro, A pulsa, X hace clic derecho, B cierra, el stick derecho y LB/RB desplazan, y una barra bajo la ventana dice qué hace cada botón.
 - Ligero, sin librerías.
 
 ## Uso
@@ -58,6 +59,8 @@ sidebar:
 - Las reacciones de **los demás** salen encima de su placa de nombre. Si no usas placas amistosas, el addon las enciende solo lo que dura la reacción y luego las deja como estaban. *Ocultar reacciones* oculta las de los demás, y entonces el addon no toca las placas.
 
 ## Instalación
+
+Instálalo con la app de CurseForge, la de Wago o WowUp, que lo mantienen actualizado, o a mano:
 
 1. Descarga el zip de [CurseForge](https://www.curseforge.com/wow/addons/emoji-react) o de la [última release](https://github.com/Pirson-s-Addons/EmojiReact/releases/latest).
 2. Extrae la carpeta `EmojiReact` en `World of Warcraft/_forever_/Interface/AddOns/`.

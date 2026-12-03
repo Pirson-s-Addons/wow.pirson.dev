@@ -25,11 +25,13 @@ Resalta en tu barra de acción el siguiente hechizo de tu rotación, para las 9 
 ## Funciones
 
 - Hace brillar el hechizo en las barras de Blizzard (también la de posturas: auras de paladín, posturas de guerrero, formas de druida, sigilo) y lo muestra en un icono que puedes mover.
+- El icono muestra la **tecla** del hechizo recomendado; el tamaño del icono, el de la tecla y dónde va se eligen en *Opciones > General*, con una vista previa.
 - Elige la rotación de la rama de talentos donde tienes más puntos.
 - **Tu propia rotación**: en *Opciones > AddOns > Rotation Guide > Mi rotación* (o `/rg editor`) creas perfiles por rama con los hechizos de tu libro, los ordenas y eliges cuándo se usa cada uno. **Exportar** te da un código para compartirlo; **Importar** guarda el de un amigo como un perfil nuevo sin tocar el tuyo, y cambias de perfil cuando quieras.
 - Solo propone hechizos que conoces, y siempre el rango más alto.
 - Esquiva los datos de combate ocultos de Forever: lleva la cuenta de tus DoTs, buffs y tótems a partir de lo que lanzas.
 - **Aviso de cura**: cuando tu vida baja de un umbral (40 % por defecto), tu cura o defensivo propio (Destello de luz, Evasión, Muro de escudo...) tapa el icono y brilla en rojo en tu barra. En Forever la vida está oculta para los addons, así que es el propio juego el que decide cuándo se ve: el addon nunca lee tu vida.
+- **Mando**: la ventana de importar y exportar funciona con mando; su barra de ayuda y sus atajos solo salen mientras usas el mando.
 - **Se adapta a la situación**: buffs largos, encantamientos de arma y mascota antes de pelear; cooldowns grandes guardados para élites y jefes; las ramas de tanque usan la de daño cuando vas solo; tiene en cuenta área, melee/distancia, sigilo y formas.
 
 ## Comandos
@@ -46,6 +48,8 @@ Resalta en tu barra de acción el siguiente hechizo de tu rotación, para las 9 
 | `/rg editor` | Abre el editor de rotaciones y perfiles |
 
 ## Instalación
+
+Instálalo con la app de CurseForge, la de Wago o WowUp, que lo mantienen actualizado, o a mano:
 
 1. Consíguelo en [CurseForge](https://www.curseforge.com/wow/addons/rotation-guide) o descarga el zip de la [última release](https://github.com/Pirson-s-Addons/RotationGuide/releases/latest).
 2. Extrae la carpeta `RotationGuide` en la carpeta `Interface/AddOns/` de tu instalación de WoW Forever.

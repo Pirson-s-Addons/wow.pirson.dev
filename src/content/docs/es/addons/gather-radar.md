@@ -36,6 +36,8 @@ sidebar:
 - **Compartir con el grupo**: tus compañeros con GatherRadar ven los nodos que encuentras, y tú los suyos, en vivo.
 - **Panel de sesión**: nodos recogidos y materiales conseguidos, con iconos, total y por hora.
 - **Funciona en tu idioma**: hierbas, menas, tesoros y bancos de peces se reconocen por su nombre del juego en todos los idiomas oficiales; los nodos nuevos de Forever se aprenden al recoger.
+- **Aviso y botón de rastreo**: si Buscar hierbas o Buscar minerales está apagado, te avisa al entrar o al morir, y un botón lo vuelve a activar con un clic. Desbloquéalo para arrastrarlo a cualquier punto, usa los deslizadores de Opciones > General, o arrástralo con Mayús incluso bloqueado.
+- **Profession Reagents** (opcional): con [Profession Reagents](/es/addons/profession-reagents/) instalado, al pasar el ratón por una veta o una hierba ves qué puede dar y con qué frecuencia, en cualquier idioma del juego.
 - Opciones en el propio panel del juego **Opciones → AddOns**, 20 idiomas, sin librerías.
 
 ## Uso
@@ -46,6 +48,8 @@ sidebar:
 - **Opciones → AddOns → GatherRadar → Datos**: nodos guardados, duplicados, importar (eligiendo los tipos), borrar y olvidar todo.
 
 ## Instalación
+
+Instálalo con la app de CurseForge, la de Wago o WowUp, que lo mantienen actualizado, o a mano:
 
 1. Descarga el zip de [CurseForge](https://www.curseforge.com/wow/addons/gather-radar) o de la [última versión](https://github.com/Pirson-s-Addons/GatherRadar/releases/latest).
 2. Extrae la carpeta `GatherRadar` en `World of Warcraft/_forever_/Interface/AddOns/`.

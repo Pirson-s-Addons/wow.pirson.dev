@@ -36,6 +36,8 @@ sidebar:
 
 ## Installation
 
+Install it with the CurseForge app, the Wago app or WowUp, which keep it updated, or by hand:
+
 1. Download the zip from the [latest release](https://github.com/Pirson-s-Addons/Cursor-Glow-RGB/releases/latest) or from [CurseForge](https://www.curseforge.com/wow/addons/cursor-glow-rgb).
 2. Extract the `RGBCursor` folder into the AddOns folder of your game version:
    - Retail: `World of Warcraft/_retail_/Interface/AddOns/`
