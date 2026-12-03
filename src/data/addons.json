@@ -51,7 +51,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 90548,
+		"downloads": 91332,
 		"version": "2.19"
 	},
 	{
@@ -78,7 +78,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 84823,
+		"downloads": 86824,
 		"version": "3.19"
 	},
 	{
@@ -105,7 +105,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 61665,
+		"downloads": 62025,
 		"version": "1.07"
 	},
 	{
@@ -132,7 +132,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 49372,
+		"downloads": 53393,
 		"version": "1.14"
 	},
 	{
@@ -159,7 +159,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 20402,
+		"downloads": 20677,
 		"version": "1.15"
 	},
 	{
@@ -186,7 +186,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 15842,
+		"downloads": 16075,
 		"version": "1.08"
 	},
 	{
@@ -221,7 +221,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 10495,
+		"downloads": 10618,
 		"version": "1.18"
 	},
 	{
@@ -248,7 +248,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 7134,
+		"downloads": 7172,
 		"version": "1.08"
 	},
 	{
@@ -275,7 +275,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 4307,
+		"downloads": 4347,
 		"version": "1.05"
 	},
 	{
@@ -302,7 +302,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 3305,
+		"downloads": 3337,
 		"version": "1.04"
 	},
 	{
@@ -357,7 +357,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 1452,
+		"downloads": 1457,
 		"version": "1.08"
 	},
 	{
@@ -427,7 +427,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 824,
+		"downloads": 829,
 		"version": "1.10"
 	},
 	{
@@ -462,8 +462,35 @@
 				"Wrath Classic"
 			]
 		],
-		"downloads": 807,
+		"downloads": 810,
 		"version": "1.11"
+	},
+	{
+		"id": "rg",
+		"slug": "rotation-guide",
+		"name": "Rotation Guide",
+		"repo": "RotationGuide",
+		"url": "https://www.curseforge.com/wow/addons/rotation-guide",
+		"cf": 1806190,
+		"color": "#1eff00",
+		"cat": [
+			"Combat",
+			"Combate"
+		],
+		"one": [
+			"Your class rotation, all 27 specs",
+			"La rotación de tu clase, 27 especializaciones"
+		],
+		"en": "Your class rotation on WoW Forever, for all 27 specs.",
+		"es": "La rotación de tu clase en WoW Forever, para las 27 especializaciones.",
+		"clients": [
+			[
+				"WoW Forever",
+				"WoW Forever"
+			]
+		],
+		"downloads": 770,
+		"version": "1.07"
 	},
 	{
 		"id": "ea",
@@ -493,35 +520,8 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 728,
+		"downloads": 729,
 		"version": "1.05"
-	},
-	{
-		"id": "rg",
-		"slug": "rotation-guide",
-		"name": "Rotation Guide",
-		"repo": "RotationGuide",
-		"url": "https://www.curseforge.com/wow/addons/rotation-guide",
-		"cf": 1806190,
-		"color": "#1eff00",
-		"cat": [
-			"Combat",
-			"Combate"
-		],
-		"one": [
-			"Your class rotation, all 27 specs",
-			"La rotación de tu clase, 27 especializaciones"
-		],
-		"en": "Your class rotation on WoW Forever, for all 27 specs.",
-		"es": "La rotación de tu clase en WoW Forever, para las 27 especializaciones.",
-		"clients": [
-			[
-				"WoW Forever",
-				"WoW Forever"
-			]
-		],
-		"downloads": 696,
-		"version": "1.07"
 	},
 	{
 		"id": "er",
@@ -547,7 +547,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 534,
+		"downloads": 546,
 		"version": "1.07"
 	},
 	{
@@ -574,7 +574,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 319,
+		"downloads": 326,
 		"version": "1.08"
 	},
 	{
@@ -601,7 +601,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 308,
+		"downloads": 310,
 		"version": "1.07"
 	},
 	{
@@ -710,7 +710,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 148,
+		"downloads": 162,
 		"version": "1.03"
 	},
 	{
