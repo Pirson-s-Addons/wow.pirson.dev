@@ -41,6 +41,12 @@ const links: { label: string; href: string; icon: StarlightIcon; note?: string }
 	</ul>
 </details>
 
+<!-- Account slot: sign-in arrives with the self-hosted server (docs/ROADMAP.md, Better Auth); a placeholder until then -->
+<button class="signin" type="button" disabled title={es ? 'Próximamente' : 'Coming soon'}>
+	<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+	<span>{es ? 'Iniciar sesión' : 'Sign in'}</span>
+</button>
+
 <script>
 	for (const d of document.querySelectorAll<HTMLDetailsElement>('[data-social]')) {
 		document.addEventListener('click', (e) => d.open && !d.contains(e.target as Node) && (d.open = false));
@@ -49,6 +55,30 @@ const links: { label: string; href: string; icon: StarlightIcon; note?: string }
 </script>
 
 <style>
+	.signin {
+		display: flex;
+		align-items: center;
+		gap: 0.35rem;
+		margin-inline-start: 1rem;
+		padding: 0.3rem 0.8rem;
+		font: 700 0.85rem var(--sl-font);
+		color: var(--muted);
+		background: transparent;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		cursor: not-allowed;
+	}
+	.signin svg {
+		width: 1rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+	}
+	@media (max-width: 50rem) {
+		.signin span {
+			display: none;
+		}
+	}
 	.social {
 		position: relative;
 	}
