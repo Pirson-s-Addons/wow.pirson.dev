@@ -1,7 +1,7 @@
 # The bosses in 3D: each creature model of the WoW Forever client (M2 + its first skin + its textures) as a
 # glTF binary (public/atlas/models/npc-<display id>.glb) with a single animation, the Stand loop, so it stays light.
-# Humanoid bosses (a character model dressed by CreatureDisplayInfoExtra) wait for the dressing room's
-# character pipeline. The page shows the .glb with <model-viewer>.
+# Humanoid bosses are a character model dressed by CreatureDisplayInfoExtra (Characters): baked body texture,
+# hair, item geosets, helm and shoulders. The page shows the .glb with <model-viewer>.
 # Usage: npm run atlas:models            (only what is missing)
 #        npm run atlas:models -- 7125    (these display ids, rebuilt)
 import io
@@ -53,6 +53,18 @@ class M2:
         self.txid = list(struct.unpack_from(f"<{len(txid) // 4}I", txid))
         sfid = c.get("SFID", b"")
         self.skins = list(struct.unpack_from(f"<{len(sfid) // 4}I", sfid))
+        # (blob, M2Array offset) of the bones, sequences and attachments: in the M2, or in its .skel (goblins...)
+        self.bone_at, self.seq_at, self.att_at = (d, 44), (d, 28), (d, 240)
+        if "SKID" in c:
+            s = chunks(file(struct.unpack("<I", c["SKID"])[0]))
+            assert "SKPD" not in s, f"{fdid}: a .skel with a parent skeleton"
+            self.bone_at, self.seq_at, self.att_at = (s["SKB1"], 0), (s["SKS1"], 8), (s.get("SKA1", bytes(8)), 0)
+
+    def attachments(self) -> list[tuple[int, int, tuple]]:
+        """Each attachment point: (id: 1 right hand, 2 left hand, 5/6 right/left shoulder, 11 helm...), bone, position."""
+        d, at = self.att_at
+        n, o = arr(d, at)
+        return [(*struct.unpack_from("<IH", d, o + 40 * i), struct.unpack_from("<3f", d, o + 40 * i + 8)) for i in range(n)]
 
     def skin(self):
         """The first (most detailed) skin: local vertex list, triangles, submeshes and batches."""
@@ -70,14 +82,15 @@ class M2:
 
     def bones(self):
         """Each bone: (parent, pivot, tracks of the Stand loop) - tracks are {path: (interpolation, times ms, values)}."""
-        d = self.d
-        n, o = arr(d, 28)
-        seqs = [struct.unpack_from("<HHIfI", d, o + 64 * i) for i in range(n)]  # id, variation, duration, speed, flags
+        sd, at = self.seq_at
+        n, o = arr(sd, at)
+        seqs = [struct.unpack_from("<HHIfI", sd, o + 64 * i) for i in range(n)]  # id, variation, duration, speed, flags
+        d, at = self.bone_at  # the bones' key offsets count from the start of the blob holding them
         stand = next((i for i, s in enumerate(seqs) if s[0] == 0 and s[1] == 0), None)
         # the Stand keys live in this file only when the sequence is embedded (flag 0x20); else no motion
         live = stand is not None and seqs[stand][4] & 0x20
         out = []
-        n, o = arr(d, 44)
+        n, o = arr(d, at)
         for b in range(n):
             base = o + 88 * b
             parent = struct.unpack_from("<h", d, base + 8)[0]
@@ -130,13 +143,13 @@ def shown(geoset: int, wanted: dict[int, int]) -> bool:
     return group == 0 or value == wanted.get(group, 1)
 
 
-def to_gltf(m: M2, typed: dict[int, int], show) -> tuple[bytes, list[float]]:
-    """typed: texture type -> file id (11-13 a creature's skins, 1 a humanoid's baked body...); show(geoset id)."""
-    local, tris, subs, batches = m.skin()
+def to_gltf(m: M2, typed: dict[int, int], show, parts=()) -> tuple[bytes, list[float]]:
+    """typed: texture type -> file id (11-13 a creature's skins, 1 a humanoid's baked body...); show(geoset id).
+    parts: (item M2, its typed textures, attachment id): helms and shoulders hung on the model's bones."""
     buf = bytearray()
-    views, accessors, meshes_prims, images, textures_, materials = [], [], [], [], [], []
+    views, accessors, meshes, images, textures_, materials, samplers = [], [], [], [], [], [], []
     tex_index: dict[int, int] = {}
-
+    mat_index: dict[tuple, int] = {}
     seen: dict[bytes, int] = {}
 
     def view(data: bytes, target: int | None = None) -> int:
@@ -150,9 +163,9 @@ def to_gltf(m: M2, typed: dict[int, int], show) -> tuple[bytes, list[float]]:
             seen[data] = len(views) - 1
         return len(views) - 1
 
-    def tex_of(i: int) -> int | None:
-        kind, flags = m.textures[i]
-        fid = m.txid[i] if kind == 0 and i < len(m.txid) else typed.get(kind, 0)
+    def tex_of(mm: M2, ty: dict[int, int], i: int) -> int | None:
+        kind, flags = mm.textures[i]
+        fid = mm.txid[i] if kind == 0 and i < len(mm.txid) else ty.get(kind, 0)
         if not fid:
             return None
         if fid not in tex_index:
@@ -167,75 +180,76 @@ def to_gltf(m: M2, typed: dict[int, int], show) -> tuple[bytes, list[float]]:
             tex_index[fid] = len(textures_) - 1
         return tex_index[fid]
 
-    samplers: list[dict] = []
-    # every vertex the skin uses, in glTF axes: WoW is X forward, Y left, Z up -> glTF X right, Y up, Z to the viewer
-    pos, nrm, uv = bytearray(), bytearray(), bytearray()
-    lo, hi = [1e9] * 3, [-1e9] * 3
-    for g in local:
-        v = m.verts[g]
-        p = (v[1], v[2], v[0])
-        pos += struct.pack("<3f", *p)
-        nrm += struct.pack("<3f", v[12], v[13], v[11])
-        uv += struct.pack("<2f", v[14], v[15])
-        lo = [min(a, b) for a, b in zip(lo, p)]
-        hi = [max(a, b) for a, b in zip(hi, p)]
-    count = len(local)
-    accessors.append({"bufferView": view(bytes(pos), 34962), "componentType": 5126, "count": count, "type": "VEC3", "min": lo, "max": hi})
-    accessors.append({"bufferView": view(bytes(nrm), 34962), "componentType": 5126, "count": count, "type": "VEC3"})
-    accessors.append({"bufferView": view(bytes(uv), 34962), "componentType": 5126, "count": count, "type": "VEC2"})
-    attributes = {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2}
+    def mesh(mm: M2, ty: dict[int, int], sh, skinned: bool) -> list[int]:
+        """One model as a glTF mesh holding only the vertices its shown sections use; returns those (M2 vertex ids)."""
+        local, tris, subs, batches = mm.skin()
+        draws = []
+        for b in batches:
+            sub_i, mat_i, combo_i = b[3], b[6], b[9]  # skin section, material, texture combo
+            sid, level, _, _, istart, icount = subs[sub_i]
+            if not sh(sid):
+                continue
+            t = tex_of(mm, ty, mm.tex_combos[combo_i])
+            if t is None:
+                continue
+            start = istart + (level << 16)
+            draws.append((t, mm.materials[mat_i], tris[start : start + icount]))
+        assert draws, "nothing to draw"
+        used = sorted({i for _, _, ix in draws for i in ix})  # hidden geosets (other hair styles, robes...) stay out
+        new = {old: k for k, old in enumerate(used)}
+        verts = [mm.verts[local[i]] for i in used]
+        # glTF axes: WoW is X forward, Y left, Z up -> glTF X right, Y up, Z to the viewer
+        pts = [(v[1], v[2], v[0]) for v in verts]
+        n = len(verts)
+        lo, hi = [min(p[k] for p in pts) for k in range(3)], [max(p[k] for p in pts) for k in range(3)]
+        pos = b"".join(struct.pack("<3f", *p) for p in pts)
+        nrm = b"".join(struct.pack("<3f", v[12], v[13], v[11]) for v in verts)
+        uv = b"".join(struct.pack("<2f", v[14], v[15]) for v in verts)
+        accessors.append({"bufferView": view(pos, 34962), "componentType": 5126, "count": n, "type": "VEC3", "min": lo, "max": hi})
+        accessors.append({"bufferView": view(nrm, 34962), "componentType": 5126, "count": n, "type": "VEC3"})
+        accessors.append({"bufferView": view(uv, 34962), "componentType": 5126, "count": n, "type": "VEC2"})
+        a0 = len(accessors) - 3
+        attributes = {"POSITION": a0, "NORMAL": a0 + 1, "TEXCOORD_0": a0 + 2}
+        if skinned:
+            wide = len(bones) > 255
+            joints, weights = bytearray(), bytearray()
+            for v in verts:
+                w = list(v[3:7]) if sum(v[3:7]) else [255, 0, 0, 0]
+                w[w.index(max(w))] += 255 - sum(w)  # normalized weights must sum to exactly 1
+                joints += struct.pack("<4H" if wide else "<4B", *v[7:11])
+                weights += struct.pack("<4B", *w)
+            accessors.append({"bufferView": view(bytes(joints), 34962), "componentType": 5123 if wide else 5121, "count": n, "type": "VEC4"})
+            accessors.append({"bufferView": view(bytes(weights), 34962), "componentType": 5121, "normalized": True, "count": n, "type": "VEC4"})
+            attributes |= {"JOINTS_0": len(accessors) - 2, "WEIGHTS_0": len(accessors) - 1}
+        prims = []
+        for t, (flags, blend), ix in draws:
+            key = (t, blend, flags & 4)
+            if key not in mat_index:
+                mode = "OPAQUE" if blend == 0 else "MASK" if blend == 1 else "BLEND"
+                materials.append({
+                    "pbrMetallicRoughness": {"baseColorTexture": {"index": t}, "metallicFactor": 0, "roughnessFactor": 1},
+                    "alphaMode": mode, **({"alphaCutoff": 0.5} if mode == "MASK" else {}),
+                    "doubleSided": bool(flags & 4),
+                    **({"extensions": {"KHR_materials_unlit": {}}} if flags & 1 else {}),
+                })
+                mat_index[key] = len(materials) - 1
+            idx = struct.pack(f"<{len(ix)}H", *(new[i] for i in ix))
+            accessors.append({"bufferView": view(idx, 34963), "componentType": 5123, "count": len(ix), "type": "SCALAR"})
+            prims.append({"attributes": attributes, "indices": len(accessors) - 1, "material": mat_index[key]})
+        meshes.append({"primitives": prims})
+        return [local[i] for i in used]
 
     # the Stand loop: bones as nodes (pivot-relative), each vertex's 4 bones and weights, one animation
     bones = m.bones()
     moving = any(t for _, _, t in bones)
-    if moving:
-        wide = len(bones) > 255
-        joints, weights = bytearray(), bytearray()
-        for g in local:
-            v = m.verts[g]
-            w = list(v[3:7]) if sum(v[3:7]) else [255, 0, 0, 0]
-            w[w.index(max(w))] += 255 - sum(w)  # normalized weights must sum to exactly 1
-            joints += struct.pack("<4H" if wide else "<4B", *v[7:11])
-            weights += struct.pack("<4B", *w)
-        accessors.append({"bufferView": view(bytes(joints), 34962), "componentType": 5123 if wide else 5121, "count": count, "type": "VEC4"})
-        accessors.append({"bufferView": view(bytes(weights), 34962), "componentType": 5121, "normalized": True, "count": count, "type": "VEC4"})
-        attributes |= {"JOINTS_0": 3, "WEIGHTS_0": 4}
-
-    mat_index: dict[tuple, int] = {}
-    drawn: set[int] = set()
-    for b in batches:
-        sub_i, mat_i, combo_i = b[3], b[6], b[9]  # skin section, material, texture combo
-        sid, level, _, _, istart, icount = subs[sub_i]
-        if not show(sid):
-            continue
-        t = tex_of(m.tex_combos[combo_i])
-        if t is None:
-            continue
-        flags, blend = m.materials[mat_i]
-        key = (t, blend, flags & 4)
-        if key not in mat_index:
-            mode = "OPAQUE" if blend == 0 else "MASK" if blend == 1 else "BLEND"
-            materials.append({
-                "pbrMetallicRoughness": {"baseColorTexture": {"index": t}, "metallicFactor": 0, "roughnessFactor": 1},
-                "alphaMode": mode, **({"alphaCutoff": 0.5} if mode == "MASK" else {}),
-                "doubleSided": bool(flags & 4),
-                **({"extensions": {"KHR_materials_unlit": {}}} if flags & 1 else {}),
-            })
-            mat_index[key] = len(materials) - 1
-        start = istart + (level << 16)
-        drawn.update(tris[start : start + icount])
-        idx = struct.pack(f"<{icount}H", *tris[start : start + icount])
-        accessors.append({"bufferView": view(idx, 34963), "componentType": 5123, "count": icount, "type": "SCALAR"})
-        meshes_prims.append({"attributes": attributes, "indices": len(accessors) - 1, "material": mat_index[key]})
-
-    assert meshes_prims, "nothing to draw"
+    drawn = mesh(m, typed, show, moving)
     nodes: list[dict] = [{"mesh": 0}]
     roots = [0]
     extra: dict = {}
+    axes = lambda v: (v[1], v[2], v[0])  # WoW -> glTF, as for the vertices
+    piv = [axes(p) for _, p, _ in bones]
+    rest = [tuple(a - b for a, b in zip(piv[i], piv[par] if par >= 0 else (0, 0, 0))) for i, (par, _, _) in enumerate(bones)]
     if moving:
-        axes = lambda v: (v[1], v[2], v[0])  # WoW -> glTF, as for the vertices
-        piv = [axes(p) for _, p, _ in bones]
-        rest = [tuple(a - b for a, b in zip(piv[i], piv[par] if par >= 0 else (0, 0, 0))) for i, (par, _, _) in enumerate(bones)]
         for i, (par, _, _) in enumerate(bones):
             nodes.append({"translation": list(rest[i])})
         for i, (par, _, _) in enumerate(bones):
@@ -270,28 +284,51 @@ def to_gltf(m: M2, typed: dict[int, int], show) -> tuple[bytes, list[float]]:
                 samplers_a.append({"input": len(accessors) - 2, "output": len(accessors) - 1, "interpolation": "STEP" if interp == 0 else "LINEAR"})
                 channels.append({"sampler": len(samplers_a) - 1, "target": {"node": i + 1, "path": path}})
         extra["animations"] = [{"name": "Stand", "channels": channels, "samplers": samplers_a}]
-    pts = [(m.verts[local[i]][1], m.verts[local[i]][2], m.verts[local[i]][0]) for i in drawn]
-    if moving:
-        world: list = []
-        for i, (par, _, tracks) in enumerate(bones):
-            first = {k: v[2][0] for k, v in tracks.items()}
-            t = axes(first["translation"]) if "translation" in first else (0, 0, 0)
-            q = quat(first["rotation"]) if "rotation" in first else (0, 0, 0, 1)
-            sc = axes(first["scale"]) if "scale" in first else (1, 1, 1)
-            local_m = trs(tuple(a + b for a, b in zip(rest[i], t)), (q[1], q[2], q[0], q[3]), sc)
-            world.append(mul(world[par], local_m) if par >= 0 else local_m)
-        skin_m = [mul(w, trs(tuple(-c for c in piv[i]), (0, 0, 0, 1), (1, 1, 1))) for i, w in enumerate(world)]
-        pts = []
-        for i in drawn:
-            v = m.verts[local[i]]
-            p = (v[1], v[2], v[0])
-            acc = [0.0, 0.0, 0.0]
-            ws = v[3:7] if sum(v[3:7]) else (255, 0, 0, 0)
-            for w, j in zip(ws, v[7:11]):
-                if w:
-                    q3 = apply(skin_m[j], p)
-                    acc = [a + w / 255 * b for a, b in zip(acc, q3)]
-            pts.append(acc)
+
+    # the pose shown (each bone's first key): every bone's world matrix, for the framing and the attachments
+    world: list = []
+    for i, (par, _, tracks) in enumerate(bones):
+        first = {k: v[2][0] for k, v in tracks.items()} if moving else {}
+        t = axes(first["translation"]) if "translation" in first else (0, 0, 0)
+        q = quat(first["rotation"]) if "rotation" in first else (0, 0, 0, 1)
+        sc = axes(first["scale"]) if "scale" in first else (1, 1, 1)
+        local_m = trs(tuple(a + b for a, b in zip(rest[i], t)), (q[1], q[2], q[0], q[3]), sc)
+        world.append(mul(world[par], local_m) if par >= 0 else local_m)
+    skin_m = [mul(w, trs(tuple(-c for c in piv[i]), (0, 0, 0, 1), (1, 1, 1))) for i, w in enumerate(world)]
+    pts = []
+    for g in drawn:
+        v = m.verts[g]
+        p = axes(v)
+        if not moving:
+            pts.append(p)
+            continue
+        acc = [0.0, 0.0, 0.0]
+        ws = v[3:7] if sum(v[3:7]) else (255, 0, 0, 0)
+        for w, j in zip(ws, v[7:11]):
+            if w:
+                acc = [a + w / 255 * b for a, b in zip(acc, apply(skin_m[j], p))]
+        pts.append(acc)
+
+    # items: a rigid mesh in a node under the attachment's bone, at the attachment's place
+    spots = {a: (bone, pos) for a, bone, pos in m.attachments()}
+    for item, ty, slot in parts:
+        if slot not in spots:
+            continue
+        bone, at = spots[slot]
+        k = len(meshes)
+        used_v = mesh(item, ty, lambda g: True, False)
+        offset = tuple(a - b for a, b in zip(axes(at), piv[bone]))
+        node = {"mesh": k, "translation": list(offset)}
+        nodes.append(node)
+        if moving:
+            nodes[bone + 1].setdefault("children", []).append(len(nodes) - 1)
+            place = mul(world[bone], trs(offset, (0, 0, 0, 1), (1, 1, 1)))
+        else:
+            node["translation"] = list(axes(at))
+            roots.append(len(nodes) - 1)
+            place = trs(axes(at), (0, 0, 0, 1), (1, 1, 1))
+        pts += [apply(place, axes(item.verts[g])) for g in used_v]
+
     lo3 = [min(p[k] for p in pts) for k in range(3)]
     hi3 = [max(p[k] for p in pts) for k in range(3)]
     c = [(a + b) / 2 for a, b in zip(lo3, hi3)]
@@ -302,7 +339,7 @@ def to_gltf(m: M2, typed: dict[int, int], show) -> tuple[bytes, list[float]]:
         "asset": {"version": "2.0", "generator": "Dungeon Quest Atlas models.py"},
         "extensionsUsed": used, "extensionsRequired": ["EXT_texture_webp"],
         "scene": 0, "scenes": [{"nodes": roots}], "nodes": nodes,
-        "meshes": [{"primitives": meshes_prims}], **extra,
+        "meshes": meshes, **extra,
         "materials": materials, "textures": textures_, "images": images, "samplers": samplers,
         "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(buf)}],
     }
@@ -314,23 +351,26 @@ def to_gltf(m: M2, typed: dict[int, int], show) -> tuple[bytes, list[float]]:
     return glb, frame  # frame: centre x, y, z and half its width, height, depth, in the pose shown
 
 
-# a slot's item geoset groups: (ItemSlot, GeosetGroup_n) -> the body's geoset group it picks
+# a slot's item geoset groups: (ItemSlot, GeosetGroup_n) -> the body's geoset group it picks.
+# NPCModelItemSlotDisplayInfo's ItemSlot: 0 head, 1 shoulders, 2 shirt, 3 chest, 4 belt, 5 legs, 6 feet, 7 wrists, 8 hands, 9 tabard, 10 back
 ITEM_GEOSETS = {
-    (4, 0): 8, (4, 1): 10,  # shirt: sleeves, chest
-    (5, 0): 8, (5, 1): 10, (5, 2): 13,  # chest: sleeves, chest, robe
-    (6, 0): 18,  # belt
-    (7, 0): 11, (7, 1): 9, (7, 2): 13,  # legs: pants, knee pads, robe
-    (8, 0): 5, (8, 1): 20,  # feet: boots, feet
-    (10, 0): 4,  # hands: gloves
-    (16, 0): 15,  # back: cape
-    (19, 0): 12,  # tabard
+    (2, 0): 8, (2, 1): 10,  # shirt: sleeves, chest
+    (3, 0): 8, (3, 1): 10, (3, 2): 13,  # chest: sleeves, chest, robe
+    (4, 0): 18,  # belt
+    (5, 0): 11, (5, 1): 9, (5, 2): 13,  # legs: pants, knee pads, robe
+    (6, 0): 5, (6, 1): 20,  # feet: boots, feet
+    (8, 0): 4,  # hands: gloves
+    (10, 0): 15,  # back: cape
+    (9, 0): 12,  # tabard
 }
+# the item models a slot hangs on the body: (ItemSlot, model n) -> attachment id
+ITEM_ATTACH = {(0, 0): 11, (1, 0): 6, (1, 1): 5}  # helm; left and right shoulder
 
 
 class Characters:
     """A humanoid NPC as the game builds it: its race and sex's character model, the body texture baked
     for that NPC (skin, face and clothes in one), its customization (hair style and colour) and the
-    geosets its items switch (boots, gloves, robe...). Helms, shoulders and weapons are attachments: not yet."""
+    geosets its items switch (boots, gloves, robe...). Helms and shoulders hang on its attachment points; NPC weapons are not in the client tables (the server sends them)."""
 
     def __init__(self, cdi: dict, cmd: dict):
         self.cdi, self.cmd = cdi, cmd
@@ -357,6 +397,22 @@ class Characters:
         for r in table("NPCModelItemSlotDisplayInfo"):
             self.items.setdefault(r["NpcModelID"], []).append((int(r["ItemSlot"]), r["ItemDisplayInfoID"]))
         self.idi = {r["ID"]: r for r in table("ItemDisplayInfo")}
+        self.files: dict[str, list[int]] = {}
+        for r in table("ModelFileData"):
+            self.files.setdefault(r["ModelResourcesID"], []).append(int(r["FileDataID"]))
+        self.component = {int(r["ID"]): r for r in table("ComponentModelFileData")}
+
+    def item_model(self, resource: str, race: str, sex: str, position: int) -> int | None:
+        """The file of an item model for this race and sex (helms are made per race) and side (shoulders)."""
+        def score(f: int) -> int:
+            c = self.component.get(f)
+            if not c:
+                return 1
+            if c["PositionIndex"] not in ("-1", str(position)) or c["GenderIndex"] not in (sex, "2"):
+                return 0
+            return 3 if c["RaceID"] == race else 2 if c["RaceID"] == "0" else 1
+        best = max(self.files.get(resource, []), key=score, default=None)
+        return best if best is not None and score(best) else None
 
     def dress(self, extra_id: int):
         e = self.extra[str(extra_id)]
@@ -378,21 +434,38 @@ class Characters:
                     kind = self.target_type.get(mat["ChrModelTextureTargetID"])
                     if kind and kind != 1 and mat["MaterialResourcesID"] in self.tex:
                         typed.setdefault(kind, self.tex[mat["MaterialResourcesID"]])  # hair and the like; the body is baked
+        parts, bald = [], False
         for slot, item in self.items.get(str(extra_id), []):
             info = self.idi.get(item)
+            if not info:
+                continue
             for n in range(6):
                 group = ITEM_GEOSETS.get((slot, n))
-                value = int(info[f"GeosetGroup_{n}"]) if info else 0
+                value = int(info[f"GeosetGroup_{n}"])
                 if group and value:
                     chosen[group] = 1 + value
+            for n in (0, 1):
+                spot = ITEM_ATTACH.get((slot, n))
+                resource = info[f"ModelResourcesID_{n}"] if info[f"ModelResourcesID_{n}"] != "0" else info["ModelResourcesID_0"]
+                if not spot or resource == "0":
+                    continue
+                f = self.item_model(resource, e["DisplayRaceID"], e["DisplaySexID"], n)
+                skin = self.tex.get(info[f"ModelMaterialResourcesID_{n}"]) or self.tex.get(info["ModelMaterialResourcesID_0"])
+                try:
+                    if f:
+                        parts.append((M2(f), {2: skin} if skin else {}, spot))
+                except (AssertionError, KeyError, RuntimeError) as x:  # a missing item file costs the item, not the boss
+                    print(f"extra {extra_id}: item model {f}: {x!r}")
+            # shortcut: HelmetGeosetVisData is not on wago.tools for this build, so any helm that hides something hides the hair
+            bald = bald or (slot == 0 and info["HelmetGeosetVis_0"] != "0")
 
         def show(g: int) -> bool:
             group, value = divmod(g, 100)
             if group == 0:
-                return value == 0 or value == chosen.get(0)  # the body, and the chosen hair style
+                return value == 0 or (value == chosen.get(0) and not bald)  # the body, and the chosen hair style
             return value == chosen.get(group, 1)
 
-        return fid, typed, show
+        return fid, typed, show, parts
 
 
 def boss_displays() -> set[int]:
@@ -437,13 +510,14 @@ def main() -> None:
             if info["ExtendedDisplayInfoID"] != "0":
                 if chars is None:
                     chars = Characters(cdi, cmd)
-                fid, typed, show = chars.dress(int(info["ExtendedDisplayInfoID"]))
+                fid, typed, show, parts = chars.dress(int(info["ExtendedDisplayInfoID"]))
             else:
                 fid = int(cmd[int(info["ModelID"])]["FileDataID"])
                 typed = {11 + i: int(info[f"TextureVariationFileDataID_{i}"]) for i in range(3)}
                 wanted = geo.get(d, {})
                 show = lambda g, wanted=wanted: shown(g, wanted)
-            glb, frames[str(d)] = to_gltf(M2(fid), typed, show)
+                parts = []
+            glb, frames[str(d)] = to_gltf(M2(fid), typed, show, parts)
             out.write_bytes(glb)
             done += 1
         except (AssertionError, KeyError, RuntimeError, OSError, struct.error) as e:

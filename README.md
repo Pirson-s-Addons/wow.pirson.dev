@@ -57,7 +57,8 @@ A database of the addon's data in 10 languages (en, es, de, fr, it, pt, ru, ko, 
 | Self-check of slugs and formats | `npm run atlas:check` | |
 
 - Client files come from wago.tools for the WoW Forever build in `scripts/atlas/wago.py` (`BUILD`); downloads are cached in `.cache/wago/`.
-- 3D: creature bosses only (179). Humanoid bosses show their picture until the character pipeline (race model + baked texture + hair + item geosets, `Characters` in `models.py`) also handles `.skel` skeletons, attachments (helms, shoulders, weapons) and drops unused geosets; the tier-set dressing room builds on it.
+- 3D: every boss with a model: 179 creatures and 107 humanoids. A humanoid is its race's character model dressed by `Characters` in `models.py`: baked body texture, hair, the geosets its items switch, and helm and shoulders hung on the attachment points. Goblins and other races keep their bones in a `.skel`. Only the vertices of the shown geosets are written (humanoids are 0.36–0.69 MB). NPC weapons are not in the client tables (the server sends them), so bosses hold none.
+- The tier-set dressing room can build on this pipeline. It still needs a race and sex's bare model (`Characters.dress` without the NPC's bake), a body texture composited from each piece's `ItemDisplayInfoMaterialRes` layers onto `CharComponentTextureSections` (today the NPC bake does this for us), `ITEM_GEOSETS` and `item_model` for each set piece, and weapons from the set's own items.
 - Item tooltips are one popover per item and page; the page script moves them out of hidden tabs so every link shows them.
 - Fonts: Marcellus (Friz Quadrata look-alike) and Goodmountain (Morpheus), Forum for Cyrillic and digits, Noto Serif KR/SC/TC for Korean and Chinese.
 
