@@ -16,7 +16,9 @@
     "atlas:maps": "python3 -I scripts/atlas/maps.py",
     "atlas:check": "node --experimental-strip-types scripts/atlas/check.ts",
     "atlas:ui": "python3 -I scripts/atlas/ui.py",
-    "atlas:models": "python3 -I scripts/atlas/models.py"
+    "atlas:models": "python3 -I scripts/atlas/models.py",
+    "rotations:extract": "node scripts/rotations/extract.mjs",
+    "rotations:check": "node --experimental-strip-types scripts/rotations/check.ts"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
