@@ -64,7 +64,7 @@ const nav: { key: Section; label: string; href: string }[] = [
 		<meta property="og:locale" content={LANG[lang].og} />
 		<meta property="og:image" content={`${site}/og/dungeon-quest-atlas-${lang === 'es' ? 'es' : 'en'}.jpg`} />
 		<meta name="twitter:card" content="summary_large_image" />
-		<script defer src="/_vercel/insights/script.js"></script>
+		{process.env.VERCEL && <script defer src="/_vercel/insights/script.js"></script>}
 	</head>
 	<body class="atlas" data-copied={COPIED[lang][0]} data-copy-failed={COPIED[lang][1]}>
 		<header class="site-top">

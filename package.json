@@ -19,6 +19,7 @@
     "atlas:models": "python3 -I scripts/atlas/models.py"
   },
   "dependencies": {
+    "@astrojs/node": "^11.1.15",
     "@astrojs/react": "^7.1.9",
     "@astrojs/starlight": "^0.43.1",
     "@astrojs/vercel": "^11.0.22",

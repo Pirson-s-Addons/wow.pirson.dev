@@ -5,11 +5,15 @@ import starlightBlog from 'starlight-blog';
 import react from '@astrojs/react';
 import keystatic from '@keystatic/astro';
 import vercel from '@astrojs/vercel';
+import node from '@astrojs/node';
+
+// Vercel sets VERCEL=1 at build; anywhere else (Coolify) runs as a standalone Node server.
+const onVercel = !!process.env.VERCEL;
 
 export default defineConfig({
 	site: 'https://wow.pirson.dev',
 	// Static pages; only the Keystatic admin (/keystatic, /api/keystatic) runs on the server.
-	adapter: vercel(),
+	adapter: onVercel ? vercel() : node({ mode: 'standalone' }),
 	integrations: [
 		starlight({
 			title: "Pirson's Addons",
@@ -20,7 +24,7 @@ export default defineConfig({
 				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://wow.pirson.dev/og.png' } },
 				{ tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
 				// Vercel Web Analytics: cookieless page views, served by Vercel once enabled in the project's Analytics tab
-				{ tag: 'script', attrs: { defer: true, src: '/_vercel/insights/script.js' } },
+				...(onVercel ? [{ tag: 'script', attrs: { defer: true, src: '/_vercel/insights/script.js' } }] : []),
 			],
 			defaultLocale: 'root',
 			locales: {
