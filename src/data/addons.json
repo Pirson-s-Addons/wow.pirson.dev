@@ -1,5 +1,32 @@
 [
 	{
+		"id": "dq",
+		"slug": "dungeon-quest-atlas",
+		"name": "Dungeon Quest Atlas",
+		"repo": "DungeonQuestAtlas",
+		"url": "https://www.curseforge.com/wow/addons/dungeon-quest-atlas",
+		"cf": 1713716,
+		"color": "#ff8000",
+		"cat": [
+			"Quests",
+			"Misiones"
+		],
+		"one": [
+			"Quests, bosses and loot of every dungeon",
+			"Misiones, jefes y botín de cada mazmorra"
+		],
+		"en": "Every dungeon quest, boss and loot table in one journal, with chains and map pins.",
+		"es": "Misiones, jefes y botín de cada mazmorra en un diario, con cadenas y pines.",
+		"clients": [
+			[
+				"WoW Forever",
+				"WoW Forever"
+			]
+		],
+		"downloads": 93168,
+		"version": "4.01"
+	},
+	{
 		"id": "wt",
 		"slug": "wow-translator",
 		"name": "WoW Translator",
@@ -51,35 +78,8 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 91829,
+		"downloads": 92470,
 		"version": "2.19"
-	},
-	{
-		"id": "dq",
-		"slug": "dungeon-quest-atlas",
-		"name": "Dungeon Quest Atlas",
-		"repo": "DungeonQuestAtlas",
-		"url": "https://www.curseforge.com/wow/addons/dungeon-quest-atlas",
-		"cf": 1713716,
-		"color": "#ff8000",
-		"cat": [
-			"Quests",
-			"Misiones"
-		],
-		"one": [
-			"Quests, bosses and loot of every dungeon",
-			"Misiones, jefes y botín de cada mazmorra"
-		],
-		"en": "Every dungeon quest, boss and loot table in one journal, with chains and map pins.",
-		"es": "Misiones, jefes y botín de cada mazmorra en un diario, con cadenas y pines.",
-		"clients": [
-			[
-				"WoW Forever",
-				"WoW Forever"
-			]
-		],
-		"downloads": 90633,
-		"version": "3.19"
 	},
 	{
 		"id": "hn",
@@ -105,7 +105,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 62243,
+		"downloads": 62499,
 		"version": "1.07"
 	},
 	{
@@ -124,16 +124,16 @@
 			"Health and power text on unit frames",
 			"Texto de salud y poder en los marcos"
 		],
-		"en": "Always-visible health and power text on player, target, focus and target of target.",
-		"es": "Texto de salud y poder siempre visible en jugador, objetivo, foco y su objetivo.",
+		"en": "Always-visible health and power text on your unit and party frames, with profiles.",
+		"es": "Texto de salud y poder siempre visible en tus marcos y los de grupo, con perfiles.",
 		"clients": [
 			[
 				"WoW Forever",
 				"WoW Forever"
 			]
 		],
-		"downloads": 54501,
-		"version": "1.14"
+		"downloads": 58546,
+		"version": "1.15"
 	},
 	{
 		"id": "st",
@@ -159,7 +159,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 20869,
+		"downloads": 21067,
 		"version": "1.15"
 	},
 	{
@@ -186,8 +186,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 16260,
-		"version": "1.08"
+		"downloads": 17803,
+		"version": "1.09"
 	},
 	{
 		"id": "rq",
@@ -221,8 +221,8 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 10894,
-		"version": "1.18"
+		"downloads": 11119,
+		"version": "1.19"
 	},
 	{
 		"id": "tk",
@@ -248,7 +248,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 7192,
+		"downloads": 7213,
 		"version": "1.08"
 	},
 	{
@@ -275,7 +275,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 4383,
+		"downloads": 4423,
 		"version": "1.05"
 	},
 	{
@@ -302,7 +302,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 3362,
+		"downloads": 3388,
 		"version": "1.04"
 	},
 	{
@@ -357,7 +357,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 1460,
+		"downloads": 1472,
 		"version": "1.08"
 	},
 	{
@@ -396,8 +396,35 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 1135,
+		"downloads": 1139,
 		"version": "1.11"
+	},
+	{
+		"id": "rg",
+		"slug": "rotation-guide",
+		"name": "Rotation Guide",
+		"repo": "RotationGuide",
+		"url": "https://www.curseforge.com/wow/addons/rotation-guide",
+		"cf": 1806190,
+		"color": "#1eff00",
+		"cat": [
+			"Combat",
+			"Combate"
+		],
+		"one": [
+			"Your class rotation, all 27 specs",
+			"La rotación de tu clase, 27 especializaciones"
+		],
+		"en": "Your class rotation on WoW Forever, for all 27 specs.",
+		"es": "La rotación de tu clase en WoW Forever, para las 27 especializaciones.",
+		"clients": [
+			[
+				"WoW Forever",
+				"WoW Forever"
+			]
+		],
+		"downloads": 1031,
+		"version": "1.07"
 	},
 	{
 		"id": "vf",
@@ -427,35 +454,8 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 832,
+		"downloads": 834,
 		"version": "1.10"
-	},
-	{
-		"id": "rg",
-		"slug": "rotation-guide",
-		"name": "Rotation Guide",
-		"repo": "RotationGuide",
-		"url": "https://www.curseforge.com/wow/addons/rotation-guide",
-		"cf": 1806190,
-		"color": "#1eff00",
-		"cat": [
-			"Combat",
-			"Combate"
-		],
-		"one": [
-			"Your class rotation, all 27 specs",
-			"La rotación de tu clase, 27 especializaciones"
-		],
-		"en": "Your class rotation on WoW Forever, for all 27 specs.",
-		"es": "La rotación de tu clase en WoW Forever, para las 27 especializaciones.",
-		"clients": [
-			[
-				"WoW Forever",
-				"WoW Forever"
-			]
-		],
-		"downloads": 828,
-		"version": "1.07"
 	},
 	{
 		"id": "mh",
@@ -489,7 +489,7 @@
 				"Wrath Classic"
 			]
 		],
-		"downloads": 810,
+		"downloads": 811,
 		"version": "1.11"
 	},
 	{
@@ -547,7 +547,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 552,
+		"downloads": 644,
 		"version": "1.07"
 	},
 	{
@@ -574,7 +574,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 334,
+		"downloads": 353,
 		"version": "1.08"
 	},
 	{
@@ -628,7 +628,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 196,
+		"downloads": 207,
 		"version": "1.07"
 	},
 	{
@@ -710,7 +710,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 174,
+		"downloads": 182,
 		"version": "1.03"
 	},
 	{
@@ -765,7 +765,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 124,
+		"downloads": 131,
 		"version": "1.02"
 	}
 ]
