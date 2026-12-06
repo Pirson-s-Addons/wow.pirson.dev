@@ -23,7 +23,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 93168,
+		"downloads": 94084,
 		"version": "4.01"
 	},
 	{
@@ -78,7 +78,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 92470,
+		"downloads": 92903,
 		"version": "2.19"
 	},
 	{
@@ -105,7 +105,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 62499,
+		"downloads": 62705,
 		"version": "1.07"
 	},
 	{
@@ -132,8 +132,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 58546,
-		"version": "1.15"
+		"downloads": 59937,
+		"version": "1.16"
 	},
 	{
 		"id": "st",
@@ -159,7 +159,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 21067,
+		"downloads": 21221,
 		"version": "1.15"
 	},
 	{
@@ -186,7 +186,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 17803,
+		"downloads": 18443,
 		"version": "1.09"
 	},
 	{
@@ -221,7 +221,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 11119,
+		"downloads": 11176,
 		"version": "1.19"
 	},
 	{
@@ -248,7 +248,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 7213,
+		"downloads": 7230,
 		"version": "1.08"
 	},
 	{
@@ -275,7 +275,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 4423,
+		"downloads": 4455,
 		"version": "1.05"
 	},
 	{
@@ -302,7 +302,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 3388,
+		"downloads": 3407,
 		"version": "1.04"
 	},
 	{
@@ -357,7 +357,34 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 1472,
+		"downloads": 1480,
+		"version": "1.08"
+	},
+	{
+		"id": "rg",
+		"slug": "rotation-guide",
+		"name": "Rotation Guide",
+		"repo": "RotationGuide",
+		"url": "https://www.curseforge.com/wow/addons/rotation-guide",
+		"cf": 1806190,
+		"color": "#4aa3ff",
+		"cat": [
+			"Combat",
+			"Combate"
+		],
+		"one": [
+			"Your class rotation, all 27 specs",
+			"La rotación de tu clase, 27 especializaciones"
+		],
+		"en": "Your class rotation on WoW Forever, with a spellbook guide and talent builds.",
+		"es": "La rotación de tu clase en WoW Forever, con guía en el libro y builds de talentos.",
+		"clients": [
+			[
+				"WoW Forever",
+				"WoW Forever"
+			]
+		],
+		"downloads": 1190,
 		"version": "1.08"
 	},
 	{
@@ -400,33 +427,6 @@
 		"version": "1.11"
 	},
 	{
-		"id": "rg",
-		"slug": "rotation-guide",
-		"name": "Rotation Guide",
-		"repo": "RotationGuide",
-		"url": "https://www.curseforge.com/wow/addons/rotation-guide",
-		"cf": 1806190,
-		"color": "#1eff00",
-		"cat": [
-			"Combat",
-			"Combate"
-		],
-		"one": [
-			"Your class rotation, all 27 specs",
-			"La rotación de tu clase, 27 especializaciones"
-		],
-		"en": "Your class rotation on WoW Forever, for all 27 specs.",
-		"es": "La rotación de tu clase en WoW Forever, para las 27 especializaciones.",
-		"clients": [
-			[
-				"WoW Forever",
-				"WoW Forever"
-			]
-		],
-		"downloads": 1031,
-		"version": "1.07"
-	},
-	{
 		"id": "vf",
 		"slug": "vendor-item-filter",
 		"name": "Vendor Item Filter",
@@ -454,7 +454,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 834,
+		"downloads": 837,
 		"version": "1.10"
 	},
 	{
@@ -520,7 +520,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 731,
+		"downloads": 732,
 		"version": "1.05"
 	},
 	{
@@ -547,8 +547,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 644,
-		"version": "1.07"
+		"downloads": 673,
+		"version": "1.08"
 	},
 	{
 		"id": "ai",
@@ -574,7 +574,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 353,
+		"downloads": 357,
 		"version": "1.08"
 	},
 	{
@@ -628,34 +628,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 207,
-		"version": "1.07"
-	},
-	{
-		"id": "lr",
-		"slug": "loot-a-rang-classic",
-		"name": "Loot-A-Rang Classic",
-		"repo": "Loot-A-Rang-Classic",
-		"url": "https://www.curseforge.com/wow/addons/loot-a-rang-classic",
-		"cf": 1331866,
-		"color": "#1eff00",
-		"cat": [
-			"Quality of Life",
-			"Calidad de vida"
-		],
-		"one": [
-			"Loot-A-Rang with a double right-click",
-			"Loot-A-Rang con doble clic derecho"
-		],
-		"en": "Double right-click to use the Loot-A-Rang and loot from a distance. No bar slot.",
-		"es": "Doble clic derecho para usar el Loot-A-Rang y despojar a distancia. Sin ranura.",
-		"clients": [
-			[
-				"MoP Classic",
-				"MoP Classic"
-			]
-		],
-		"downloads": 194,
+		"downloads": 210,
 		"version": "1.08"
 	},
 	{
@@ -710,8 +683,35 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 182,
+		"downloads": 199,
 		"version": "1.03"
+	},
+	{
+		"id": "lr",
+		"slug": "loot-a-rang-classic",
+		"name": "Loot-A-Rang Classic",
+		"repo": "Loot-A-Rang-Classic",
+		"url": "https://www.curseforge.com/wow/addons/loot-a-rang-classic",
+		"cf": 1331866,
+		"color": "#1eff00",
+		"cat": [
+			"Quality of Life",
+			"Calidad de vida"
+		],
+		"one": [
+			"Loot-A-Rang with a double right-click",
+			"Loot-A-Rang con doble clic derecho"
+		],
+		"en": "Double right-click to use the Loot-A-Rang and loot from a distance. No bar slot.",
+		"es": "Doble clic derecho para usar el Loot-A-Rang y despojar a distancia. Sin ranura.",
+		"clients": [
+			[
+				"MoP Classic",
+				"MoP Classic"
+			]
+		],
+		"downloads": 194,
+		"version": "1.08"
 	},
 	{
 		"id": "cx",
@@ -765,7 +765,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 131,
+		"downloads": 135,
 		"version": "1.02"
 	}
 ]
