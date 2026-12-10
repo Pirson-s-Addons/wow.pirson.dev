@@ -23,8 +23,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 103606,
-		"version": "4.02"
+		"downloads": 105564,
+		"version": "4.04"
 	},
 	{
 		"id": "wt",
@@ -78,8 +78,8 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 96612,
-		"version": "2.19"
+		"downloads": 97921,
+		"version": "2.20"
 	},
 	{
 		"id": "hn",
@@ -97,15 +97,15 @@
 			"Dungeon and raid entrances on your map",
 			"Entradas de mazmorras y bandas en el mapa"
 		],
-		"en": "Every dungeon and raid entrance on the zone map, continent map and minimap.",
-		"es": "Todas las entradas de mazmorras y bandas en el mapa de zona, continente y minimapa.",
+		"en": "Dungeon and raid entrances on every map, plus zone levels when you hover a zone.",
+		"es": "Entradas de mazmorras y bandas en el mapa, y niveles de zona al pasar el ratón.",
 		"clients": [
 			[
 				"WoW Forever",
 				"WoW Forever"
 			]
 		],
-		"downloads": 63145,
+		"downloads": 64074,
 		"version": "1.07"
 	},
 	{
@@ -132,7 +132,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 61794,
+		"downloads": 63226,
 		"version": "1.16"
 	},
 	{
@@ -159,7 +159,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 21596,
+		"downloads": 21733,
 		"version": "1.15"
 	},
 	{
@@ -186,7 +186,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 19464,
+		"downloads": 19705,
 		"version": "1.09"
 	},
 	{
@@ -221,7 +221,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 11299,
+		"downloads": 11324,
 		"version": "1.19"
 	},
 	{
@@ -248,7 +248,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 7269,
+		"downloads": 7280,
 		"version": "1.08"
 	},
 	{
@@ -275,7 +275,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 4550,
+		"downloads": 4573,
 		"version": "1.05"
 	},
 	{
@@ -302,7 +302,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 3442,
+		"downloads": 3451,
 		"version": "1.04"
 	},
 	{
@@ -329,7 +329,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 1746,
+		"downloads": 1790,
 		"version": "1.10"
 	},
 	{
@@ -384,7 +384,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 1492,
+		"downloads": 1497,
 		"version": "1.08"
 	},
 	{
@@ -423,7 +423,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 1159,
+		"downloads": 1162,
 		"version": "1.12"
 	},
 	{
@@ -433,7 +433,7 @@
 		"repo": "EmojiReact",
 		"url": "https://www.curseforge.com/wow/addons/emoji-react",
 		"cf": 1729936,
-		"color": "#1eff00",
+		"color": "#4aa3ff",
 		"cat": [
 			"Chat & Communication",
 			"Chat y comunicación"
@@ -450,8 +450,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 982,
-		"version": "1.10"
+		"downloads": 1012,
+		"version": "1.12"
 	},
 	{
 		"id": "vf",
@@ -481,7 +481,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 845,
+		"downloads": 846,
 		"version": "1.10"
 	},
 	{
@@ -516,7 +516,7 @@
 				"Wrath Classic"
 			]
 		],
-		"downloads": 828,
+		"downloads": 835,
 		"version": "1.12"
 	},
 	{
@@ -574,7 +574,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 414,
+		"downloads": 418,
 		"version": "1.09"
 	},
 	{
@@ -656,7 +656,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 231,
+		"downloads": 246,
 		"version": "1.03"
 	},
 	{
@@ -683,7 +683,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 225,
+		"downloads": 227,
 		"version": "1.09"
 	},
 	{
