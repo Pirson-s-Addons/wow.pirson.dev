@@ -23,7 +23,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 133131,
+		"downloads": 134859,
 		"version": "4.14"
 	},
 	{
@@ -78,7 +78,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 100533,
+		"downloads": 100713,
 		"version": "2.20"
 	},
 	{
@@ -105,7 +105,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 79750,
+		"downloads": 82151,
 		"version": "1.09"
 	},
 	{
@@ -132,7 +132,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 69504,
+		"downloads": 69659,
 		"version": "1.17"
 	},
 	{
@@ -159,7 +159,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 22174,
+		"downloads": 22208,
 		"version": "1.15"
 	},
 	{
@@ -186,7 +186,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 20591,
+		"downloads": 20654,
 		"version": "1.09"
 	},
 	{
@@ -221,7 +221,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 11427,
+		"downloads": 11436,
 		"version": "1.19"
 	},
 	{
@@ -248,7 +248,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 7328,
+		"downloads": 7333,
 		"version": "1.08"
 	},
 	{
@@ -275,7 +275,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 4654,
+		"downloads": 4669,
 		"version": "1.05"
 	},
 	{
@@ -302,7 +302,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 3494,
+		"downloads": 3498,
 		"version": "1.04"
 	},
 	{
@@ -329,7 +329,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 2439,
+		"downloads": 2466,
 		"version": "1.12"
 	},
 	{
@@ -423,7 +423,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 1175,
+		"downloads": 1176,
 		"version": "1.12"
 	},
 	{
@@ -450,7 +450,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 1106,
+		"downloads": 1154,
 		"version": "1.12"
 	},
 	{
@@ -481,7 +481,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 857,
+		"downloads": 859,
 		"version": "1.10"
 	},
 	{
@@ -547,7 +547,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 739,
+		"downloads": 740,
 		"version": "1.05"
 	},
 	{
@@ -576,33 +576,6 @@
 		],
 		"downloads": 433,
 		"version": "1.09"
-	},
-	{
-		"id": "lg",
-		"slug": "leave-instance-group",
-		"name": "Leave Instance Group",
-		"repo": "LeaveInstanceGroup",
-		"url": "https://www.curseforge.com/wow/addons/leave-instance-group",
-		"cf": 1349365,
-		"color": "#1eff00",
-		"cat": [
-			"Utility",
-			"Utilidad"
-		],
-		"one": [
-			"Leave instance groups from your portrait",
-			"Sal del grupo de instancia desde el retrato"
-		],
-		"en": "Adds the missing Leave Instance Group option to your portrait menu.",
-		"es": "Añade la opción que falta para salir del grupo de instancia en tu retrato.",
-		"clients": [
-			[
-				"MoP Classic",
-				"MoP Classic"
-			]
-		],
-		"downloads": 314,
-		"version": "1.07"
 	},
 	{
 		"id": "pr",
@@ -656,8 +629,35 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 314,
+		"downloads": 369,
 		"version": "1.03"
+	},
+	{
+		"id": "lg",
+		"slug": "leave-instance-group",
+		"name": "Leave Instance Group",
+		"repo": "LeaveInstanceGroup",
+		"url": "https://www.curseforge.com/wow/addons/leave-instance-group",
+		"cf": 1349365,
+		"color": "#1eff00",
+		"cat": [
+			"Utility",
+			"Utilidad"
+		],
+		"one": [
+			"Leave instance groups from your portrait",
+			"Sal del grupo de instancia desde el retrato"
+		],
+		"en": "Adds the missing Leave Instance Group option to your portrait menu.",
+		"es": "Añade la opción que falta para salir del grupo de instancia en tu retrato.",
+		"clients": [
+			[
+				"MoP Classic",
+				"MoP Classic"
+			]
+		],
+		"downloads": 314,
+		"version": "1.07"
 	},
 	{
 		"id": "tt",
@@ -765,7 +765,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 142,
+		"downloads": 143,
 		"version": "1.02"
 	}
 ]
