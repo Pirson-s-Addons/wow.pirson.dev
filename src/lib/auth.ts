@@ -21,13 +21,13 @@ const options = {
 		requireEmailVerification: true,
 		minPasswordLength: 10,
 		sendResetPassword: ({ user, url }) =>
-			sendMail(user.email, 'Reset your password · Restablece tu contraseña', 'Open this link to choose a new password (valid for 1 hour). Abre este enlace para elegir una contraseña nueva (válido 1 hora).', url),
+			sendMail('reset', user.email, user.name, url),
 	},
 	emailVerification: {
 		sendOnSignUp: true,
 		autoSignInAfterVerification: true,
 		sendVerificationEmail: ({ user, url }) =>
-			sendMail(user.email, 'Confirm your email · Confirma tu correo', 'Open this link to confirm your email. Abre este enlace para confirmar tu correo.', url),
+			sendMail('verify', user.email, user.name, url),
 	},
 	socialProviders: {
 		google: { clientId: env.GOOGLE_CLIENT_ID ?? '', clientSecret: env.GOOGLE_CLIENT_SECRET ?? '' },

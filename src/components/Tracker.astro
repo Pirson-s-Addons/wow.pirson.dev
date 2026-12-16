@@ -45,8 +45,11 @@ const es = Astro.props.lang === 'es';
 			} else {
 				shown = performance.now();
 				sent = false; // came back: a later leave reports the total
+				send('ping');
 			}
 		});
+		// still here: keeps this tab in the admin's live view (memory only, never stored)
+		setInterval(() => document.visibilityState === 'visible' && send('ping'), 30_000);
 		document.addEventListener(
 			'click',
 			(ev) => {

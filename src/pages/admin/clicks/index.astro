@@ -29,21 +29,23 @@ const height = Math.min(10000, Math.max(900, ...clicks.map((c) => c.y + 400)));
 const link = (o: Record<string, string>) => '?' + new URLSearchParams({ path: path ?? '', days: String(d), device: mobile ? 'mobile' : 'desktop', ...o });
 ---
 
-<Admin title="Mapa de clics">
-	<form class="range" method="get">
-		<select name="path" onchange="this.form.submit()">
+<Admin title="Mapa de clics" subtitle="Dónde pulsan los visitantes en cada página">
+	<form class="toolbar mb" method="get">
+		<select name="path" aria-label="Página" onchange="this.form.submit()">
 			{paths.map((p) => <option value={p.path} selected={p.path === path}>{`${p.path} (${p.n})`}</option>)}
 		</select>
 		<input type="hidden" name="days" value={d} />
 		<input type="hidden" name="device" value={mobile ? 'mobile' : 'desktop'} />
-		{RANGES.map((r) => <a href={link({ days: String(r) })} aria-current={r === d ? 'page' : undefined}>{r === 1 ? '24 h' : `${r} días`}</a>)}
-		<a href={link({ device: 'desktop' })} aria-current={!mobile ? 'page' : undefined}>Escritorio</a>
-		<a href={link({ device: 'mobile' })} aria-current={mobile ? 'page' : undefined}>Móvil</a>
+		<span class="range">{RANGES.map((r) => <a href={link({ days: String(r) })} aria-current={r === d ? 'page' : undefined}>{r === 1 ? '24 h' : `${r} días`}</a>)}</span>
+		<span class="range">
+			<a href={link({ device: 'desktop' })} aria-current={!mobile ? 'page' : undefined}>Escritorio</a>
+			<a href={link({ device: 'mobile' })} aria-current={mobile ? 'page' : undefined}>Móvil</a>
+		</span>
 	</form>
 
 	{
 		!path ? (
-			<p class="muted">Aún no hay clics (solo se registran los de quien acepta las analíticas).</p>
+			<p class="card empty">Aún no hay clics (solo se registran los de quien acepta las analíticas).</p>
 		) : (
 			<div class="grid" style="grid-template-columns: auto minmax(280px, 1fr); align-items: start">
 				<div class="card frame" style={`width:${width + 34}px`}>
@@ -55,8 +57,8 @@ const link = (o: Record<string, string>) => '?' + new URLSearchParams({ path: pa
 						))}
 					</div>
 				</div>
-				<div class="card">
-					<h2>Lo más pulsado</h2>
+				<div class="card" tabindex="0" role="region" aria-labelledby="top-h">
+					<h2 id="top-h">Lo más pulsado</h2>
 					<table>
 						<thead><tr><th>Elemento</th><th class="n">Clics</th></tr></thead>
 						<tbody>
@@ -78,6 +80,16 @@ const link = (o: Record<string, string>) => '?' + new URLSearchParams({ path: pa
 </Admin>
 
 <style>
+	.toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		align-items: center;
+	}
+	.toolbar select {
+		max-width: 100%;
+		padding-block: 0.5rem;
+	}
 	.frame {
 		overflow: auto;
 		max-height: 85vh;

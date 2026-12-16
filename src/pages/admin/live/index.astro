@@ -1,0 +1,175 @@
+---
+// Live traffic: who is on the site now, views per minute and the latest events, refreshed every 5 s from /api/admin/live.
+import Admin from '../../../components/admin/Admin.astro';
+
+export const prerender = false;
+---
+
+<Admin title="En vivo" subtitle="Tráfico en tiempo real, se actualiza cada 5 segundos">
+	<p slot="actions" class="muted status" data-status>Conectando…</p>
+
+	<div class="kpis">
+		<div class="card kpi hero"><b data-k="online">—</b><span><i class="dot" aria-hidden="true"></i>En línea ahora</span><small>con consentimiento</small></div>
+		<div class="card kpi"><b data-k="anon5">—</b><span>Vistas anónimas</span><small>últimos 5 minutos</small></div>
+		<div class="card kpi"><b data-k="last1">—</b><span>Último minuto</span><small>páginas vistas</small></div>
+		<div class="card kpi"><b data-k="last30">—</b><span>Últimos 30 min</span><small>páginas vistas</small></div>
+	</div>
+
+	<div class="card mb">
+		<h2>Páginas vistas por minuto <span class="muted">últimos 30 minutos</span></h2>
+		<svg data-chart viewBox="0 0 900 150" width="100%" role="img" aria-label="Páginas vistas por minuto, últimos 30 minutos"></svg>
+	</div>
+
+	<div class="split">
+		<div class="card" tabindex="0" role="region" aria-labelledby="now-h">
+			<h2 id="now-h">Quién está ahora</h2>
+			<table>
+				<thead><tr><th>Página</th><th>Lugar</th><th>Dispositivo</th><th class="n">En la página</th></tr></thead>
+				<tbody data-online></tbody>
+			</table>
+			<p class="empty" data-online-empty>Nadie con analíticas aceptadas está navegando ahora</p>
+		</div>
+		<div class="grid" style="grid-template-columns:1fr;align-content:start">
+			<div class="card">
+				<h2>Páginas ahora</h2>
+				<table class="breakdown"><tbody data-pages></tbody></table>
+			</div>
+			<div class="card">
+				<h2>Países ahora</h2>
+				<table class="breakdown"><tbody data-countries></tbody></table>
+			</div>
+		</div>
+	</div>
+
+	<div class="card" tabindex="0" role="region" aria-labelledby="feed-h">
+		<h2 id="feed-h">Actividad reciente <span class="muted">última hora</span></h2>
+		<table>
+			<thead><tr><th>Hora</th><th>Evento</th><th>Página</th><th>Detalle</th><th>Lugar</th></tr></thead>
+			<tbody data-feed></tbody>
+		</table>
+		<p class="empty" data-feed-empty>Sin actividad en la última hora</p>
+	</div>
+</Admin>
+
+<style>
+	.status {
+		margin: 0;
+	}
+	.dot {
+		display: inline-block;
+		width: 7px;
+		height: 7px;
+		margin-right: 0.45rem;
+		border-radius: 50%;
+		background: var(--good);
+		vertical-align: 0.1em;
+	}
+</style>
+
+<script>
+	type Here = { path: string; title: string; since: number; country: string | null; city: string | null; browser: string; os: string; device: string; user: string | null };
+	type Ev = { ts: string; type: string; path: string; country: string | null; city: string | null; device: string; browser: string; text: string | null; anon: boolean };
+	type Live = { now: number; online: Here[]; anon5: number; perMinute: number[]; feed: Ev[] };
+
+	const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+	// builds elements with textContent only: paths, titles and names come from visitors
+	const h = (tag: string, attrs: Record<string, string> = {}, ...kids: (Node | string | null)[]) => {
+		const e = document.createElement(tag);
+		for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+		e.append(...kids.filter((k) => k !== null));
+		return e;
+	};
+	const place = (r: { city: string | null; country: string | null }) => [r.city, r.country].filter(Boolean).join(', ') || '—';
+	const ago = (ms: number) => {
+		const s = Math.max(0, Math.round(ms / 1000));
+		return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
+	};
+	const time = (ts: string) => new Date(ts).toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid' });
+
+	function ranked(tbody: HTMLElement, rows: [string, number][]) {
+		const max = Math.max(1, ...rows.map((r) => r[1]));
+		tbody.replaceChildren(
+			...(rows.length
+				? rows.map(([k, n]) => h('tr', {}, h('td', { class: 'bar' }, h('i', { style: `width:${(n / max) * 100}%` }), h('span', {}, k)), h('td', { class: 'n' }, String(n))))
+				: [h('tr', {}, h('td', { class: 'empty' }, '—'))]),
+		);
+	}
+	const count = (xs: string[]) => [...xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]).slice(0, 8);
+
+	function chart(perMinute: number[]) {
+		const svg = $<SVGSVGElement>('[data-chart]');
+		const W = 900, H = 120, max = Math.max(4, ...perMinute), bw = W / perMinute.length;
+		const ns = 'http://www.w3.org/2000/svg';
+		const s = (tag: string, a: Record<string, string | number>, text?: string) => {
+			const e = document.createElementNS(ns, tag);
+			for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v));
+			if (text) e.textContent = text;
+			return e;
+		};
+		const kids: Element[] = [s('line', { x1: 0, x2: W, y1: H, y2: H, stroke: '#222433' })];
+		perMinute.forEach((n, i) => {
+			const bh = (n / max) * H;
+			const r = s('rect', { x: i * bw + bw * 0.18, y: H - bh, width: bw * 0.64, height: Math.max(bh, n ? 2 : 0), rx: 3, fill: i === perMinute.length - 1 ? '#f2c467' : '#c47ff3', 'fill-opacity': i === perMinute.length - 1 ? 1 : 0.75 });
+			r.append(s('title', {}, `hace ${perMinute.length - 1 - i} min: ${n} vistas`));
+			kids.push(r);
+		});
+		for (const [i, label] of [[0, 'hace 30 min'], [15, 'hace 15 min'], [29, 'ahora']] as const)
+			kids.push(s('text', { x: i * bw + bw / 2, y: H + 22, 'font-size': 10, fill: '#8e8da3', 'text-anchor': i === 0 ? 'start' : i === 29 ? 'end' : 'middle' }, label));
+		svg.replaceChildren(...kids);
+	}
+
+	function draw(d: Live) {
+		$('[data-k=online]').textContent = String(d.online.length);
+		$('[data-k=anon5]').textContent = String(d.anon5);
+		$('[data-k=last1]').textContent = String(d.perMinute.at(-1) ?? 0);
+		$('[data-k=last30]').textContent = String(d.perMinute.reduce((a, b) => a + b, 0));
+		chart(d.perMinute);
+
+		$('[data-online]').replaceChildren(
+			...d.online.map((v) =>
+				h(
+					'tr',
+					{},
+					h('td', {}, h('a', { href: v.path, target: '_blank', rel: 'noopener' }, v.path), v.title ? h('div', { class: 'muted' }, v.title) : null, v.user ? h('span', { class: 'tag accent' }, v.user) : null),
+					h('td', {}, place(v)),
+					h('td', {}, `${v.browser} · ${v.os}`, h('div', { class: 'muted' }, v.device)),
+					h('td', { class: 'n' }, ago(d.now - v.since)),
+				),
+			),
+		);
+		$<HTMLElement>('[data-online-empty]').hidden = d.online.length > 0;
+		ranked($('[data-pages]'), count(d.online.map((v) => v.path)));
+		ranked($('[data-countries]'), count(d.online.map((v) => v.country ?? '—')));
+
+		$('[data-feed]').replaceChildren(
+			...d.feed.map((e) =>
+				h(
+					'tr',
+					{},
+					h('td', { class: 'muted' }, time(e.ts)),
+					h('td', {}, h('span', { class: e.type === 'click' ? 'tag accent' : 'tag' }, e.type === 'click' ? 'Clic' : e.anon ? 'Vista anónima' : 'Vista')),
+					h('td', {}, h('a', { href: e.path, target: '_blank', rel: 'noopener' }, e.path)),
+					h('td', { class: 'muted' }, e.text ? `«${e.text}»` : `${e.browser} · ${e.device}`),
+					h('td', {}, place(e)),
+				),
+			),
+		);
+		$<HTMLElement>('[data-feed-empty]').hidden = d.feed.length > 0;
+	}
+
+	const status = $('[data-status]');
+	async function tick() {
+		if (document.visibilityState !== 'visible') return; // no polling from a hidden tab
+		try {
+			const r = await fetch('/api/admin/live', { cache: 'no-store' });
+			if (!r.ok) throw new Error(String(r.status));
+			draw(await r.json());
+			status.textContent = `Actualizado a las ${new Date().toLocaleTimeString('es-ES')}`;
+		} catch {
+			status.textContent = 'Sin conexión, reintentando…';
+		}
+	}
+	tick();
+	setInterval(tick, 5000);
+	document.addEventListener('visibilitychange', tick);
+</script>

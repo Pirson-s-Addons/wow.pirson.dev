@@ -13,8 +13,8 @@ const msg = Astro.url.searchParams.get('msg');
 ---
 
 <Admin title="IPs baneadas">
-	{msg && <p class="card">{msg}</p>}
-	<p class="muted">
+	{msg && <p class="card mb">{msg}</p>}
+	<p class="muted mb">
 		{edge ? 'Los baneos también se aplican en Cloudflare: la IP no puede abrir ninguna página.' : 'Ahora solo bloquean el inicio de sesión, las cuentas y las APIs. Para bloquear también las páginas estáticas, configura CF_API_TOKEN y CF_ZONE_ID.'}
 	</p>
 	<form class="card inline" method="post" action="/api/admin/ban-ip" style="margin-bottom:1rem">
@@ -22,7 +22,7 @@ const msg = Astro.url.searchParams.get('msg');
 		<input name="reason" placeholder="Motivo" />
 		<button class="bad">Banear</button>
 	</form>
-	<div class="card">
+	<div class="card" tabindex="0" role="region" aria-label="IPs baneadas">
 		<table>
 			<thead><tr><th>IP</th><th>Motivo</th><th>Desde</th><th class="n">Eventos registrados</th><th /></tr></thead>
 			<tbody>
@@ -44,6 +44,6 @@ const msg = Astro.url.searchParams.get('msg');
 				}
 			</tbody>
 		</table>
-		{rows.length === 0 && <p class="muted">Ninguna IP baneada.</p>}
+		{rows.length === 0 && <p class="empty">Ninguna IP baneada</p>}
 	</div>
 </Admin>

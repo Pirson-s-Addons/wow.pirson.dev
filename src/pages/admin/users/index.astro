@@ -21,7 +21,7 @@ const me = Astro.locals.session!.user.id;
 ---
 
 <Admin title={`Usuarios (${rows.length})`}>
-	<div class="card">
+	<div class="card" tabindex="0" role="region" aria-label="Usuarios">
 		<table>
 			<thead><tr><th>Usuario</th><th>Correo</th><th>Entra con</th><th>Alta</th><th>Última sesión</th><th>IP · país</th><th class="n">Eventos</th><th>Estado</th><th /></tr></thead>
 			<tbody>
@@ -29,7 +29,7 @@ const me = Astro.locals.session!.user.id;
 					rows.map((u) => (
 						<tr>
 							<td>
-								{u.name} {u.role === 'admin' && <span class="tag">admin</span>}
+								{u.name} {u.role === 'admin' && <span class="tag accent">admin</span>}
 							</td>
 							<td>{hasRealEmail(u.email) ? <>{u.email} {!u.emailVerified && <span class="tag">sin confirmar</span>}</> : <span class="muted">—</span>}</td>
 							<td>{(u.providers ?? []).join(', ')}</td>
@@ -37,7 +37,7 @@ const me = Astro.locals.session!.user.id;
 							<td>{u.seen ? when(u.seen) : '—'}</td>
 							<td class="muted">{[u.ip, u.country].filter(Boolean).join(' · ') || '—'}</td>
 							<td class="n">{u.events > 0 ? <a href={`/admin/visits/?user=${u.id}`}>{u.events}</a> : 0}</td>
-							<td>{u.banned ? <span class="tag bad" title={u.banReason ?? ''}>baneado</span> : 'activo'}</td>
+							<td>{u.banned ? <span class="tag bad" title={u.banReason ?? ''}>baneado</span> : <span class="tag good">activo</span>}</td>
 							<td>
 								{u.id !== me && (
 									<form class="inline" method="post" action="/api/admin/user">

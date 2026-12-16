@@ -2,21 +2,16 @@
 // A ranked list with in-row bars: top pages, countries, browsers…
 const { title, rows, label = 'Visitas' } = Astro.props as { title: string; rows: { k: string | null; n: number }[]; label?: string };
 const max = Math.max(1, ...rows.map((r) => r.n));
+const total = rows.reduce((s, r) => s + r.n, 0);
 ---
 
-<div class="card">
-	<h2>{title}</h2>
+<div class="card" tabindex="0" role="region" aria-label={title}>
+	<h2>{title} <span class="muted">{label}</span></h2>
 	{
 		rows.length === 0 ? (
-			<p class="muted">Sin datos todavía.</p>
+			<p class="empty">Sin datos todavía</p>
 		) : (
-			<table>
-				<thead>
-					<tr>
-						<th />
-						<th class="n">{label}</th>
-					</tr>
-				</thead>
+			<table class="breakdown">
 				<tbody>
 					{rows.map((r) => (
 						<tr>
@@ -25,6 +20,7 @@ const max = Math.max(1, ...rows.map((r) => r.n));
 								<span>{r.k ?? '—'}</span>
 							</td>
 							<td class="n">{r.n.toLocaleString('es')}</td>
+							<td class="n muted">{Math.round((r.n / total) * 100)} %</td>
 						</tr>
 					))}
 				</tbody>

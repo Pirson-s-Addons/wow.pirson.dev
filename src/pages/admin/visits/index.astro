@@ -23,8 +23,8 @@ const { rows } = await db.query<{ visit: string; visitor: string; start: Date; m
 ---
 
 <Admin title={user ? 'Visitas del usuario' : visitor ? 'Visitas del visitante' : 'Visitas (30 días)'}>
-	{(user || visitor) && <p><a href="/admin/visits/">← todas</a></p>}
-	<div class="card">
+	{(user || visitor) && <a slot="actions" href="/admin/visits/">← Todas las visitas</a>}
+	<div class="card" tabindex="0" role="region" aria-label="Visitas">
 		<table>
 			<thead><tr><th>Inicio</th><th>Quién</th><th>Entrada</th><th class="n">Páginas</th><th class="n">Clics</th><th class="n">Duración</th><th>Lugar</th><th>Navegador</th><th>IP</th></tr></thead>
 			<tbody>
@@ -45,6 +45,6 @@ const { rows } = await db.query<{ visit: string; visitor: string; start: Date; m
 				}
 			</tbody>
 		</table>
-		{rows.length === 0 && <p class="muted">Sin visitas todavía (solo cuentan las de quien acepta las analíticas).</p>}
+		{rows.length === 0 && <p class="empty">Sin visitas todavía (solo cuentan las de quien acepta las analíticas).</p>}
 	</div>
 </Admin>

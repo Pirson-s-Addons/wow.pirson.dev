@@ -47,46 +47,58 @@ const [[k], daily, pages, refs, countries, cities, browsers, oses, devices, lang
 	),
 ]);
 
-// daily chart as an inline SVG
-const W = 900, H = 160;
-const maxV = Math.max(1, ...daily.map((r) => r.views));
-const bw = Math.min(60, daily.length ? W / daily.length : W); // few days: narrow bars, not one wall
+// daily chart as an inline SVG: bars for views, a y axis with three gridlines
+const W = 900, H = 180, L = 36;
+const step = (m: number) => { const p = 10 ** Math.floor(Math.log10(m)); return [1, 2, 5, 10].map((x) => x * p).find((x) => x * 4 >= m)!; };
+const tick = step(Math.max(4, ...daily.map((r) => r.views)));
+const maxV = tick * 4;
+const bw = Math.min(56, daily.length ? (W - L) / daily.length : W);
+const n = (x: number) => x.toLocaleString('es');
+const label = d === 1 ? 'últimas 24 h' : `últimos ${d} días`;
 ---
 
-<Admin title="Resumen">
-	<div class="range">
+<Admin title="Resumen" subtitle={`Cómo va la web en los ${label}`}>
+	<nav slot="actions" class="range" aria-label="Periodo">
 		{RANGES.map((r) => <a href={`?days=${r}`} aria-current={r === d ? 'page' : undefined}>{r === 1 ? '24 h' : `${r} días`}</a>)}
-	</div>
+	</nav>
 
 	<div class="kpis">
-		<div class="card kpi"><b>{k.views.toLocaleString('es')}</b><span>páginas vistas</span></div>
-		<div class="card kpi"><b>{k.visitors.toLocaleString('es')}</b><span>visitantes (con consentimiento)</span></div>
-		<div class="card kpi"><b>{k.visits.toLocaleString('es')}</b><span>visitas</span></div>
-		<div class="card kpi"><b>{k.anon.toLocaleString('es')}</b><span>vistas anónimas (sin consentimiento)</span></div>
-		<div class="card kpi"><b>{dur(k.avg_ms)}</b><span>tiempo medio por página</span></div>
-		<div class="card kpi"><b>{k.clicks.toLocaleString('es')}</b><span>clics</span></div>
-		<div class="card kpi"><b>{u.users}</b><span>usuarios ({u.fresh} nuevos)</span></div>
-		<div class="card kpi"><b>{u.active}</b><span>usuarios activos</span></div>
+		<div class="card kpi hero"><b>{n(k.views)}</b><span>Páginas vistas</span><small>{n(k.anon)} sin consentimiento</small></div>
+		<div class="card kpi"><b>{n(k.visitors)}</b><span>Visitantes</span><small>con consentimiento</small></div>
+		<div class="card kpi"><b>{n(k.visits)}</b><span>Visitas</span><small>sesiones de navegación</small></div>
+		<div class="card kpi"><b>{dur(k.avg_ms)}</b><span>Tiempo medio</span><small>por página</small></div>
+		<div class="card kpi"><b>{n(k.clicks)}</b><span>Clics</span><small>en enlaces y botones</small></div>
+		<div class="card kpi"><b>{n(u.users)}</b><span>Usuarios</span><small>{u.fresh} nuevos · {u.active} activos</small></div>
 	</div>
 
-	<div class="card" style="margin-bottom:1rem">
-		<h2>Páginas vistas por día</h2>
+	<div class="card mb">
+		<h2>Páginas vistas por día <span class="muted">{n(k.views)} en total</span></h2>
 		{
 			daily.length === 0 ? (
-				<p class="muted">Sin datos todavía.</p>
+				<p class="empty">Sin datos todavía</p>
 			) : (
-				<svg viewBox={`0 0 ${W} ${H + 20}`} width="100%" role="img" aria-label="Páginas vistas por día">
+				<svg viewBox={`0 -10 ${W} ${H + 34}`} width="100%" role="img" aria-label={`Páginas vistas por día, ${label}`}>
+					<defs>
+						<linearGradient id="bars" x1="0" x2="0" y1="0" y2="1">
+							<stop offset="0" stop-color="#c47ff3" />
+							<stop offset="1" stop-color="#6d3bb8" stop-opacity="0.55" />
+						</linearGradient>
+					</defs>
+					{[0, 1, 2, 3, 4].map((i) => (
+						<g>
+							<line x1={L} x2={W} y1={H - (i * H) / 4} y2={H - (i * H) / 4} stroke="#222433" stroke-dasharray={i ? '3 4' : undefined} />
+							<text x={L - 8} y={H - (i * H) / 4 + 4} font-size="11" fill="#8e8da3" text-anchor="end">{n(i * tick)}</text>
+						</g>
+					))}
 					{daily.map((r, i) => {
 						const h = (r.views / maxV) * H;
 						return (
 							<g>
-								<rect x={i * bw + 2} y={H - h} width={Math.max(1, bw - 4)} height={h} rx="2" fill="#8b6cf0">
+								<rect x={L + i * bw + bw * 0.15} y={H - h} width={Math.max(2, bw * 0.7)} height={h} rx="4" fill="url(#bars)">
 									<title>{`${r.day}: ${r.views} vistas, ${r.visitors} visitantes`}</title>
 								</rect>
 								{(daily.length <= 31 || i % Math.ceil(daily.length / 15) === 0) && (
-									<text x={i * bw + bw / 2} y={H + 14} font-size="10" fill="#9a93ab" text-anchor="middle">
-										{r.day}
-									</text>
+									<text x={L + i * bw + bw / 2} y={H + 18} font-size="11" fill="#8e8da3" text-anchor="middle">{r.day}</text>
 								)}
 							</g>
 						);
@@ -96,8 +108,8 @@ const bw = Math.min(60, daily.length ? W / daily.length : W); // few days: narro
 		}
 	</div>
 
-	<div class="card" style="margin-bottom:1rem">
-		<h2>Páginas</h2>
+	<div class="card mb" tabindex="0" role="region" aria-labelledby="pages-h" style="max-height:34rem">
+		<h2 id="pages-h">Páginas <span class="muted">las 30 más vistas</span></h2>
 		<table>
 			<thead><tr><th>Página</th><th class="n">Vistas</th><th class="n">Visitantes</th><th class="n">Tiempo medio</th><th class="n">Clics</th><th /></tr></thead>
 			<tbody>
@@ -105,16 +117,17 @@ const bw = Math.min(60, daily.length ? W / daily.length : W); // few days: narro
 					pages.map((p) => (
 						<tr>
 							<td><a href={p.path} target="_blank" rel="noopener">{p.path}</a></td>
-							<td class="n">{p.views.toLocaleString('es')}</td>
-							<td class="n">{p.visitors.toLocaleString('es')}</td>
+							<td class="n">{n(p.views)}</td>
+							<td class="n">{n(p.visitors)}</td>
 							<td class="n">{dur(p.avg_ms)}</td>
-							<td class="n">{p.clicks.toLocaleString('es')}</td>
-							<td><a href={`/admin/clicks/?path=${encodeURIComponent(p.path)}&days=${d}`}>mapa de clics</a></td>
+							<td class="n">{n(p.clicks)}</td>
+							<td class="n"><a href={`/admin/clicks/?path=${encodeURIComponent(p.path)}&days=${d}`} class="tag accent">Mapa de clics</a></td>
 						</tr>
 					))
 				}
 			</tbody>
 		</table>
+		{pages.length === 0 && <p class="empty">Sin datos todavía</p>}
 	</div>
 
 	<div class="grid">
