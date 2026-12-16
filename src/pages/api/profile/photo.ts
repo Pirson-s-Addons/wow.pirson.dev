@@ -18,7 +18,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			url = (await importPicture(user.id, source, headers)) ?? undefined;
 		} catch (e) {
 			console.error('[photo]', e);
-			return new Response(source === 'battlenet' ? 'BNET_DOWN' : 'GOOGLE_DOWN', { status: 502 }); // codes: Profile.astro words them
+			return new Response(source === 'battlenet' ? 'BNET_DOWN' : 'GOOGLE_DOWN', { status: 424 }); // not 502: Cloudflare swaps a 502's body for its own page. Profile.astro words the codes
 		}
 	}
 	if (!url) return new Response(source === 'google' ? 'NO_GOOGLE_PICTURE' : source === 'battlenet' ? 'NO_CHARACTER' : 'NO_UPLOAD', { status: 404 });

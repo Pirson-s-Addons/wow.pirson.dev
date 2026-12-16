@@ -7,7 +7,7 @@ import { db } from './db';
 
 export const MAX_UPLOAD = 5 * 1024 * 1024;
 export { KINDS, chosen, pictureUrl, type Kind } from './picture';
-import { chosen, pictureUrl, type Kind } from './picture';
+import { allowedImageHost, chosen, pictureUrl, type Kind } from './picture';
 
 export async function storePicture(userId: string, kind: Kind, input: ArrayBuffer | Buffer) {
 	const webp = await sharp(Buffer.from(input as ArrayBuffer), { animated: false }).rotate().resize(256, 256, { fit: 'cover' }).webp({ quality: 82 }).toBuffer();
@@ -26,7 +26,7 @@ export const setImage = (image: string | null, headers: Headers) => auth.api.upd
 // Download a provider's picture (only from the hosts we expect).
 export async function fetchImage(url: string) {
 	const host = new URL(url).hostname;
-	if (!/(^|\.)(googleusercontent\.com|blizzard\.com|battle\.net)$/.test(host)) throw new Error(`unexpected image host ${host}`);
+	if (!allowedImageHost(host)) throw new Error(`unexpected image host ${host}`);
 	const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
 	if (!res.ok) throw new Error(`image ${res.status}`);
 	const buf = await res.arrayBuffer();
