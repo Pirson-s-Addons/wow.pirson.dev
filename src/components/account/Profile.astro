@@ -1,0 +1,177 @@
+---
+// The signed-in user's page: name, photo, email, password, linked sign-ins, sessions, and deleting the account.
+import Shell from './Shell.astro';
+import Social from './Social.astro';
+import { auth, hasRealEmail } from '../../lib/auth';
+
+const es = Astro.props.lang === 'es';
+const p = es ? '/es' : '';
+const { user } = Astro.locals.session!;
+const accounts = await auth.api.listUserAccounts({ headers: Astro.request.headers });
+const providers = new Set(accounts.map((a) => a.providerId));
+const realEmail = hasRealEmail(user.email);
+const hasPassword = providers.has('credential');
+const battletag = (user as { battletag?: string | null }).battletag;
+const q = Astro.url.searchParams;
+const NAMES: Record<string, string> = { credential: es ? 'Correo y contraseña' : 'Email and password', google: 'Google', battlenet: 'Battle.net' };
+---
+
+<Shell title={es ? 'Tu cuenta' : 'Your account'}>
+	{q.has('verified') && user.emailVerified && <p class="ok">{es ? 'Correo confirmado.' : 'Email confirmed.'}</p>}
+	{q.has('error') && <p class="auth-alert">{es ? 'No se pudo completar. Puede que esa cuenta ya esté vinculada a otro usuario.' : 'That did not work. The account may already be linked to another user.'}</p>}
+
+	<section>
+		<div class="row">
+			{user.image ? <img class="avatar" src={user.image} alt="" /> : <span class="avatar" />}
+			<div>
+				<h2>{user.name}</h2>
+				<p class="muted">{realEmail ? user.email : es ? 'Sin correo vinculado' : 'No email linked'}</p>
+				{user.role === 'admin' && <p><a href="/admin/">{es ? 'Panel de administración' : 'Admin panel'} →</a></p>}
+			</div>
+		</div>
+	</section>
+
+	<form class="card" data-form="name">
+		<h2>{es ? 'Nombre' : 'Name'}</h2>
+		<label>{es ? 'Cómo te ven los demás' : 'How others see you'}<input name="name" value={user.name} maxlength="40" required /></label>
+		<p data-out hidden data-ok={es ? 'Guardado.' : 'Saved.'}></p>
+		<div class="row">
+			<button type="submit">{es ? 'Guardar' : 'Save'}</button>
+			{battletag && battletag !== user.name && <button type="button" data-battletag={battletag}>{es ? `Usar mi BattleTag (${battletag})` : `Use my BattleTag (${battletag})`}</button>}
+		</div>
+	</form>
+
+	<section>
+		<h2>{es ? 'Foto de perfil' : 'Profile picture'}</h2>
+		<form class="row" data-form="avatar">
+			<input name="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required />
+			<button type="submit">{es ? 'Subir' : 'Upload'}</button>
+		</form>
+		<div class="row">
+			{providers.has('google') && <button type="button" data-photo="google">{es ? 'Usar la de Google' : 'Use my Google picture'}</button>}
+			{providers.has('battlenet') && <button type="button" data-photo="battlenet">{es ? 'Usar mi personaje de Battle.net' : 'Use my Battle.net character'}</button>}
+			{user.image && <button type="button" class="danger" data-photo="none">{es ? 'Quitar foto' : 'Remove picture'}</button>}
+		</div>
+		<p class="muted" data-photo-out hidden></p>
+	</section>
+
+	<form class="card" data-form="email">
+		<h2>{es ? 'Correo' : 'Email'}</h2>
+		{
+			!realEmail ? (
+				<p class="muted">{es ? 'Entraste con Battle.net, que no comparte tu correo. Vincula uno para poder recuperar la cuenta y entrar también con contraseña.' : 'You signed in with Battle.net, which does not share your email. Link one so you can recover the account and also sign in with a password.'}</p>
+			) : !user.emailVerified ? (
+				<p class="muted">
+					{es ? 'Tu correo aún no está confirmado.' : 'Your email is not confirmed yet.'} <button type="button" data-resend={user.email}>{es ? 'Reenviar enlace' : 'Resend link'}</button>
+				</p>
+			) : (
+				<p class="muted">{es ? 'Para cambiarlo, confirmarás el nuevo desde tu bandeja.' : 'To change it, you will confirm the new one from your inbox.'}</p>
+			)
+		}
+		<label>{realEmail ? (es ? 'Correo nuevo' : 'New email') : es ? 'Tu correo' : 'Your email'}<input name="email" type="email" autocomplete="email" required /></label>
+		<p data-out hidden data-ok={es ? 'Te hemos enviado un enlace para confirmarlo.' : 'We sent you a link to confirm it.'}></p>
+		<button type="submit">{realEmail ? (es ? 'Cambiar correo' : 'Change email') : es ? 'Vincular correo' : 'Link email'}</button>
+	</form>
+
+	{
+		hasPassword ? (
+			<form class="card" data-form="password">
+				<h2>{es ? 'Contraseña' : 'Password'}</h2>
+				<label>{es ? 'Contraseña actual' : 'Current password'}<input name="current" type="password" autocomplete="current-password" required /></label>
+				<label>{es ? 'Contraseña nueva (mínimo 10)' : 'New password (at least 10)'}<input name="password" type="password" autocomplete="new-password" minlength="10" required /></label>
+				<p data-out hidden data-ok={es ? 'Contraseña cambiada. Se ha cerrado la sesión en los demás dispositivos.' : 'Password changed. Other devices were signed out.'} />
+				<button type="submit">{es ? 'Cambiar contraseña' : 'Change password'}</button>
+			</form>
+		) : (
+			<form class="card" data-form="set-password">
+				<h2>{es ? 'Contraseña' : 'Password'}</h2>
+				{realEmail && user.emailVerified ? (
+					<>
+						<p class="muted">{es ? 'Crea una contraseña para entrar también con tu correo.' : 'Create a password to also sign in with your email.'}</p>
+						<label>{es ? 'Contraseña (mínimo 10)' : 'Password (at least 10)'}<input name="password" type="password" autocomplete="new-password" minlength="10" required /></label>
+						<p data-out hidden data-ok={es ? 'Contraseña creada.' : 'Password created.'} />
+						<button type="submit">{es ? 'Crear contraseña' : 'Create password'}</button>
+					</>
+				) : (
+					<p class="muted">{es ? 'Vincula y confirma un correo para poder crear una contraseña.' : 'Link and confirm an email to create a password.'}</p>
+				)}
+			</form>
+		)
+	}
+
+	<section>
+		<h2>{es ? 'Formas de entrar' : 'Sign-in methods'}</h2>
+		<ul>
+			{
+				accounts.map((a) => (
+					<li class="row">
+						{NAMES[a.providerId] ?? a.providerId}
+						{accounts.length > 1 && a.providerId !== 'credential' && (
+							<button type="button" class="danger" data-unlink={a.providerId}>
+								{es ? 'Desvincular' : 'Unlink'}
+							</button>
+						)}
+					</li>
+				))
+			}
+		</ul>
+		{(!providers.has('google') || !providers.has('battlenet')) && <Social es={es} link />}
+	</section>
+
+	<section>
+		<h2>{es ? 'Sesión' : 'Session'}</h2>
+		<div class="row">
+			<button type="button" data-signout={`${p}/`}>{es ? 'Cerrar sesión' : 'Sign out'}</button>
+			<button type="button" data-revoke>{es ? 'Cerrar sesión en los demás dispositivos' : 'Sign out other devices'}</button>
+		</div>
+	</section>
+
+	<section>
+		<h2>{es ? 'Borrar cuenta' : 'Delete account'}</h2>
+		<p class="muted">{es ? 'Se borran tu cuenta, tu foto y tus formas de entrar. No se puede deshacer.' : 'Your account, picture and sign-in methods are deleted. This cannot be undone.'}</p>
+		<button type="button" class="danger" data-delete={`${p}/`} data-confirm={es ? '¿Borrar tu cuenta para siempre?' : 'Delete your account forever?'}>{es ? 'Borrar mi cuenta' : 'Delete my account'}</button>
+	</section>
+</Shell>
+
+<script>
+	import { alertBox, form, post, say, socialButtons } from '../../lib/auth-client';
+
+	const reload = () => location.reload();
+	const here = location.pathname;
+	socialButtons(here, true);
+
+	form('name', (f) => post('/api/auth/update-user', { name: String(f.get('name')).trim() }), reload);
+	form('email', (f) => post('/api/auth/change-email', { newEmail: f.get('email'), callbackURL: here + '?verified=1' }));
+	form('password', (f) => post('/api/auth/change-password', { currentPassword: f.get('current'), newPassword: f.get('password'), revokeOtherSessions: true }));
+	form('set-password', (f) => post('/api/profile/password', { password: f.get('password') }), reload);
+	form(
+		'avatar',
+		async (f) => {
+			const res = await fetch('/api/profile/avatar', { method: 'POST', body: f });
+			return res.ok ? { ok: true } : { ok: false, error: (await res.text()) || say('Upload failed.', 'No se pudo subir.') };
+		},
+		reload,
+	);
+
+	const click = (sel: string, run: (b: HTMLButtonElement) => Promise<{ ok: boolean; error?: string }>, done: (b: HTMLButtonElement) => void = reload) => {
+		for (const b of document.querySelectorAll<HTMLButtonElement>(sel))
+			b.addEventListener('click', async () => {
+				if (b.dataset.confirm && !confirm(b.dataset.confirm)) return;
+				b.disabled = true;
+				const r = await run(b);
+				b.disabled = false;
+				if (r.ok) done(b);
+				else alertBox(r.error ?? '');
+			});
+	};
+	click('[data-battletag]', (b) => post('/api/auth/update-user', { name: b.dataset.battletag }));
+	click('[data-photo]', async (b) => {
+		const res = await fetch('/api/profile/photo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ source: b.dataset.photo }) });
+		return res.ok ? { ok: true } : { ok: false, error: await res.text() };
+	});
+	click('[data-resend]', (b) => post('/api/auth/send-verification-email', { email: b.dataset.resend, callbackURL: here + '?verified=1' }), (b) => (b.textContent = say('Sent', 'Enviado')));
+	click('[data-unlink]', (b) => post('/api/auth/unlink-account', { providerId: b.dataset.unlink }));
+	click('[data-signout]', () => post('/api/auth/sign-out'), (b) => (location.href = b.dataset.signout!));
+	click('[data-revoke]', () => post('/api/auth/revoke-other-sessions'), (b) => (b.textContent = say('Done', 'Hecho')));
+	click('[data-delete]', () => post('/api/auth/delete-user', {}), (b) => (location.href = b.dataset.delete!));
+</script>

@@ -1,0 +1,102 @@
+---
+// Click map: the page itself in a frame, with a dot for every click, for desktop or mobile widths.
+import Admin from '../../../components/admin/Admin.astro';
+import { db } from '../../../lib/db';
+import { RANGES, days, since } from '../../../lib/admin';
+
+export const prerender = false;
+
+const d = days(Astro.url);
+const mobile = Astro.url.searchParams.get('device') === 'mobile';
+const width = mobile ? 390 : 1280;
+const range = mobile ? '(data->>\'w\')::int < 768' : '(data->>\'w\')::int >= 1024';
+const paths = (
+	await db.query<{ path: string; n: number }>(`select path, count(*)::int as n from event where type = 'click' and ts > ${since(d)} group by path order by n desc limit 100`)
+).rows;
+const path = Astro.url.searchParams.get('path') ?? paths[0]?.path;
+const clicks = path
+	? (await db.query<{ x: number; y: number }>(`select (data->>'x')::float as x, (data->>'y')::int as y from event where type = 'click' and path = $1 and ts > ${since(d)} and ${range} limit 5000`, [path])).rows
+	: [];
+const targets = path
+	? (
+			await db.query<{ el: string; text: string; href: string | null; n: number }>(
+				`select data->>'el' as el, data->>'text' as text, data->>'href' as href, count(*)::int as n from event where type = 'click' and path = $1 and ts > ${since(d)} group by 1, 2, 3 order by n desc limit 25`,
+				[path],
+			)
+		).rows
+	: [];
+const height = Math.min(10000, Math.max(900, ...clicks.map((c) => c.y + 400)));
+const link = (o: Record<string, string>) => '?' + new URLSearchParams({ path: path ?? '', days: String(d), device: mobile ? 'mobile' : 'desktop', ...o });
+---
+
+<Admin title="Mapa de clics">
+	<form class="range" method="get">
+		<select name="path" onchange="this.form.submit()">
+			{paths.map((p) => <option value={p.path} selected={p.path === path}>{`${p.path} (${p.n})`}</option>)}
+		</select>
+		<input type="hidden" name="days" value={d} />
+		<input type="hidden" name="device" value={mobile ? 'mobile' : 'desktop'} />
+		{RANGES.map((r) => <a href={link({ days: String(r) })} aria-current={r === d ? 'page' : undefined}>{r === 1 ? '24 h' : `${r} días`}</a>)}
+		<a href={link({ device: 'desktop' })} aria-current={!mobile ? 'page' : undefined}>Escritorio</a>
+		<a href={link({ device: 'mobile' })} aria-current={mobile ? 'page' : undefined}>Móvil</a>
+	</form>
+
+	{
+		!path ? (
+			<p class="muted">Aún no hay clics (solo se registran los de quien acepta las analíticas).</p>
+		) : (
+			<div class="grid" style="grid-template-columns: auto minmax(280px, 1fr); align-items: start">
+				<div class="card frame" style={`width:${width + 34}px`}>
+					<p class="muted">{clicks.length} clics en {mobile ? 'móvil' : 'escritorio'}</p>
+					<div class="stage" style={`width:${width}px;height:${height}px`}>
+						<iframe src={path} width={width} height={height} scrolling="no" title={`Página ${path}`} />
+						{clicks.map((c) => (
+							<i style={`left:${c.x * width}px;top:${c.y}px`} />
+						))}
+					</div>
+				</div>
+				<div class="card">
+					<h2>Lo más pulsado</h2>
+					<table>
+						<thead><tr><th>Elemento</th><th class="n">Clics</th></tr></thead>
+						<tbody>
+							{targets.map((t) => (
+								<tr>
+									<td>
+										<code>{t.el}</code> {t.text && <>«{t.text}»</>}
+										{t.href && <div class="muted">→ {t.href}</div>}
+									</td>
+									<td class="n">{t.n}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		)
+	}
+</Admin>
+
+<style>
+	.frame {
+		overflow: auto;
+		max-height: 85vh;
+	}
+	.stage {
+		position: relative;
+	}
+	.stage iframe {
+		border: 0;
+		pointer-events: none;
+		display: block;
+	}
+	.stage i {
+		position: absolute;
+		width: 22px;
+		height: 22px;
+		margin: -11px 0 0 -11px;
+		border-radius: 50%;
+		background: radial-gradient(circle, rgba(255, 60, 40, 0.55), rgba(255, 160, 0, 0.15) 60%, transparent 70%);
+		pointer-events: none;
+	}
+</style>

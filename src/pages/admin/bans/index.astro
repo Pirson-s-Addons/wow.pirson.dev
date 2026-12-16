@@ -1,0 +1,49 @@
+---
+import Admin from '../../../components/admin/Admin.astro';
+import { db } from '../../../lib/db';
+import { when } from '../../../lib/admin';
+
+export const prerender = false;
+
+const { rows } = await db.query<{ ip: string; reason: string | null; created_at: Date; seen: number }>(
+	`select host(b.ip) as ip, b.reason, b.created_at, (select count(*)::int from event e where e.ip = b.ip) as seen from ip_ban b order by b.created_at desc`,
+);
+const edge = !!(process.env.CF_API_TOKEN && process.env.CF_ZONE_ID);
+const msg = Astro.url.searchParams.get('msg');
+---
+
+<Admin title="IPs baneadas">
+	{msg && <p class="card">{msg}</p>}
+	<p class="muted">
+		{edge ? 'Los baneos también se aplican en Cloudflare: la IP no puede abrir ninguna página.' : 'Ahora solo bloquean el inicio de sesión, las cuentas y las APIs. Para bloquear también las páginas estáticas, configura CF_API_TOKEN y CF_ZONE_ID.'}
+	</p>
+	<form class="card inline" method="post" action="/api/admin/ban-ip" style="margin-bottom:1rem">
+		<input name="ip" placeholder="IP (v4 o v6)" required />
+		<input name="reason" placeholder="Motivo" />
+		<button class="bad">Banear</button>
+	</form>
+	<div class="card">
+		<table>
+			<thead><tr><th>IP</th><th>Motivo</th><th>Desde</th><th class="n">Eventos registrados</th><th /></tr></thead>
+			<tbody>
+				{
+					rows.map((b) => (
+						<tr>
+							<td>{b.ip}</td>
+							<td>{b.reason ?? '—'}</td>
+							<td>{when(b.created_at)}</td>
+							<td class="n">{b.seen}</td>
+							<td>
+								<form class="inline" method="post" action="/api/admin/unban-ip">
+									<input type="hidden" name="ip" value={b.ip} />
+									<button>Quitar baneo</button>
+								</form>
+							</td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+		{rows.length === 0 && <p class="muted">Ninguna IP baneada.</p>}
+	</div>
+</Admin>

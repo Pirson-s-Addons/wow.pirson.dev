@@ -1,0 +1,8 @@
+---
+import Login from '../components/account/Login.astro';
+
+export const prerender = false;
+if (Astro.locals.session) return Astro.redirect('/account/');
+---
+
+<Login lang="en" />

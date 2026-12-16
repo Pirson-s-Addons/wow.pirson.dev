@@ -1,0 +1,121 @@
+---
+// Frame of the account pages: Starlight's page with the shared form styles.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+
+const { title } = Astro.props as { title: string };
+---
+
+<StarlightPage frontmatter={{ title, template: 'splash', pagefind: false }}>
+	<div class="auth not-content">
+		<p class="auth-alert" data-alert role="alert" hidden></p>
+		<slot />
+	</div>
+</StarlightPage>
+
+<style is:global>
+	.auth {
+		max-width: 34rem;
+		margin: 0 auto 4rem;
+		display: grid;
+		gap: 1.25rem;
+	}
+	.auth section,
+	.auth form.card {
+		display: grid;
+		gap: 0.8rem;
+		padding: 1.25rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.6rem;
+		background: color-mix(in srgb, var(--sl-color-black) 60%, transparent);
+	}
+	.auth h2 {
+		margin: 0;
+		font-size: 1.2rem;
+	}
+	.auth p {
+		margin: 0;
+	}
+	.auth label {
+		display: grid;
+		gap: 0.3rem;
+		font-size: 0.9rem;
+	}
+	.auth input:not([type='checkbox']):not([type='file']) {
+		font: inherit;
+		padding: 0.55rem 0.7rem;
+		border: 1px solid var(--sl-color-gray-4);
+		border-radius: 0.4rem;
+		background: var(--sl-color-black);
+		color: var(--sl-color-white);
+	}
+	.auth button,
+	.auth .btn {
+		font: inherit;
+		font-family: var(--display);
+		padding: 0.55rem 1.1rem;
+		border: 1px solid var(--arcane);
+		border-radius: 0.4rem;
+		background: transparent;
+		color: var(--sl-color-white);
+		cursor: pointer;
+		text-decoration: none;
+		text-align: center;
+	}
+	.auth button[type='submit'],
+	.auth .btn.primary {
+		background: var(--arcane);
+		border-color: transparent;
+		color: #fff;
+	}
+	.auth button:hover:not(:disabled) {
+		filter: brightness(1.15);
+	}
+	.auth button:disabled {
+		opacity: 0.6;
+		cursor: wait;
+	}
+	.auth button.danger {
+		border-color: #d9534f;
+		color: #ff9a96;
+	}
+	.auth .row {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		align-items: center;
+	}
+	.auth .social {
+		display: grid;
+		gap: 0.6rem;
+	}
+	.auth .social button {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.6rem;
+	}
+	.auth .or {
+		text-align: center;
+		color: var(--sl-color-gray-3);
+		font-size: 0.85rem;
+	}
+	.auth .muted {
+		color: var(--sl-color-gray-3);
+		font-size: 0.9rem;
+	}
+	.auth [data-out][data-state='ok'],
+	.auth .ok {
+		color: #7ddc8a;
+	}
+	.auth [data-out][data-state='error'],
+	.auth-alert {
+		color: #ff9a96;
+	}
+	.auth .avatar {
+		width: 5rem;
+		height: 5rem;
+		border-radius: 50%;
+		object-fit: cover;
+		background: var(--sl-color-gray-6);
+	}
+</style>

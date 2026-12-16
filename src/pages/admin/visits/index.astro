@@ -1,0 +1,50 @@
+---
+// Latest visits (one tab's browsing session), newest first. Filter by user or visitor.
+import Admin from '../../../components/admin/Admin.astro';
+import { db } from '../../../lib/db';
+import { dur, when } from '../../../lib/admin';
+
+export const prerender = false;
+
+const user = Astro.url.searchParams.get('user');
+const visitor = Astro.url.searchParams.get('visitor');
+const where = user ? 'e.user_id = $1' : visitor ? 'e.visitor = $1' : 'e.ts > now() - interval \'30 days\'';
+const { rows } = await db.query<{ visit: string; visitor: string; start: Date; ms: number; pages: number; clicks: number; entry: string; country: string | null; city: string | null; browser: string; os: string; device: string; ip: string | null; name: string | null; user_id: string | null }>(
+	`select e.visit, min(e.visitor) as visitor, min(e.ts) as start, extract(epoch from max(e.ts) - min(e.ts)) * 1000 as ms,
+	        count(*) filter (where e.type = 'pageview')::int as pages, count(*) filter (where e.type = 'click')::int as clicks,
+	        (array_agg(e.path order by e.ts))[1] as entry, min(e.country) as country, min(e.city) as city,
+	        min(e.browser) as browser, min(e.os) as os, min(e.device) as device, host(min(e.ip)) as ip,
+	        min(u.name) as name, min(e.user_id) as user_id
+	   from event e left join "user" u on u.id = e.user_id
+	  where e.visit is not null and ${where}
+	  group by e.visit order by start desc limit 200`,
+	user || visitor ? [user ?? visitor] : [],
+);
+---
+
+<Admin title={user ? 'Visitas del usuario' : visitor ? 'Visitas del visitante' : 'Visitas (30 días)'}>
+	{(user || visitor) && <p><a href="/admin/visits/">← todas</a></p>}
+	<div class="card">
+		<table>
+			<thead><tr><th>Inicio</th><th>Quién</th><th>Entrada</th><th class="n">Páginas</th><th class="n">Clics</th><th class="n">Duración</th><th>Lugar</th><th>Navegador</th><th>IP</th></tr></thead>
+			<tbody>
+				{
+					rows.map((r) => (
+						<tr>
+							<td><a href={`/admin/visits/${r.visit}/`}>{when(r.start)}</a></td>
+							<td>{r.name ? <a href={`/admin/visits/?user=${r.user_id}`}>{r.name}</a> : <a href={`/admin/visits/?visitor=${r.visitor}`} class="muted">{r.visitor.slice(0, 8)}</a>}</td>
+							<td>{r.entry}</td>
+							<td class="n">{r.pages}</td>
+							<td class="n">{r.clicks}</td>
+							<td class="n">{dur(r.ms)}</td>
+							<td>{[r.city, r.country].filter(Boolean).join(', ') || '—'}</td>
+							<td>{r.browser} · {r.os} · {r.device}</td>
+							<td class="muted">{r.ip ?? '—'}</td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+		{rows.length === 0 && <p class="muted">Sin visitas todavía (solo cuentan las de quien acepta las analíticas).</p>}
+	</div>
+</Admin>

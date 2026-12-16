@@ -13,6 +13,7 @@ import '../../styles/atlas.css';
 import { LANGS, LANG, T, T2, type Lang } from '../../lib/atlas/i18n';
 import { url, L, type Page } from '../../lib/atlas/data';
 import addons from '../../data/addons.json';
+import Tracker from '../Tracker.astro';
 
 export type Crumb = { label: string; href?: string };
 export type Section = 'dungeons' | 'raids' | 'events' | 'journeys' | 'tiers' | 'tutorials' | 'search';
@@ -311,5 +312,6 @@ const nav: { key: Section; label: string; href: string }[] = [
 				}
 			}
 		</script>
+	<Tracker lang={lang} />
 	</body>
 </html>

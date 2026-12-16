@@ -1,0 +1,34 @@
+---
+// A ranked list with in-row bars: top pages, countries, browsers…
+const { title, rows, label = 'Visitas' } = Astro.props as { title: string; rows: { k: string | null; n: number }[]; label?: string };
+const max = Math.max(1, ...rows.map((r) => r.n));
+---
+
+<div class="card">
+	<h2>{title}</h2>
+	{
+		rows.length === 0 ? (
+			<p class="muted">Sin datos todavía.</p>
+		) : (
+			<table>
+				<thead>
+					<tr>
+						<th />
+						<th class="n">{label}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{rows.map((r) => (
+						<tr>
+							<td class="bar">
+								<i style={`width:${(r.n / max) * 100}%`} />
+								<span>{r.k ?? '—'}</span>
+							</td>
+							<td class="n">{r.n.toLocaleString('es')}</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		)
+	}
+</div>

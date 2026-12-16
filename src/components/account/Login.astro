@@ -1,0 +1,38 @@
+---
+import Shell from './Shell.astro';
+import Social from './Social.astro';
+
+const es = Astro.props.lang === 'es';
+const p = es ? '/es' : '';
+const next = Astro.url.searchParams.get('next')?.startsWith('/') ? Astro.url.searchParams.get('next')! : `${p}/account/`;
+const failed = Astro.url.searchParams.has('error');
+---
+
+<Shell title={es ? 'Iniciar sesión' : 'Sign in'}>
+	{failed && <p class="auth-alert">{es ? 'No se pudo iniciar sesión. Inténtalo de nuevo.' : 'Sign-in failed. Please try again.'}</p>}
+	<Social es={es} />
+	<p class="or">{es ? 'o con tu correo' : 'or with your email'}</p>
+	<form class="card" data-form="login" data-next={next}>
+		<label>{es ? 'Correo' : 'Email'}<input name="email" type="email" autocomplete="email" required /></label>
+		<label>{es ? 'Contraseña' : 'Password'}<input name="password" type="password" autocomplete="current-password" required /></label>
+		<label class="row"><input name="remember" type="checkbox" checked /> {es ? 'Mantener la sesión' : 'Keep me signed in'}</label>
+		<p data-out hidden></p>
+		<button type="submit">{es ? 'Entrar' : 'Sign in'}</button>
+		<div class="row muted">
+			<a href={`${p}/forgot-password/`}>{es ? '¿Olvidaste la contraseña?' : 'Forgot your password?'}</a>
+			<span>·</span>
+			<a href={`${p}/register/`}>{es ? 'Crear cuenta' : 'Create an account'}</a>
+		</div>
+	</form>
+</Shell>
+
+<script>
+	import { form, post, socialButtons } from '../../lib/auth-client';
+	const next = document.querySelector<HTMLFormElement>('[data-form=login]')!.dataset.next!;
+	socialButtons(next);
+	form(
+		'login',
+		(f) => post('/api/auth/sign-in/email', { email: f.get('email'), password: f.get('password'), rememberMe: f.has('remember'), callbackURL: next }),
+		() => (location.href = next),
+	);
+</script>

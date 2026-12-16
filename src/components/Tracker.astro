@@ -1,0 +1,131 @@
+---
+// Consent banner + analytics. Without consent: one anonymous page view (page, country, browser).
+// With consent: visitor and visit ids, time on page, clicks, and the path through the site.
+const es = Astro.props.lang === 'es';
+---
+
+<div class="consent" data-consent hidden role="region" aria-label={es ? 'Cookies y analíticas' : 'Cookies and analytics'}>
+	<p>
+		{es ? 'Usamos analíticas propias para mejorar la web: páginas visitadas, tiempo y clics. Nada se comparte con terceros.' : 'We use our own analytics to improve the site: pages visited, time and clicks. Nothing is shared with third parties.'}
+		<a href={es ? '/es/privacy/' : '/privacy/'}>{es ? 'Privacidad' : 'Privacy'}</a>
+	</p>
+	<div>
+		<button type="button" data-choice="no">{es ? 'Rechazar' : 'Decline'}</button>
+		<button type="button" data-choice="yes" class="yes">{es ? 'Aceptar' : 'Accept'}</button>
+	</div>
+</div>
+
+<script>
+	const KEY = 'pw-consent';
+	const id = () => Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+	const path = location.pathname;
+	let consent = localStorage.getItem(KEY);
+	let visitor: string | null = null;
+	let visit: string | null = null;
+
+	const send = (t: string, d: object = {}) => navigator.sendBeacon('/api/collect', JSON.stringify({ t, p: path, v: visitor, s: visit, d }));
+
+	function startFull() {
+		visitor = localStorage.getItem('pw-v') ?? id();
+		localStorage.setItem('pw-v', visitor);
+		visit = sessionStorage.getItem('pw-s') ?? id();
+		sessionStorage.setItem('pw-s', visit);
+		// time actually looking at the page (hidden tabs do not count), sent when leaving
+		let shown = document.visibilityState === 'visible' ? performance.now() : 0;
+		let ms = 0;
+		let sent = false;
+		document.addEventListener('visibilitychange', () => {
+			if (document.visibilityState === 'hidden') {
+				if (shown) ms += performance.now() - shown;
+				shown = 0;
+				if (!sent) send('leave', { ms: Math.round(ms) }), (sent = true);
+			} else {
+				shown = performance.now();
+				sent = false; // came back: a later leave reports the total
+			}
+		});
+		document.addEventListener(
+			'click',
+			(ev) => {
+				const el = (ev.target as Element).closest('a,button,summary,input,select,label,[role=button],[data-tilt]') ?? (ev.target as Element);
+				const doc = document.documentElement;
+				send('click', {
+					x: +(ev.pageX / doc.scrollWidth).toFixed(4), // share of the page width: comparable across screens
+					y: Math.round(ev.pageY),
+					w: innerWidth,
+					el: el.tagName.toLowerCase() + (el.id ? '#' + el.id : ''),
+					text: (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 60),
+					href: el instanceof HTMLAnchorElement ? el.getAttribute('href') : undefined,
+				});
+			},
+			{ capture: true, passive: true },
+		);
+	}
+
+	const view = { ref: document.referrer && new URL(document.referrer).host !== location.host ? document.referrer : undefined, from: document.referrer && new URL(document.referrer).host === location.host ? new URL(document.referrer).pathname : undefined, title: document.title, w: innerWidth, lang: navigator.language };
+	if (consent === 'yes') startFull();
+	send('pageview', view);
+
+	const banner = document.querySelector<HTMLElement>('[data-consent]')!;
+	if (!consent) banner.hidden = false;
+	for (const b of banner.querySelectorAll<HTMLButtonElement>('[data-choice]')) {
+		b.addEventListener('click', () => {
+			consent = b.dataset.choice!;
+			localStorage.setItem(KEY, consent);
+			banner.hidden = true;
+			if (consent === 'yes') startFull();
+		});
+	}
+	// "Cookie settings" links reopen the banner
+	for (const a of document.querySelectorAll('[data-consent-open]')) a.addEventListener('click', (e) => (e.preventDefault(), (banner.hidden = false)));
+</script>
+
+<style>
+	.consent {
+		position: fixed;
+		inset: auto 1rem 1rem;
+		z-index: 100;
+		max-width: 40rem;
+		margin-inline: auto;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1rem;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.9rem 1.1rem;
+		border: 1px solid color-mix(in srgb, var(--arcane, #8b6cf0) 50%, transparent);
+		border-radius: 0.6rem;
+		background: #14111dee;
+		backdrop-filter: blur(6px);
+		color: #e8e4f2;
+		font-size: 0.9rem;
+	}
+	.consent[hidden] {
+		display: none;
+	}
+	.consent p {
+		margin: 0;
+		flex: 1 1 18rem;
+	}
+	.consent a {
+		color: inherit;
+	}
+	.consent div {
+		display: flex;
+		gap: 0.5rem;
+	}
+	.consent button {
+		font: inherit;
+		padding: 0.4rem 0.9rem;
+		border-radius: 0.4rem;
+		border: 1px solid #ffffff40;
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+	}
+	.consent .yes {
+		background: var(--arcane, #8b6cf0);
+		border-color: transparent;
+		color: #fff;
+	}
+</style>

@@ -1,0 +1,84 @@
+---
+// One visit as breadcrumbs: each page in order, how long it was read, and what was clicked there.
+import Admin from '../../../components/admin/Admin.astro';
+import { db } from '../../../lib/db';
+import { dur, when } from '../../../lib/admin';
+
+export const prerender = false;
+
+const { rows } = await db.query<{ type: string; path: string; ts: Date; data: Record<string, unknown>; ip: string | null; country: string | null; city: string | null; browser: string; os: string; device: string; user_id: string | null; visitor: string; name: string | null }>(
+	`select e.type, e.path, e.ts, e.data, host(e.ip) as ip, e.country, e.city, e.browser, e.os, e.device, e.user_id, e.visitor, u.name
+	   from event e left join "user" u on u.id = e.user_id where e.visit = $1 order by e.ts`,
+	[Astro.params.id],
+);
+if (!rows.length) return Astro.redirect('/admin/visits/');
+const first = rows[0];
+
+// group events under the page view they belong to
+type Step = { path: string; ts: Date; ms?: number; ref?: string; clicks: { text: string; el: string; href?: string; ts: Date }[] };
+const steps: Step[] = [];
+for (const e of rows) {
+	if (e.type === 'pageview') steps.push({ path: e.path, ts: e.ts, ref: e.data.ref as string | undefined, clicks: [] });
+	const cur = steps.at(-1);
+	if (!cur) continue;
+	if (e.type === 'leave') cur.ms = Number(e.data.ms);
+	if (e.type === 'click') cur.clicks.push({ text: String(e.data.text ?? ''), el: String(e.data.el ?? ''), href: e.data.href as string | undefined, ts: e.ts });
+}
+---
+
+<Admin title={`Visita del ${when(first.ts)}`}>
+	<p><a href="/admin/visits/">← visitas</a></p>
+	<div class="card" style="margin-bottom:1rem">
+		<p>
+			{first.name ? <>Usuario <a href={`/admin/visits/?user=${first.user_id}`}>{first.name}</a></> : <>Visitante <a href={`/admin/visits/?visitor=${first.visitor}`}>{first.visitor}</a></>}
+			· {[first.city, first.country].filter(Boolean).join(', ') || 'lugar desconocido'} · {first.browser} en {first.os} ({first.device})
+			{first.ip && <> · IP {first.ip}</>}
+		</p>
+		{steps[0]?.ref && <p class="muted">Llegó desde {steps[0].ref}</p>}
+		<p class="muted">Migas de pan: {steps.map((s) => s.path).join(' → ')}</p>
+		{
+			first.ip && (
+				<form class="inline" method="post" action="/api/admin/ban-ip">
+					<input type="hidden" name="ip" value={first.ip} />
+					<input name="reason" placeholder="Motivo del baneo" />
+					<button class="bad">Banear esta IP</button>
+				</form>
+			)
+		}
+	</div>
+	<ol class="card steps">
+		{
+			steps.map((s) => (
+				<li>
+					<p>
+						<a href={s.path} target="_blank" rel="noopener"><b>{s.path}</b></a> <span class="muted">· {when(s.ts)} · leída {dur(s.ms)}</span>
+					</p>
+					{s.clicks.length > 0 && (
+						<ul>
+							{s.clicks.map((c) => (
+								<li class="muted">
+									clic en <code>{c.el}</code> {c.text && <>«{c.text}»</>} {c.href && <>→ {c.href}</>}
+								</li>
+							))}
+						</ul>
+					)}
+				</li>
+			))
+		}
+	</ol>
+</Admin>
+
+<style>
+	.steps {
+		padding-left: 2.5rem;
+	}
+	.steps > li {
+		margin-bottom: 0.8rem;
+	}
+	.steps p {
+		margin: 0;
+	}
+	.steps ul {
+		margin: 0.2rem 0 0;
+	}
+</style>

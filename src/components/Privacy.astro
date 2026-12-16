@@ -1,0 +1,46 @@
+---
+// Privacy policy, in English (/privacy/) or Spanish (/es/privacy/).
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+
+const es = Astro.props.lang === 'es';
+---
+
+<StarlightPage frontmatter={{ title: es ? 'Privacidad' : 'Privacy', description: es ? 'Qué datos guarda wow.pirson.dev y para qué.' : 'What data wow.pirson.dev keeps and why.' }}>
+	{
+		es ? (
+			<>
+				<p>Responsable: Pirson (wow.pirson.dev). Contacto: <a href="mailto:info@pirson.dev">info@pirson.dev</a>.</p>
+				<h2>Analíticas</h2>
+				<p>Usamos analíticas propias, alojadas en nuestro servidor. No usamos Google Analytics ni compartimos datos con terceros.</p>
+				<ul>
+					<li><strong>Sin aceptar:</strong> contamos cada página vista de forma anónima (página, país, navegador, idioma). No guardamos ningún identificador en tu navegador.</li>
+					<li><strong>Si aceptas:</strong> guardamos un identificador aleatorio en tu navegador para medir el tiempo en cada página, los clics y el recorrido por la web. Si tienes cuenta, se asocia a ella.</li>
+				</ul>
+				<p>Puedes cambiar tu elección cuando quieras desde «Ajustes de cookies», al pie de cada página.</p>
+				<h2>Seguridad</h2>
+				<p>Registramos la dirección IP de las visitas para proteger la web frente a abusos (interés legítimo). Se usa solo para eso, por ejemplo para bloquear accesos abusivos.</p>
+				<h2>Cuentas</h2>
+				<p>Si creas una cuenta guardamos tu nombre, tu correo (si lo das), tu foto de perfil y cómo entras (contraseña cifrada, Google o Battle.net). De Battle.net recibimos tu BattleTag y, si lo pides, el avatar de tu personaje. Puedes borrar tu cuenta en cualquier momento desde tu perfil.</p>
+				<h2>Conservación y derechos</h2>
+				<p>Los eventos de analíticas se conservan un máximo de 13 meses. Puedes pedir acceso, rectificación o supresión de tus datos escribiendo a info@pirson.dev, y reclamar ante la Agencia Española de Protección de Datos.</p>
+			</>
+		) : (
+			<>
+				<p>Controller: Pirson (wow.pirson.dev). Contact: <a href="mailto:info@pirson.dev">info@pirson.dev</a>.</p>
+				<h2>Analytics</h2>
+				<p>We run our own analytics on our own server. We do not use Google Analytics or share data with third parties.</p>
+				<ul>
+					<li><strong>If you decline:</strong> each page view is counted anonymously (page, country, browser, language). Nothing is stored in your browser.</li>
+					<li><strong>If you accept:</strong> a random id is kept in your browser to measure time on each page, clicks and your path through the site. If you have an account, it is linked to it.</li>
+				</ul>
+				<p>You can change your choice at any time from "Cookie settings" at the bottom of every page.</p>
+				<h2>Security</h2>
+				<p>We log visitors' IP addresses to protect the site from abuse (legitimate interest), and use them only for that, for example to block abusive access.</p>
+				<h2>Accounts</h2>
+				<p>If you create an account we keep your name, your email (if you give one), your profile picture and how you sign in (hashed password, Google or Battle.net). From Battle.net we receive your BattleTag and, if you ask, your character's avatar. You can delete your account at any time from your profile.</p>
+				<h2>Retention and rights</h2>
+				<p>Analytics events are kept for at most 13 months. You can ask for access, correction or deletion of your data at info@pirson.dev.</p>
+			</>
+		)
+	}
+</StarlightPage>

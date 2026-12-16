@@ -1,7 +1,8 @@
 ---
-import Account from '../../components/account/Account.astro';
+import Profile from '../../components/account/Profile.astro';
 
 export const prerender = false;
+if (!Astro.locals.session) return Astro.redirect('/es/login/');
 ---
 
-<Account lang="es" />
+<Profile lang="es" />

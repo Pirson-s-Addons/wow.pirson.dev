@@ -1,0 +1,38 @@
+---
+import Shell from './Shell.astro';
+import Social from './Social.astro';
+
+const es = Astro.props.lang === 'es';
+const p = es ? '/es' : '';
+---
+
+<Shell title={es ? 'Crear cuenta' : 'Create an account'}>
+	<Social es={es} />
+	<p class="or">{es ? 'o con tu correo' : 'or with your email'}</p>
+	<form class="card" data-form="register" data-next={`${p}/account/?verified=1`}>
+		<label>{es ? 'Nombre' : 'Name'}<input name="name" autocomplete="nickname" maxlength="40" required /></label>
+		<label>{es ? 'Correo' : 'Email'}<input name="email" type="email" autocomplete="email" required /></label>
+		<label>{es ? 'Contraseña (mínimo 10 caracteres)' : 'Password (at least 10 characters)'}<input name="password" type="password" autocomplete="new-password" minlength="10" required /></label>
+		<label>{es ? 'Repite la contraseña' : 'Repeat the password'}<input name="password2" type="password" autocomplete="new-password" minlength="10" required /></label>
+		<p class="muted">
+			{es ? 'Al crear la cuenta aceptas la ' : 'By creating an account you accept the '}<a href={`${p}/privacy/`}>{es ? 'política de privacidad' : 'privacy policy'}</a>.
+		</p>
+		<p data-out hidden data-ok={es ? 'Listo. Te hemos enviado un correo: abre el enlace para confirmar tu cuenta.' : 'Done. We sent you an email: open the link to confirm your account.'}></p>
+		<button type="submit">{es ? 'Crear cuenta' : 'Create account'}</button>
+		<p class="muted"><a href={`${p}/login/`}>{es ? '¿Ya tienes cuenta? Inicia sesión' : 'Already have an account? Sign in'}</a></p>
+	</form>
+</Shell>
+
+<script>
+	import { form, post, say, socialButtons } from '../../lib/auth-client';
+	const el = document.querySelector<HTMLFormElement>('[data-form=register]')!;
+	socialButtons(el.dataset.next!);
+	form(
+		'register',
+		async (f) => {
+			if (f.get('password') !== f.get('password2')) return { ok: false, error: say('The passwords do not match.', 'Las contraseñas no coinciden.') };
+			return post('/api/auth/sign-up/email', { name: f.get('name'), email: f.get('email'), password: f.get('password'), callbackURL: el.dataset.next });
+		},
+		() => el.reset(),
+	);
+</script>

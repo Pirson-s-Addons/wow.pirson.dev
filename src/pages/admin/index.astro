@@ -1,0 +1,130 @@
+---
+import Admin from '../../components/admin/Admin.astro';
+import Breakdown from '../../components/admin/Breakdown.astro';
+import { db } from '../../lib/db';
+import { RANGES, days, dur, since } from '../../lib/admin';
+
+export const prerender = false;
+
+const d = days(Astro.url);
+const w = `ts > ${since(d)}`;
+const q = async <T,>(sql: string) => (await db.query(sql)).rows as T[];
+const top = (col: string, where = "type = 'pageview'") =>
+	q<{ k: string | null; n: number }>(`select ${col} as k, count(*)::int as n from event where ${w} and ${where} group by 1 order by 2 desc limit 12`);
+
+const [[k], daily, pages, refs, countries, cities, browsers, oses, devices, langs, entries, [u]] = await Promise.all([
+	q<{ views: number; visitors: number; visits: number; anon: number; avg_ms: number; clicks: number }>(
+		`select count(*) filter (where type = 'pageview')::int as views,
+		        count(distinct visitor)::int as visitors,
+		        count(distinct visit)::int as visits,
+		        count(*) filter (where type = 'pageview' and visitor is null)::int as anon,
+		        avg((data->>'ms')::float) filter (where type = 'leave' and (data->>'ms')::float < 3600000) as avg_ms,
+		        count(*) filter (where type = 'click')::int as clicks
+		   from event where ${w}`,
+	),
+	q<{ day: string; views: number; visitors: number }>(
+		`select to_char(date_trunc('day', ts at time zone 'Europe/Madrid'), 'DD/MM') as day, count(*) filter (where type = 'pageview')::int as views, count(distinct visitor)::int as visitors
+		   from event where ${w} group by date_trunc('day', ts at time zone 'Europe/Madrid') order by date_trunc('day', ts at time zone 'Europe/Madrid')`,
+	),
+	q<{ path: string; views: number; visitors: number; avg_ms: number; clicks: number }>(
+		`select path, count(*) filter (where type = 'pageview')::int as views, count(distinct visitor)::int as visitors,
+		        avg((data->>'ms')::float) filter (where type = 'leave' and (data->>'ms')::float < 3600000) as avg_ms,
+		        count(*) filter (where type = 'click')::int as clicks
+		   from event where ${w} group by path order by views desc limit 30`,
+	),
+	top(`nullif(split_part(split_part(data->>'ref', '://', 2), '/', 1), '')`, "type = 'pageview' and data ? 'ref'"),
+	top('country'),
+	top(`city || coalesce(' (' || country || ')', '')`, "type = 'pageview' and city is not null"),
+	top('browser'),
+	top('os'),
+	top('device'),
+	top(`split_part(data->>'lang', '-', 1)`),
+	top('path', "type = 'pageview' and visit is not null and not data ? 'from'"),
+	q<{ users: number; fresh: number; active: number }>(
+		`select (select count(*)::int from "user") as users,
+		        (select count(*)::int from "user" where "createdAt" > ${since(d)}) as fresh,
+		        (select count(distinct user_id)::int from event where ${w} and user_id is not null) as active`,
+	),
+]);
+
+// daily chart as an inline SVG
+const W = 900, H = 160;
+const maxV = Math.max(1, ...daily.map((r) => r.views));
+const bw = Math.min(60, daily.length ? W / daily.length : W); // few days: narrow bars, not one wall
+---
+
+<Admin title="Resumen">
+	<div class="range">
+		{RANGES.map((r) => <a href={`?days=${r}`} aria-current={r === d ? 'page' : undefined}>{r === 1 ? '24 h' : `${r} días`}</a>)}
+	</div>
+
+	<div class="kpis">
+		<div class="card kpi"><b>{k.views.toLocaleString('es')}</b><span>páginas vistas</span></div>
+		<div class="card kpi"><b>{k.visitors.toLocaleString('es')}</b><span>visitantes (con consentimiento)</span></div>
+		<div class="card kpi"><b>{k.visits.toLocaleString('es')}</b><span>visitas</span></div>
+		<div class="card kpi"><b>{k.anon.toLocaleString('es')}</b><span>vistas anónimas (sin consentimiento)</span></div>
+		<div class="card kpi"><b>{dur(k.avg_ms)}</b><span>tiempo medio por página</span></div>
+		<div class="card kpi"><b>{k.clicks.toLocaleString('es')}</b><span>clics</span></div>
+		<div class="card kpi"><b>{u.users}</b><span>usuarios ({u.fresh} nuevos)</span></div>
+		<div class="card kpi"><b>{u.active}</b><span>usuarios activos</span></div>
+	</div>
+
+	<div class="card" style="margin-bottom:1rem">
+		<h2>Páginas vistas por día</h2>
+		{
+			daily.length === 0 ? (
+				<p class="muted">Sin datos todavía.</p>
+			) : (
+				<svg viewBox={`0 0 ${W} ${H + 20}`} width="100%" role="img" aria-label="Páginas vistas por día">
+					{daily.map((r, i) => {
+						const h = (r.views / maxV) * H;
+						return (
+							<g>
+								<rect x={i * bw + 2} y={H - h} width={Math.max(1, bw - 4)} height={h} rx="2" fill="#8b6cf0">
+									<title>{`${r.day}: ${r.views} vistas, ${r.visitors} visitantes`}</title>
+								</rect>
+								{(daily.length <= 31 || i % Math.ceil(daily.length / 15) === 0) && (
+									<text x={i * bw + bw / 2} y={H + 14} font-size="10" fill="#9a93ab" text-anchor="middle">
+										{r.day}
+									</text>
+								)}
+							</g>
+						);
+					})}
+				</svg>
+			)
+		}
+	</div>
+
+	<div class="card" style="margin-bottom:1rem">
+		<h2>Páginas</h2>
+		<table>
+			<thead><tr><th>Página</th><th class="n">Vistas</th><th class="n">Visitantes</th><th class="n">Tiempo medio</th><th class="n">Clics</th><th /></tr></thead>
+			<tbody>
+				{
+					pages.map((p) => (
+						<tr>
+							<td><a href={p.path} target="_blank" rel="noopener">{p.path}</a></td>
+							<td class="n">{p.views.toLocaleString('es')}</td>
+							<td class="n">{p.visitors.toLocaleString('es')}</td>
+							<td class="n">{dur(p.avg_ms)}</td>
+							<td class="n">{p.clicks.toLocaleString('es')}</td>
+							<td><a href={`/admin/clicks/?path=${encodeURIComponent(p.path)}&days=${d}`}>mapa de clics</a></td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+	</div>
+
+	<div class="grid">
+		<Breakdown title="Páginas de entrada" rows={entries} />
+		<Breakdown title="Desde dónde llegan" rows={refs} />
+		<Breakdown title="Países" rows={countries} />
+		<Breakdown title="Ciudades" rows={cities} />
+		<Breakdown title="Navegadores" rows={browsers} />
+		<Breakdown title="Sistemas" rows={oses} />
+		<Breakdown title="Dispositivos" rows={devices} />
+		<Breakdown title="Idiomas" rows={langs} />
+	</div>
+</Admin>
