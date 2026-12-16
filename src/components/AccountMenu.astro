@@ -1,0 +1,271 @@
+---
+// Header account control. Pages are static, so the session is asked for in the browser: signed out it is a
+// "Sign in" button, signed in the user's picture and "Profile" opening a menu. Hidden until it knows which.
+const es = Astro.props.lang === 'es';
+const p = es ? '/es' : '';
+---
+
+<div class="acct" data-acct>
+	<a class="acct-in" href={`${p}/login/`} data-acct-out>
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z" /></svg>
+		{es ? 'Entrar' : 'Sign in'}
+	</a>
+	<details class="acct-menu" data-acct-user hidden>
+		<summary aria-label={es ? 'Tu perfil' : 'Your profile'}>
+			<span class="acct-avatar" data-acct-avatar></span>
+			<span class="acct-label">{es ? 'Perfil' : 'Profile'}</span>
+			<svg class="acct-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+		</summary>
+		<div class="acct-pop">
+			<div class="acct-who">
+				<span class="acct-avatar big" data-acct-avatar></span>
+				<span>
+					<b data-acct-name></b>
+					<small data-acct-email></small>
+				</span>
+			</div>
+			<a href={`${p}/account/`}>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z" /></svg>
+				{es ? 'Mi perfil' : 'My profile'}
+			</a>
+			<a href="/admin/" data-acct-admin hidden>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 7h6V4h-6z" /></svg>
+				{es ? 'Panel de administración' : 'Admin panel'}
+			</a>
+			<button type="button" data-acct-signout>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3" /></svg>
+				{es ? 'Cerrar sesión' : 'Sign out'}
+			</button>
+		</div>
+	</details>
+</div>
+
+<script>
+	type User = { name: string; email: string; image?: string | null; role?: string };
+	const fill = (root: Element, u: User) => {
+		root.querySelector<HTMLElement>('[data-acct-out]')!.hidden = true;
+		root.querySelector<HTMLElement>('[data-acct-user]')!.hidden = false;
+		root.querySelector('[data-acct-name]')!.textContent = u.name;
+		root.querySelector('[data-acct-email]')!.textContent = u.email.endsWith('.invalid') ? 'Battle.net' : u.email;
+		root.querySelector<HTMLElement>('[data-acct-admin]')!.hidden = u.role !== 'admin';
+		for (const a of root.querySelectorAll('[data-acct-avatar]')) {
+			if (u.image) {
+				const img = document.createElement('img');
+				img.src = u.image;
+				img.alt = '';
+				a.replaceChildren(img);
+			} else a.textContent = u.name.trim().charAt(0).toUpperCase() || '?';
+		}
+	};
+
+	const roots = document.querySelectorAll('[data-acct]');
+	// one request per page, shared by the header and the mobile menu
+	fetch('/api/auth/get-session', { credentials: 'same-origin' })
+		.then((r) => (r.ok ? r.json() : null))
+		.catch(() => null)
+		.then((s: { user?: User } | null) => {
+			for (const root of roots) {
+				if (s?.user) fill(root, s.user);
+				root.setAttribute('data-ready', '');
+			}
+		});
+
+	for (const d of document.querySelectorAll<HTMLDetailsElement>('[data-acct-user]')) {
+		document.addEventListener('click', (e) => d.open && !d.contains(e.target as Node) && (d.open = false));
+		d.addEventListener('keydown', (e) => e.key === 'Escape' && ((d.open = false), d.querySelector('summary')!.focus()));
+	}
+	for (const b of document.querySelectorAll<HTMLButtonElement>('[data-acct-signout]'))
+		b.addEventListener('click', async () => {
+			b.disabled = true;
+			await fetch('/api/auth/sign-out', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+			location.href = document.documentElement.lang === 'es' ? '/es/' : '/';
+		});
+</script>
+
+<style>
+	.acct {
+		position: relative;
+		display: flex;
+		align-items: center;
+	}
+	.acct [hidden] {
+		display: none;
+	}
+	.acct:not([data-ready]) {
+		visibility: hidden;
+	}
+	svg {
+		width: 1.05rem;
+		height: 1.05rem;
+		flex: none;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.9;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.acct-in {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		height: 2.3rem;
+		padding: 0 1rem;
+		border-radius: 999px;
+		font-family: var(--sl-font);
+		font-size: 0.9rem;
+		font-weight: 700;
+		color: #241600;
+		text-decoration: none;
+		background: linear-gradient(135deg, #ffe3a1, var(--gold) 50%, #d99a2b);
+		box-shadow: 0 6px 20px rgb(242 196 103 / 0.25);
+		transition:
+			transform 0.15s,
+			box-shadow 0.15s;
+	}
+	.acct-in:hover {
+		color: #241600;
+		transform: translateY(-1px);
+		box-shadow: 0 10px 28px rgb(242 196 103 / 0.4);
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		height: 2.4rem;
+		padding: 0 0.7rem 0 0.25rem;
+		border: 1px solid var(--glass-line);
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.04);
+		color: var(--text);
+		font-size: 0.9rem;
+		font-weight: 700;
+		list-style: none;
+		cursor: pointer;
+		transition:
+			border-color 0.15s,
+			background 0.15s;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary:hover,
+	.acct-menu[open] summary {
+		border-color: rgb(196 127 243 / 0.55);
+		background: rgb(196 127 243 / 0.1);
+	}
+	summary:focus-visible,
+	.acct-in:focus-visible,
+	.acct-pop :is(a, button):focus-visible {
+		outline: 2px solid var(--arcane);
+		outline-offset: 2px;
+	}
+	.acct-chev {
+		width: 0.9rem;
+		color: var(--muted);
+		transition: rotate 0.2s;
+	}
+	.acct-menu[open] .acct-chev {
+		rotate: 180deg;
+	}
+	.acct-avatar {
+		display: grid;
+		place-items: center;
+		width: 1.9rem;
+		height: 1.9rem;
+		border-radius: 50%;
+		overflow: hidden;
+		flex: none;
+		background: linear-gradient(135deg, var(--arcane), var(--arcane-deep));
+		color: #fff;
+		font-size: 0.85rem;
+		font-weight: 800;
+		box-shadow: 0 0 0 2px rgb(242 196 103 / 0.55);
+	}
+	.acct-avatar :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.acct-avatar.big {
+		width: 2.6rem;
+		height: 2.6rem;
+		font-size: 1.05rem;
+	}
+	.acct-pop {
+		position: absolute;
+		top: calc(100% + 0.7rem);
+		right: 0;
+		z-index: 40;
+		display: grid;
+		min-width: 16rem;
+		padding: 0.4rem;
+		background: rgb(13 12 20 / 0.94);
+		border: 1px solid rgb(242 196 103 / 0.3);
+		border-radius: 14px;
+		backdrop-filter: blur(16px);
+		box-shadow: 0 20px 50px rgb(0 0 0 / 0.6);
+	}
+	.acct-who {
+		display: flex;
+		gap: 0.7rem;
+		align-items: center;
+		padding: 0.6rem 0.6rem 0.8rem;
+		margin-bottom: 0.3rem;
+		border-bottom: 1px solid var(--glass-line);
+	}
+	.acct-who b {
+		display: block;
+		color: var(--text);
+		font-size: 0.95rem;
+	}
+	.acct-who small {
+		display: block;
+		max-width: 11rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--muted);
+		font-size: 0.78rem;
+	}
+	.acct-pop a,
+	.acct-pop button {
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		width: 100%;
+		padding: 0.55rem 0.7rem;
+		border: 0;
+		border-radius: 9px;
+		background: none;
+		color: var(--text);
+		font: inherit;
+		font-size: 0.9rem;
+		font-weight: 600;
+		text-align: left;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.acct-pop a:hover,
+	.acct-pop button:hover {
+		background: rgb(196 127 243 / 0.14);
+	}
+	.acct-pop a svg {
+		color: var(--gold);
+	}
+	.acct-pop button {
+		margin-top: 0.3rem;
+		border-top: 1px solid var(--glass-line);
+		border-radius: 0 0 9px 9px;
+		color: #ff9a96;
+	}
+	/* narrow header: just the picture */
+	@media (width < 50rem) {
+		.acct-label,
+		.acct-chev {
+			display: none;
+		}
+		summary {
+			padding: 0.2rem;
+		}
+	}
+</style>

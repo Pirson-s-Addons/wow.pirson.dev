@@ -5,14 +5,13 @@ const es = Astro.props.lang === 'es';
 const p = es ? '/es' : '';
 ---
 
-<Shell title={es ? 'Recuperar contraseña' : 'Reset your password'}>
+<Shell title={es ? 'Recupera tu contraseña' : 'Reset your password'} subtitle={es ? 'Escribe el correo de tu cuenta y te enviaremos un enlace para elegir otra.' : 'Enter your account email and we will send you a link to choose a new one.'}>
 	<form class="card" data-form="forgot" data-to={`${p}/reset-password/`}>
-		<p>{es ? 'Escribe el correo de tu cuenta y te enviaremos un enlace para elegir otra contraseña.' : 'Enter your account email and we will send you a link to choose a new password.'}</p>
 		<label>{es ? 'Correo' : 'Email'}<input name="email" type="email" autocomplete="email" required /></label>
 		<p data-out hidden data-ok={es ? 'Si ese correo tiene cuenta, ya tienes el enlace en tu bandeja.' : 'If that email has an account, the link is on its way.'}></p>
 		<button type="submit">{es ? 'Enviar enlace' : 'Send link'}</button>
-		<p class="muted"><a href={`${p}/login/`}>{es ? 'Volver a iniciar sesión' : 'Back to sign in'}</a></p>
 	</form>
+	<p class="foot"><a href={`${p}/login/`}>← {es ? 'Volver a iniciar sesión' : 'Back to sign in'}</a></p>
 </Shell>
 
 <script>

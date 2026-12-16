@@ -7,12 +7,12 @@ const token = Astro.url.searchParams.get('token');
 const bad = !token || Astro.url.searchParams.get('error');
 ---
 
-<Shell title={es ? 'Nueva contraseña' : 'New password'}>
+<Shell title={es ? 'Elige una contraseña' : 'Choose a password'} subtitle={es ? 'Al menos 10 caracteres. Mejor una frase que una palabra.' : 'At least 10 characters. A phrase beats a word.'}>
 	{
 		bad ? (
 			<section>
 				<p>{es ? 'El enlace no es válido o ha caducado.' : 'The link is invalid or has expired.'}</p>
-				<a class="btn" href={`${p}/forgot-password/`}>{es ? 'Pedir otro enlace' : 'Ask for a new link'}</a>
+				<a class="btn primary" href={`${p}/forgot-password/`}>{es ? 'Pedir otro enlace' : 'Ask for a new link'}</a>
 			</section>
 		) : (
 			<form class="card" data-form="reset" data-token={token} data-to={`${p}/login/`}>

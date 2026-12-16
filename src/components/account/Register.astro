@@ -6,10 +6,11 @@ const es = Astro.props.lang === 'es';
 const p = es ? '/es' : '';
 ---
 
-<Shell title={es ? 'Crear cuenta' : 'Create an account'}>
+<Shell title={es ? 'Crea tu cuenta' : 'Create your account'} subtitle={es ? 'Gratis. Entra con Battle.net, Google o tu correo.' : 'Free. Use Battle.net, Google or your email.'}>
+	<section>
 	<Social es={es} />
 	<p class="or">{es ? 'o con tu correo' : 'or with your email'}</p>
-	<form class="card" data-form="register" data-next={`${p}/account/?verified=1`}>
+	<form class="fields" data-form="register" data-next={`${p}/account/?verified=1`}>
 		<label>{es ? 'Nombre' : 'Name'}<input name="name" autocomplete="nickname" maxlength="40" required /></label>
 		<label>{es ? 'Correo' : 'Email'}<input name="email" type="email" autocomplete="email" required /></label>
 		<label>{es ? 'Contraseña (mínimo 10 caracteres)' : 'Password (at least 10 characters)'}<input name="password" type="password" autocomplete="new-password" minlength="10" required /></label>
@@ -19,8 +20,9 @@ const p = es ? '/es' : '';
 		</p>
 		<p data-out hidden data-ok={es ? 'Listo. Te hemos enviado un correo: abre el enlace para confirmar tu cuenta.' : 'Done. We sent you an email: open the link to confirm your account.'}></p>
 		<button type="submit">{es ? 'Crear cuenta' : 'Create account'}</button>
-		<p class="muted"><a href={`${p}/login/`}>{es ? '¿Ya tienes cuenta? Inicia sesión' : 'Already have an account? Sign in'}</a></p>
 	</form>
+	</section>
+	<p class="foot">{es ? '¿Ya tienes cuenta?' : 'Already have an account?'} <a href={`${p}/login/`}>{es ? 'Inicia sesión' : 'Sign in'}</a></p>
 </Shell>
 
 <script>

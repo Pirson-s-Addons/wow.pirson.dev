@@ -1,137 +1,570 @@
 ---
-// The signed-in user's page: name, photo, email, password, linked sign-ins, sessions, and deleting the account.
+// The signed-in user's page: who they are, which picture they show, name, email, password,
+// linked sign-ins, sessions, and deleting the account.
 import Shell from './Shell.astro';
-import Social from './Social.astro';
+import ProviderIcon from './ProviderIcon.astro';
 import { auth, hasRealEmail } from '../../lib/auth';
+import { chosen, importMissing, pictures } from '../../lib/avatar';
 
 const es = Astro.props.lang === 'es';
 const p = es ? '/es' : '';
+const t = (en: string, sp: string) => (es ? sp : en);
 const { user } = Astro.locals.session!;
-const accounts = await auth.api.listUserAccounts({ headers: Astro.request.headers });
+const headers = Astro.request.headers;
+const accounts = await auth.api.listUserAccounts({ headers });
 const providers = new Set(accounts.map((a) => a.providerId));
+const have = await pictures(user.id);
+// pictures of accounts linked since the last visit come in now (once)
+const image = await importMissing(user, providers, have, headers);
+const current = chosen(image);
 const realEmail = hasRealEmail(user.email);
 const hasPassword = providers.has('credential');
 const battletag = (user as { battletag?: string | null }).battletag;
 const q = Astro.url.searchParams;
-const NAMES: Record<string, string> = { credential: es ? 'Correo y contraseña' : 'Email and password', google: 'Google', battlenet: 'Battle.net' };
+const initial = user.name.trim().charAt(0).toUpperCase() || '?';
+
+// the picture choices: each provider's own, the upload, or none
+const googleImg = have.get('google') ?? (current === 'external' ? image : undefined);
+const choices = [
+	{ id: 'battlenet', label: 'Battle.net', img: have.get('battlenet'), linked: providers.has('battlenet'), on: current === 'battlenet', note: battletag ?? undefined },
+	{ id: 'google', label: 'Google', img: googleImg, linked: providers.has('google'), on: current === 'google' || current === 'external' },
+	{ id: 'custom', label: t('Your own', 'Personalizada'), img: have.get('custom'), linked: true, on: current === 'custom' },
+] as const;
+const methods = [
+	{ id: 'credential', label: t('Email and password', 'Correo y contraseña'), note: hasPassword ? (realEmail ? user.email : '') : t('No password yet', 'Sin contraseña todavía') },
+	{ id: 'google', label: 'Google', note: providers.has('google') ? t('Connected', 'Conectado') : t('Not connected', 'Sin conectar') },
+	{ id: 'battlenet', label: 'Battle.net', note: providers.has('battlenet') ? (battletag ?? t('Connected', 'Conectado')) : t('Not connected', 'Sin conectar') },
+] as const;
 ---
 
-<Shell title={es ? 'Tu cuenta' : 'Your account'}>
-	{q.has('verified') && user.emailVerified && <p class="ok">{es ? 'Correo confirmado.' : 'Email confirmed.'}</p>}
-	{q.has('error') && <p class="auth-alert">{es ? 'No se pudo completar. Puede que esa cuenta ya esté vinculada a otro usuario.' : 'That did not work. The account may already be linked to another user.'}</p>}
+<Shell title={t('Your profile', 'Tu perfil')} wide>
+	{q.has('verified') && user.emailVerified && <p class="ok">{t('Email confirmed.', 'Correo confirmado.')}</p>}
+	{q.has('error') && <p class="auth-alert">{t('That did not work. The account may already be linked to another user.', 'No se pudo completar. Puede que esa cuenta ya esté vinculada a otro usuario.')}</p>}
 
-	<section>
-		<div class="row">
-			{user.image ? <img class="avatar" src={user.image} alt="" /> : <span class="avatar" />}
-			<div>
-				<h2>{user.name}</h2>
-				<p class="muted">{realEmail ? user.email : es ? 'Sin correo vinculado' : 'No email linked'}</p>
-				{user.role === 'admin' && <p><a href="/admin/">{es ? 'Panel de administración' : 'Admin panel'} →</a></p>}
-			</div>
+	<header class="hero">
+		<span class="avatar xl">{image ? <img src={image} alt="" /> : initial}</span>
+		<div class="hero-text">
+			<p class="eyebrow">{t('Your profile', 'Tu perfil')}</p>
+			<h1>{user.name}</h1>
+			<p class="muted">{realEmail ? user.email : t('No email linked yet', 'Aún sin correo vinculado')}</p>
+			<ul class="badges">
+				{user.role === 'admin' && <li class="badge gold">Admin</li>}
+				{accounts.map((a) => (
+					<li class="badge">
+						<ProviderIcon name={a.providerId as 'google'} size={14} />
+						{a.providerId === 'credential' ? t('Email', 'Correo') : a.providerId === 'google' ? 'Google' : 'Battle.net'}
+					</li>
+				))}
+			</ul>
 		</div>
-	</section>
-
-	<form class="card" data-form="name">
-		<h2>{es ? 'Nombre' : 'Name'}</h2>
-		<label>{es ? 'Cómo te ven los demás' : 'How others see you'}<input name="name" value={user.name} maxlength="40" required /></label>
-		<p data-out hidden data-ok={es ? 'Guardado.' : 'Saved.'}></p>
-		<div class="row">
-			<button type="submit">{es ? 'Guardar' : 'Save'}</button>
-			{battletag && battletag !== user.name && <button type="button" data-battletag={battletag}>{es ? `Usar mi BattleTag (${battletag})` : `Use my BattleTag (${battletag})`}</button>}
+		<div class="hero-actions">
+			{user.role === 'admin' && <a class="btn primary" href="/admin/">{t('Admin panel', 'Panel de administración')}</a>}
+			<button type="button" data-signout={`${p}/`}>{t('Sign out', 'Cerrar sesión')}</button>
 		</div>
-	</form>
+	</header>
 
-	<section>
-		<h2>{es ? 'Foto de perfil' : 'Profile picture'}</h2>
-		<form class="row" data-form="avatar">
-			<input name="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required />
-			<button type="submit">{es ? 'Subir' : 'Upload'}</button>
-		</form>
-		<div class="row">
-			{providers.has('google') && <button type="button" data-photo="google">{es ? 'Usar la de Google' : 'Use my Google picture'}</button>}
-			{providers.has('battlenet') && <button type="button" data-photo="battlenet">{es ? 'Usar mi personaje de Battle.net' : 'Use my Battle.net character'}</button>}
-			{user.image && <button type="button" class="danger" data-photo="none">{es ? 'Quitar foto' : 'Remove picture'}</button>}
-		</div>
-		<p class="muted" data-photo-out hidden></p>
-	</section>
+	<div class="cols">
+		<div class="col">
+			<section>
+				<div class="card-head">
+					<h2>{t('Profile picture', 'Foto de perfil')}</h2>
+					<p class="muted">{t('Choose the one shown on the site.', 'Elige cuál se muestra en la web.')}</p>
+				</div>
+				<div class="pics" role="group" aria-label={t('Profile picture', 'Foto de perfil')}>
+					{
+						choices.map((c) => (
+							<div class:list={['pic', { on: c.on }]}>
+								{c.linked ? (
+									<button type="button" class="pic-pick" data-photo={c.id} aria-pressed={c.on ? 'true' : 'false'} disabled={c.id === 'custom' && !c.img}>
+										<span class="avatar lg">{c.img ? <img src={c.img} alt="" /> : c.id === 'custom' ? '+' : <ProviderIcon name={c.id as 'google'} size={26} />}</span>
+										<b>{c.label}</b>
+										<small>{c.on ? t('In use', 'En uso') : c.img ? t('Use this one', 'Usar esta') : c.id === 'custom' ? t('Upload below', 'Súbela abajo') : t('Import', 'Importar')}</small>
+									</button>
+								) : (
+									<button type="button" class="pic-pick off" data-social={c.id}>
+										<span class="avatar lg">
+											<ProviderIcon name={c.id as 'google'} size={26} />
+										</span>
+										<b>{c.label}</b>
+										<small>{t('Link to import', 'Vincula para importar')}</small>
+									</button>
+								)}
+								{c.linked && c.id !== 'custom' && c.img && (
+									<button type="button" class="pic-refresh" data-photo={c.id} data-refresh title={t('Import again', 'Volver a importar')} aria-label={t(`Import the ${c.label} picture again`, `Volver a importar la foto de ${c.label}`)}>
+										↻
+									</button>
+								)}
+							</div>
+						))
+					}
+					<div class:list={['pic', { on: current === 'none' }]}>
+						<button type="button" class="pic-pick" data-photo="none" aria-pressed={current === 'none' ? 'true' : 'false'}>
+							<span class="avatar lg letter">{initial}</span>
+							<b>{t('No picture', 'Sin foto')}</b>
+							<small>{current === 'none' ? t('In use', 'En uso') : t('Your initial', 'Tu inicial')}</small>
+						</button>
+					</div>
+				</div>
+				<label class="drop" data-drop>
+					<input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif" data-file />
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg>
+					<span class="drop-main" data-drop-text>{t('Drag a picture here or click to choose one', 'Arrastra una imagen aquí o haz clic para elegirla')}</span>
+					<span class="muted">PNG, JPG, WebP {t('or', 'o')} GIF · {t('up to 5 MB', 'máx. 5 MB')}</span>
+				</label>
+			</section>
 
-	<form class="card" data-form="email">
-		<h2>{es ? 'Correo' : 'Email'}</h2>
-		{
-			!realEmail ? (
-				<p class="muted">{es ? 'Entraste con Battle.net, que no comparte tu correo. Vincula uno para poder recuperar la cuenta y entrar también con contraseña.' : 'You signed in with Battle.net, which does not share your email. Link one so you can recover the account and also sign in with a password.'}</p>
-			) : !user.emailVerified ? (
-				<p class="muted">
-					{es ? 'Tu correo aún no está confirmado.' : 'Your email is not confirmed yet.'} <button type="button" data-resend={user.email}>{es ? 'Reenviar enlace' : 'Resend link'}</button>
-				</p>
-			) : (
-				<p class="muted">{es ? 'Para cambiarlo, confirmarás el nuevo desde tu bandeja.' : 'To change it, you will confirm the new one from your inbox.'}</p>
-			)
-		}
-		<label>{realEmail ? (es ? 'Correo nuevo' : 'New email') : es ? 'Tu correo' : 'Your email'}<input name="email" type="email" autocomplete="email" required /></label>
-		<p data-out hidden data-ok={es ? 'Te hemos enviado un enlace para confirmarlo.' : 'We sent you a link to confirm it.'}></p>
-		<button type="submit">{realEmail ? (es ? 'Cambiar correo' : 'Change email') : es ? 'Vincular correo' : 'Link email'}</button>
-	</form>
-
-	{
-		hasPassword ? (
-			<form class="card" data-form="password">
-				<h2>{es ? 'Contraseña' : 'Password'}</h2>
-				<label>{es ? 'Contraseña actual' : 'Current password'}<input name="current" type="password" autocomplete="current-password" required /></label>
-				<label>{es ? 'Contraseña nueva (mínimo 10)' : 'New password (at least 10)'}<input name="password" type="password" autocomplete="new-password" minlength="10" required /></label>
-				<p data-out hidden data-ok={es ? 'Contraseña cambiada. Se ha cerrado la sesión en los demás dispositivos.' : 'Password changed. Other devices were signed out.'} />
-				<button type="submit">{es ? 'Cambiar contraseña' : 'Change password'}</button>
+			<form class="card" data-form="name">
+				<div class="card-head">
+					<h2>{t('Name', 'Nombre')}</h2>
+					<p class="muted">{t('How others see you on the site.', 'Cómo te ven los demás en la web.')}</p>
+				</div>
+				<label>
+					{t('Display name', 'Nombre visible')}
+					<input name="name" value={user.name} maxlength="40" required />
+				</label>
+				<p data-out hidden data-ok={t('Saved.', 'Guardado.')}></p>
+				<div class="row">
+					<button type="submit" class="auto">{t('Save', 'Guardar')}</button>
+					{battletag && battletag !== user.name && (
+						<button type="button" data-battletag={battletag}>
+							<ProviderIcon name="battlenet" size={16} />
+							{t(`Use ${battletag}`, `Usar ${battletag}`)}
+						</button>
+					)}
+				</div>
 			</form>
-		) : (
-			<form class="card" data-form="set-password">
-				<h2>{es ? 'Contraseña' : 'Password'}</h2>
-				{realEmail && user.emailVerified ? (
-					<>
-						<p class="muted">{es ? 'Crea una contraseña para entrar también con tu correo.' : 'Create a password to also sign in with your email.'}</p>
-						<label>{es ? 'Contraseña (mínimo 10)' : 'Password (at least 10)'}<input name="password" type="password" autocomplete="new-password" minlength="10" required /></label>
-						<p data-out hidden data-ok={es ? 'Contraseña creada.' : 'Password created.'} />
-						<button type="submit">{es ? 'Crear contraseña' : 'Create password'}</button>
-					</>
-				) : (
-					<p class="muted">{es ? 'Vincula y confirma un correo para poder crear una contraseña.' : 'Link and confirm an email to create a password.'}</p>
+
+			<form class="card" data-form="email">
+				<div class="card-head">
+					<h2>{t('Email', 'Correo')}</h2>
+					<p class="muted">
+						{!realEmail
+							? t('You signed in with Battle.net, which does not share your email. Link one to recover the account and sign in with a password.', 'Entraste con Battle.net, que no comparte tu correo. Vincula uno para recuperar la cuenta y entrar también con contraseña.')
+							: user.emailVerified
+								? t('To change it, you will confirm the new one from your inbox.', 'Para cambiarlo, confirmarás el nuevo desde tu bandeja.')
+								: t('Your email is not confirmed yet.', 'Tu correo aún no está confirmado.')}
+					</p>
+				</div>
+				{realEmail && !user.emailVerified && (
+					<button type="button" class="small" data-resend={user.email}>
+						{t('Resend the link', 'Reenviar el enlace')}
+					</button>
 				)}
+				<label>
+					{realEmail ? t('New email', 'Correo nuevo') : t('Your email', 'Tu correo')}
+					<input name="email" type="email" autocomplete="email" placeholder={realEmail ? user.email : ''} required />
+				</label>
+				<p data-out hidden data-ok={t('We sent you a link to confirm it.', 'Te hemos enviado un enlace para confirmarlo.')}></p>
+				<button type="submit" class="auto">{realEmail ? t('Change email', 'Cambiar correo') : t('Link email', 'Vincular correo')}</button>
 			</form>
-		)
+
+			{
+				hasPassword ? (
+					<form class="card" data-form="password">
+						<div class="card-head">
+							<h2>{t('Password', 'Contraseña')}</h2>
+							<p class="muted">{t('Changing it signs you out on your other devices.', 'Al cambiarla se cierra la sesión en tus otros dispositivos.')}</p>
+						</div>
+						<label>
+							{t('Current password', 'Contraseña actual')}
+							<input name="current" type="password" autocomplete="current-password" required />
+						</label>
+						<label>
+							{t('New password (at least 10 characters)', 'Contraseña nueva (mínimo 10 caracteres)')}
+							<input name="password" type="password" autocomplete="new-password" minlength="10" required />
+						</label>
+						<p data-out hidden data-ok={t('Password changed. Other devices were signed out.', 'Contraseña cambiada. Se ha cerrado la sesión en los demás dispositivos.')} />
+						<button type="submit" class="auto">{t('Change password', 'Cambiar contraseña')}</button>
+					</form>
+				) : (
+					<form class="card" data-form="set-password">
+						<div class="card-head">
+							<h2>{t('Password', 'Contraseña')}</h2>
+							<p class="muted">
+								{realEmail && user.emailVerified
+									? t('Create a password to also sign in with your email.', 'Crea una contraseña para entrar también con tu correo.')
+									: t('Link and confirm an email first to create a password.', 'Vincula y confirma antes un correo para crear una contraseña.')}
+							</p>
+						</div>
+						{realEmail && user.emailVerified && (
+							<>
+								<label>
+									{t('Password (at least 10 characters)', 'Contraseña (mínimo 10 caracteres)')}
+									<input name="password" type="password" autocomplete="new-password" minlength="10" required />
+								</label>
+								<p data-out hidden data-ok={t('Password created.', 'Contraseña creada.')} />
+								<button type="submit" class="auto">{t('Create password', 'Crear contraseña')}</button>
+							</>
+						)}
+					</form>
+				)
+			}
+		</div>
+
+		<div class="col">
+			<section>
+				<div class="card-head">
+					<h2>{t('Sign-in methods', 'Formas de entrar')}</h2>
+					<p class="muted">{t('Link several so you never lose access.', 'Vincula varias para no perder nunca el acceso.')}</p>
+				</div>
+				<ul class="methods">
+					{
+						methods.map((m) => {
+							const linked = providers.has(m.id);
+							return (
+								<li>
+									<span class="method-icon">
+										<ProviderIcon name={m.id} size={20} />
+									</span>
+									<span class="method-text">
+										<b>{m.label}</b>
+										<small class:list={{ linked }}>{m.note}</small>
+									</span>
+									{linked ? (
+										accounts.length > 1 && m.id !== 'credential' ? (
+											<button type="button" class="small" data-unlink={m.id} data-confirm={t(`Unlink ${m.label}?`, `¿Desvincular ${m.label}?`)}>
+												{t('Unlink', 'Desvincular')}
+											</button>
+										) : (
+											<span class="check" title={t('Connected', 'Conectado')}>
+												✓
+											</span>
+										)
+									) : m.id === 'credential' ? null : (
+										<button type="button" class="small link" data-social={m.id}>
+											{t('Link', 'Vincular')}
+										</button>
+									)}
+								</li>
+							);
+						})
+					}
+				</ul>
+			</section>
+
+			<section>
+				<div class="card-head">
+					<h2>{t('Sessions', 'Sesiones')}</h2>
+					<p class="muted">{t('Signed in on a shared computer? Close every other session.', '¿Entraste en un ordenador compartido? Cierra todas las demás sesiones.')}</p>
+				</div>
+				<button type="button" data-revoke>{t('Sign out other devices', 'Cerrar sesión en los demás dispositivos')}</button>
+			</section>
+
+			<section class="danger-zone">
+				<div class="card-head">
+					<h2>{t('Delete account', 'Borrar cuenta')}</h2>
+					<p class="muted">{t('Your account, pictures and sign-in methods are deleted. This cannot be undone.', 'Se borran tu cuenta, tus fotos y tus formas de entrar. No se puede deshacer.')}</p>
+				</div>
+				<button type="button" class="danger" data-delete={`${p}/`} data-confirm={t('Delete your account forever?', '¿Borrar tu cuenta para siempre?')}>{t('Delete my account', 'Borrar mi cuenta')}</button>
+			</section>
+		</div>
+	</div>
+</Shell>
+
+<style>
+	.hero {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.5rem;
+		align-items: center;
+		padding: 1.75rem;
+		border: 1px solid rgb(242 196 103 / 0.18);
+		border-radius: 20px;
+		background:
+			radial-gradient(40rem 14rem at 0% 0%, rgb(196 127 243 / 0.18), transparent 70%),
+			radial-gradient(30rem 12rem at 100% 100%, rgb(242 196 103 / 0.1), transparent 70%),
+			linear-gradient(180deg, rgb(24 22 38 / 0.8), rgb(12 11 20 / 0.8));
+		box-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.9);
+	}
+	.hero-text {
+		flex: 1;
+		min-width: 14rem;
+		display: grid;
+		gap: 0.3rem;
+	}
+	.eyebrow {
+		color: var(--gold);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+	.hero h1 {
+		font-size: clamp(2rem, 4vw, 2.6rem);
+	}
+	.hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+	.badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 0.35rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		margin: 0;
+		padding: 0.2rem 0.65rem;
+		border: 1px solid rgb(255 255 255 / 0.1);
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.05);
+		color: var(--sl-color-gray-2);
+		font-size: 0.78rem;
+		font-weight: 650;
+	}
+	.badge.gold {
+		color: var(--gold);
+		border-color: rgb(242 196 103 / 0.4);
+		background: rgb(242 196 103 / 0.08);
 	}
 
-	<section>
-		<h2>{es ? 'Formas de entrar' : 'Sign-in methods'}</h2>
-		<ul>
-			{
-				accounts.map((a) => (
-					<li class="row">
-						{NAMES[a.providerId] ?? a.providerId}
-						{accounts.length > 1 && a.providerId !== 'credential' && (
-							<button type="button" class="danger" data-unlink={a.providerId}>
-								{es ? 'Desvincular' : 'Unlink'}
-							</button>
-						)}
-					</li>
-				))
-			}
-		</ul>
-		{(!providers.has('google') || !providers.has('battlenet')) && <Social es={es} link />}
-	</section>
+	.avatar {
+		display: grid;
+		place-items: center;
+		flex: none;
+		border-radius: 50%;
+		overflow: hidden;
+		background: linear-gradient(135deg, var(--arcane), var(--arcane-deep));
+		color: #fff;
+		font-weight: 800;
+	}
+	.avatar img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.avatar.xl {
+		width: 6.5rem;
+		height: 6.5rem;
+		font-size: 2.6rem;
+		box-shadow:
+			0 0 0 3px rgb(7 8 12),
+			0 0 0 5px var(--gold),
+			0 12px 30px rgb(242 196 103 / 0.25);
+	}
+	.avatar.lg {
+		width: 4.2rem;
+		height: 4.2rem;
+		font-size: 1.6rem;
+		background: rgb(255 255 255 / 0.05);
+		border: 1px dashed rgb(255 255 255 / 0.15);
+	}
+	.avatar.lg:has(img),
+	.avatar.lg.letter {
+		border: 0;
+		background: linear-gradient(135deg, var(--arcane), var(--arcane-deep));
+	}
 
-	<section>
-		<h2>{es ? 'Sesión' : 'Session'}</h2>
-		<div class="row">
-			<button type="button" data-signout={`${p}/`}>{es ? 'Cerrar sesión' : 'Sign out'}</button>
-			<button type="button" data-revoke>{es ? 'Cerrar sesión en los demás dispositivos' : 'Sign out other devices'}</button>
-		</div>
-	</section>
+	.cols {
+		display: grid;
+		gap: 1.1rem;
+		grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+		align-items: start;
+	}
+	.col {
+		display: grid;
+		gap: 1.1rem;
+	}
+	@media (width < 56rem) {
+		.cols {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	:global(.auth) button.auto {
+		width: auto;
+		justify-self: start;
+	}
 
-	<section>
-		<h2>{es ? 'Borrar cuenta' : 'Delete account'}</h2>
-		<p class="muted">{es ? 'Se borran tu cuenta, tu foto y tus formas de entrar. No se puede deshacer.' : 'Your account, picture and sign-in methods are deleted. This cannot be undone.'}</p>
-		<button type="button" class="danger" data-delete={`${p}/`} data-confirm={es ? '¿Borrar tu cuenta para siempre?' : 'Delete your account forever?'}>{es ? 'Borrar mi cuenta' : 'Delete my account'}</button>
-	</section>
-</Shell>
+	/* picture choices */
+	.pics {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+		gap: 0.7rem;
+	}
+	.pic {
+		position: relative;
+	}
+	:global(.auth) .pic-pick {
+		display: grid;
+		justify-items: center;
+		gap: 0.35rem;
+		width: 100%;
+		height: 100%;
+		padding: 1rem 0.5rem 0.85rem;
+		border: 1px solid rgb(255 255 255 / 0.08);
+		border-radius: 14px;
+		background: rgb(255 255 255 / 0.025);
+		font-weight: 700;
+	}
+	.pic-pick b {
+		font-size: 0.85rem;
+	}
+	.pic-pick small {
+		color: var(--muted);
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
+	:global(.auth) .pic.on .pic-pick {
+		border-color: var(--gold);
+		background: rgb(242 196 103 / 0.07);
+		box-shadow: 0 0 0 1px var(--gold) inset;
+	}
+	.pic.on .pic-pick small {
+		color: var(--gold);
+	}
+	.pic.on .pic-pick::after {
+		content: '✓';
+		position: absolute;
+		top: 0.5rem;
+		left: 0.5rem;
+		display: grid;
+		place-items: center;
+		width: 1.3rem;
+		height: 1.3rem;
+		border-radius: 50%;
+		background: var(--gold);
+		color: #241600;
+		font-size: 0.75rem;
+		font-weight: 900;
+	}
+	:global(.auth) .pic-pick.off {
+		opacity: 0.75;
+	}
+	:global(.auth) .pic-pick:disabled {
+		cursor: default;
+		opacity: 0.6;
+	}
+	:global(.auth) .pic-refresh {
+		position: absolute;
+		top: 0.4rem;
+		right: 0.4rem;
+		min-height: 0;
+		width: 1.7rem;
+		height: 1.7rem;
+		padding: 0;
+		font-size: 0.9rem;
+	}
+
+	/* drag and drop upload */
+	.drop {
+		position: relative;
+		display: grid;
+		justify-items: center;
+		gap: 0.3rem;
+		padding: 1.4rem 1rem;
+		border: 1.5px dashed rgb(255 255 255 / 0.16);
+		border-radius: 14px;
+		background: rgb(255 255 255 / 0.02);
+		text-align: center;
+		cursor: pointer;
+		transition:
+			border-color 0.15s,
+			background 0.15s;
+	}
+	.drop:hover,
+	.drop.over,
+	.drop:focus-within {
+		border-color: var(--arcane);
+		background: rgb(196 127 243 / 0.08);
+	}
+	.drop.busy {
+		cursor: wait;
+		opacity: 0.7;
+	}
+	.drop input {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+	.drop svg {
+		width: 1.8rem;
+		height: 1.8rem;
+		fill: none;
+		stroke: var(--gold);
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.drop-main {
+		color: var(--sl-color-white);
+		font-weight: 700;
+		font-size: 0.92rem;
+	}
+
+	/* sign-in methods */
+	.methods {
+		display: grid;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.methods li {
+		display: flex;
+		align-items: center;
+		gap: 0.8rem;
+		margin: 0;
+		padding: 0.8rem 0;
+		border-top: 1px solid rgb(255 255 255 / 0.06);
+	}
+	.methods li:first-child {
+		border-top: 0;
+		padding-top: 0.2rem;
+	}
+	.method-icon {
+		display: grid;
+		place-items: center;
+		width: 2.4rem;
+		height: 2.4rem;
+		flex: none;
+		border-radius: 10px;
+		background: rgb(255 255 255 / 0.05);
+		border: 1px solid rgb(255 255 255 / 0.08);
+	}
+	.method-text {
+		flex: 1;
+		min-width: 0;
+		display: grid;
+	}
+	.method-text b {
+		font-size: 0.9rem;
+		color: var(--sl-color-white);
+	}
+	.method-text small {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--muted);
+		font-size: 0.78rem;
+	}
+	.method-text small.linked {
+		color: #6fdc8c;
+	}
+	.check {
+		display: grid;
+		place-items: center;
+		width: 1.6rem;
+		height: 1.6rem;
+		border-radius: 50%;
+		background: rgb(111 220 140 / 0.12);
+		color: #6fdc8c;
+		font-weight: 900;
+		font-size: 0.8rem;
+	}
+	:global(.auth) button.link {
+		border-color: rgb(242 196 103 / 0.45);
+		color: var(--gold);
+	}
+	.danger-zone {
+		border-color: rgb(255 143 138 / 0.18) !important;
+	}
+</style>
 
 <script>
 	import { alertBox, form, post, say, socialButtons } from '../../lib/auth-client';
@@ -144,14 +577,49 @@ const NAMES: Record<string, string> = { credential: es ? 'Correo y contraseña' 
 	form('email', (f) => post('/api/auth/change-email', { newEmail: f.get('email'), callbackURL: here + '?verified=1' }));
 	form('password', (f) => post('/api/auth/change-password', { currentPassword: f.get('current'), newPassword: f.get('password'), revokeOtherSessions: true }));
 	form('set-password', (f) => post('/api/profile/password', { password: f.get('password') }), reload);
-	form(
-		'avatar',
-		async (f) => {
-			const res = await fetch('/api/profile/avatar', { method: 'POST', body: f });
-			return res.ok ? { ok: true } : { ok: false, error: (await res.text()) || say('Upload failed.', 'No se pudo subir.') };
-		},
-		reload,
-	);
+
+	const PHOTO: Record<string, [string, string]> = {
+		// Battle.net tokens last 24 h with no refresh: linking again gives a fresh one
+		BNET_DOWN: ['Battle.net did not answer. Unlink and link Battle.net again; if it still fails, allow "Community sites and apps" in your Blizzard privacy settings.', 'Battle.net no ha respondido. Desvincula y vuelve a vincular Battle.net; si sigue fallando, permite «Sitios y aplicaciones de la comunidad» en tu privacidad de Blizzard.'],
+		GOOGLE_DOWN: ['Could not get the picture. Try linking Google again.', 'No se pudo obtener la foto. Prueba a vincular Google de nuevo.'],
+		NO_GOOGLE_PICTURE: ['Google has no picture for you.', 'Google no tiene ninguna foto tuya.'],
+		NO_CHARACTER: ['No character found: they appear from level 10, after logging out once.', 'No hay personajes: aparecen desde el nivel 10, tras cerrar sesión una vez en el juego.'],
+		NO_UPLOAD: ['Upload a picture first.', 'Sube antes una imagen.'],
+		'Not an image': ['That file is not an image.', 'Ese archivo no es una imagen.'],
+		'Max 5 MB': ['The picture is over 5 MB.', 'La imagen pasa de 5 MB.'],
+		'Unreadable image': ['That image could not be read.', 'No se pudo leer esa imagen.'],
+	};
+	const photoError = async (res: Response) => {
+		const code = await res.text();
+		return PHOTO[code] ? say(...PHOTO[code]) : say('Something went wrong. Try again.', 'Algo ha fallado. Inténtalo de nuevo.');
+	};
+
+	// drag-and-drop or click upload: sent as soon as a file is picked
+	const drop = document.querySelector<HTMLLabelElement>('[data-drop]')!;
+	const input = drop.querySelector<HTMLInputElement>('[data-file]')!;
+	const dropText = drop.querySelector('[data-drop-text]')!;
+	async function upload(file: File | undefined) {
+		if (!file) return;
+		if (!file.type.startsWith('image/')) return alertBox(say(...PHOTO['Not an image']));
+		if (file.size > 5 * 1024 * 1024) return alertBox(say(...PHOTO['Max 5 MB']));
+		drop.classList.add('busy');
+		dropText.textContent = say('Uploading…', 'Subiendo…');
+		const body = new FormData();
+		body.append('file', file);
+		const res = await fetch('/api/profile/avatar', { method: 'POST', body });
+		if (res.ok) return reload();
+		drop.classList.remove('busy');
+		dropText.textContent = say('Drag a picture here or click to choose one', 'Arrastra una imagen aquí o haz clic para elegirla');
+		alertBox(await photoError(res));
+	}
+	input.addEventListener('change', () => upload(input.files?.[0]));
+	drop.addEventListener('dragover', (e) => (e.preventDefault(), drop.classList.add('over')));
+	drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+	drop.addEventListener('drop', (e) => {
+		e.preventDefault();
+		drop.classList.remove('over');
+		upload(e.dataTransfer?.files[0]);
+	});
 
 	const click = (sel: string, run: (b: HTMLButtonElement) => Promise<{ ok: boolean; error?: string }>, done: (b: HTMLButtonElement) => void = reload) => {
 		for (const b of document.querySelectorAll<HTMLButtonElement>(sel))
@@ -166,8 +634,8 @@ const NAMES: Record<string, string> = { credential: es ? 'Correo y contraseña' 
 	};
 	click('[data-battletag]', (b) => post('/api/auth/update-user', { name: b.dataset.battletag }));
 	click('[data-photo]', async (b) => {
-		const res = await fetch('/api/profile/photo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ source: b.dataset.photo }) });
-		return res.ok ? { ok: true } : { ok: false, error: await res.text() };
+		const res = await fetch('/api/profile/photo', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ source: b.dataset.photo, refresh: b.hasAttribute('data-refresh') }) });
+		return res.ok ? { ok: true } : { ok: false, error: await photoError(res) };
 	});
 	click('[data-resend]', (b) => post('/api/auth/send-verification-email', { email: b.dataset.resend, callbackURL: here + '?verified=1' }), (b) => (b.textContent = say('Sent', 'Enviado')));
 	click('[data-unlink]', (b) => post('/api/auth/unlink-account', { providerId: b.dataset.unlink }));

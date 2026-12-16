@@ -53,6 +53,8 @@ const options = {
 			if (user) passwordChanged(user, ctx.request);
 		}),
 	},
+	// behind Cloudflare and Traefik: the visitor's address is in cf-connecting-ip (rate limits are per IP)
+	advanced: { ipAddress: { ipAddressHeaders: ['cf-connecting-ip', 'x-forwarded-for'] } },
 	socialProviders: {
 		google: { clientId: env.GOOGLE_CLIENT_ID ?? '', clientSecret: env.GOOGLE_CLIENT_SECRET ?? '' },
 	},

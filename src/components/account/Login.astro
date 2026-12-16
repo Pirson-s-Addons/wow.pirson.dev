@@ -8,22 +8,23 @@ const next = Astro.url.searchParams.get('next')?.startsWith('/') ? Astro.url.sea
 const failed = Astro.url.searchParams.has('error');
 ---
 
-<Shell title={es ? 'Iniciar sesión' : 'Sign in'}>
+<Shell title={es ? 'Bienvenido de nuevo' : 'Welcome back'} subtitle={es ? 'Entra para gestionar tu perfil y tus addons.' : 'Sign in to manage your profile and your addons.'}>
 	{failed && <p class="auth-alert">{es ? 'No se pudo iniciar sesión. Inténtalo de nuevo.' : 'Sign-in failed. Please try again.'}</p>}
-	<Social es={es} />
-	<p class="or">{es ? 'o con tu correo' : 'or with your email'}</p>
-	<form class="card" data-form="login" data-next={next}>
-		<label>{es ? 'Correo' : 'Email'}<input name="email" type="email" autocomplete="email" required /></label>
-		<label>{es ? 'Contraseña' : 'Password'}<input name="password" type="password" autocomplete="current-password" required /></label>
-		<label class="row"><input name="remember" type="checkbox" checked /> {es ? 'Mantener la sesión' : 'Keep me signed in'}</label>
-		<p data-out hidden></p>
-		<button type="submit">{es ? 'Entrar' : 'Sign in'}</button>
-		<div class="row muted">
-			<a href={`${p}/forgot-password/`}>{es ? '¿Olvidaste la contraseña?' : 'Forgot your password?'}</a>
-			<span>·</span>
-			<a href={`${p}/register/`}>{es ? 'Crear cuenta' : 'Create an account'}</a>
-		</div>
-	</form>
+	<section>
+		<Social es={es} />
+		<p class="or">{es ? 'o con tu correo' : 'or with your email'}</p>
+		<form class="fields" data-form="login" data-next={next}>
+			<label>{es ? 'Correo' : 'Email'}<input name="email" type="email" autocomplete="email" required /></label>
+			<label>
+				<span class="label-row">{es ? 'Contraseña' : 'Password'}<a href={`${p}/forgot-password/`}>{es ? '¿La olvidaste?' : 'Forgot it?'}</a></span>
+				<input name="password" type="password" autocomplete="current-password" required />
+			</label>
+			<label class="check"><input name="remember" type="checkbox" checked /> {es ? 'Mantener la sesión iniciada' : 'Keep me signed in'}</label>
+			<p data-out hidden></p>
+			<button type="submit">{es ? 'Entrar' : 'Sign in'}</button>
+		</form>
+	</section>
+	<p class="foot">{es ? '¿No tienes cuenta?' : 'New here?'} <a href={`${p}/register/`}>{es ? 'Crea una gratis' : 'Create a free account'}</a></p>
 </Shell>
 
 <script>

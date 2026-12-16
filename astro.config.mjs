@@ -36,6 +36,7 @@ export default defineConfig({
 			components: {
 				Hero: './src/components/Hero.astro',
 				Footer: './src/components/Footer.astro',
+				Header: './src/components/Header.astro',
 				ThemeProvider: './src/components/ThemeProvider.astro',
 				ThemeSelect: './src/components/ThemeSelect.astro',
 				SocialIcons: './src/components/SocialIcons.astro',

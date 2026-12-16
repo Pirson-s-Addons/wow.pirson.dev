@@ -37,6 +37,14 @@ create table if not exists avatar (
 	data bytea not null,
 	updated_at timestamptz not null default now()
 );
+-- one picture per source (custom upload, google, battlenet); the user's image points at the chosen one
+alter table avatar add column if not exists kind text not null default 'custom';
+do $$ begin
+	if not exists (select 1 from pg_constraint where conname = 'avatar_user_kind') then
+		alter table avatar drop constraint if exists avatar_pkey;
+		alter table avatar add constraint avatar_user_kind primary key (user_id, kind);
+	end if;
+end $$;
 `;
 
 // Analytics are kept 13 months (privacy policy); trimmed at every start.
