@@ -1,5 +1,5 @@
 // Live CurseForge download counts for every addon, { [projectId]: downloads, total }. cfwidget sends no CORS
-// headers, so the browser asks us; Vercel's CDN keeps the answer an hour. A project cfwidget cannot
+// headers, so the browser asks us; the cache-control header lets a CDN keep the answer an hour. A project cfwidget cannot
 // answer right now is left out, and the page keeps the figure from the last build.
 import type { APIRoute } from 'astro';
 import addons from '../../data/addons.json';

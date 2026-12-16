@@ -22,7 +22,6 @@
     "@astrojs/node": "^11.1.15",
     "@astrojs/react": "^7.1.9",
     "@astrojs/starlight": "^0.43.1",
-    "@astrojs/vercel": "^11.0.22",
     "@fontsource-variable/manrope": "^5.3.0",
     "@fontsource/alegreya-sans": "^5.3.0",
     "@fontsource/forum": "^5.3.0",

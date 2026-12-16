@@ -1,5 +1,5 @@
 // Admin panel at /keystatic. Locally it edits the files on disk; on the live site every save is a
-// commit to GitHub, and Vercel rebuilds the site from it.
+// commit to GitHub, and Coolify rebuilds the site from it.
 import { config, collection, fields } from '@keystatic/core';
 import addons from './src/data/addons.json';
 

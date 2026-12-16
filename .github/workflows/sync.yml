@@ -1,7 +1,7 @@
 name: Daily data sync
 
 # Every day: catalog texts from the org profile and today's CurseForge downloads into src/data/addons.json.
-# A change is committed and pushed, so Vercel rebuilds the site (order by downloads, figures without JS).
+# A change is committed and pushed, so Coolify rebuilds the site (order by downloads, figures without JS).
 on:
   schedule:
     - cron: "15 5 * * *"
