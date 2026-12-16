@@ -1,9 +1,10 @@
 ---
-// The site is dark only (its rooms are night scenes), so the theme picker's slot holds the blog link.
+// The site is dark only (its rooms are night scenes), so the theme picker's slot holds the blog and account links.
 const { lang } = Astro.locals.starlightRoute;
 ---
 
 <a class="nav-blog" href={lang === 'es' ? '/es/blog/' : '/blog/'}>Blog</a>
+<a class="nav-blog" href={lang === 'es' ? '/es/account/' : '/account/'}>{lang === 'es' ? 'Cuenta' : 'Account'}</a>
 
 <style>
 	.nav-blog {
