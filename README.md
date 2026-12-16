@@ -82,8 +82,13 @@ The image holds only the built site (`dist/`, about 1.2 GB of static pages), pro
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in (redirect `/api/auth/callback/google`) |
 | `BNET_CLIENT_ID`, `BNET_CLIENT_SECRET` | Battle.net sign-in (redirect `/api/auth/oauth2/callback/battlenet`); `BNET_REGION`, `BNET_NAMESPACE` optional |
 | `RESEND_API_KEY` | Account emails (verify, reset, welcome, password changed); without it they are only logged. `MAIL_FROM` optional |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile on sign-up and password reset (`src/components/account/Captcha.astro`); without them there is no captcha |
 | `CF_API_TOKEN`, `CF_ZONE_ID` | Optional: IP bans from `/admin/bans` also apply at Cloudflare |
 | `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` | Keystatic in production |
 | `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | Keystatic; a build variable, baked into the client |
+
+Analytics store the visitor's country and city from Cloudflare's `cf-ipcountry` and `cf-ipcity` headers (the zone's "Add visitor location headers" managed transform must stay on).
+
+Phones: the header hides the language picker and the social menu below 50rem, so the navigation drawer (`SideNav.astro`) carries them. Turnstile's flexible widget is at least 300px wide; below 350px the compact one is used.
 
 The first admin is set by hand in the database (`update "user" set role = 'admin' where email = ...`).
