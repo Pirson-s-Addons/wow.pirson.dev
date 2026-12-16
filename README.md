@@ -1,6 +1,6 @@
 # wow.pirson.dev
 
-Portfolio and guides for every addon of [Pirson's Addons](https://github.com/Pirson-s-Addons), in English and Spanish. Built with [Astro](https://astro.build) + [Starlight](https://starlight.astro.build), a blog ([starlight-blog](https://github.com/HiDeoo/starlight-blog)) and an admin panel ([Keystatic](https://keystatic.com)). Deployed on Vercel; dark theme only.
+Portfolio and guides for every addon of [Pirson's Addons](https://github.com/Pirson-s-Addons), in English and Spanish. Built with [Astro](https://astro.build) + [Starlight](https://starlight.astro.build), a blog ([starlight-blog](https://github.com/HiDeoo/starlight-blog)) and an admin panel ([Keystatic](https://keystatic.com)). Accounts (email, Google, Battle.net) and an analytics panel at `/admin`. Self-hosted with Coolify; dark theme only.
 
 ## Develop
 
@@ -9,6 +9,8 @@ npm install
 npm run dev        # http://127.0.0.1:4321, admin at /keystatic (edits the files on disk)
 npm run build
 ```
+
+Accounts, `/account` and `/admin` need the variables below in a `.env` file (gitignored) and a PostgreSQL database; the guides work without them.
 
 ## Content
 
@@ -63,6 +65,25 @@ A database of the addon's data in 10 languages (en, es, de, fr, it, pt, ru, ko, 
 
 ## Admin panel in production
 
-`/keystatic` on the live site commits to `main` through the GitHub App `pirson-s-addons-keystatic` (owned by SrPirson). Its redirect URIs must include `https://wow.pirson.dev/api/keystatic/github/oauth/callback`; the `KEYSTATIC_*` variables live in the Vercel project. To create a new app, run `PUBLIC_KEYSTATIC_GITHUB=1 npm run dev` and open `/keystatic/setup` (setup only runs in dev).
+`/keystatic` on the live site commits to `main` through the GitHub App `pirson-s-addons-keystatic` (owned by SrPirson). Its redirect URIs must include `https://wow.pirson.dev/api/keystatic/github/oauth/callback`; the `KEYSTATIC_*` variables live in Coolify. To create a new app, run `PUBLIC_KEYSTATIC_GITHUB=1 npm run dev` and open `/keystatic/setup` (setup only runs in dev).
 
 Saves from the live panel are commits: run `git pull` before editing locally.
+
+## Deploy
+
+A push to `main` deploys: Coolify (on the home Proxmox server) builds the `Dockerfile` and replaces the container without downtime, behind Cloudflare Tunnel and Traefik. Accounts and analytics live in PostgreSQL: `src/lib/db.ts` creates its own tables on start; Better Auth's (`user`, `session`, `account`, `verification`) come from `npx @better-auth/cli migrate`.
+
+The image holds only the built site (`dist/`, about 1.2 GB of static pages), production dependencies and the files the server reads at runtime (`src/data/`, `public/`). Coolify's hourly Docker cleanup deletes old images, so rolling back means redeploying an older commit.
+
+| Variable | Use |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection |
+| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Sessions; the public URL (`https://wow.pirson.dev`) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in (redirect `/api/auth/callback/google`) |
+| `BNET_CLIENT_ID`, `BNET_CLIENT_SECRET` | Battle.net sign-in (redirect `/api/auth/oauth2/callback/battlenet`); `BNET_REGION`, `BNET_NAMESPACE` optional |
+| `RESEND_API_KEY` | Account emails (verify, reset, welcome, password changed); without it they are only logged. `MAIL_FROM` optional |
+| `CF_API_TOKEN`, `CF_ZONE_ID` | Optional: IP bans from `/admin/bans` also apply at Cloudflare |
+| `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` | Keystatic in production |
+| `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | Keystatic; a build variable, baked into the client |
+
+The first admin is set by hand in the database (`update "user" set role = 'admin' where email = ...`).
