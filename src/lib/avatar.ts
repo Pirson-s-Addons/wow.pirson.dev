@@ -2,7 +2,7 @@
 // and kept in the database (the container's disk is replaced on every deploy). user.image points at the chosen one.
 import sharp from 'sharp';
 import { auth } from './auth';
-import { characterAvatar } from './blizzard';
+import { battletagOf, characterAvatar } from './blizzard';
 import { db } from './db';
 
 export const MAX_UPLOAD = 5 * 1024 * 1024;
@@ -35,11 +35,15 @@ export async function fetchImage(url: string) {
 }
 
 // Google's picture or the top Battle.net character, with the user's own token; null when there is none.
-export async function providerPictureUrl(provider: 'google' | 'battlenet', headers: Headers) {
-	// get-access-token wants Better Auth's own account id (it refreshes an expired token itself)
+// get-access-token wants Better Auth's own account id (it refreshes an expired token itself)
+async function tokenFor(provider: 'google' | 'battlenet', headers: Headers) {
 	const account = (await auth.api.listUserAccounts({ headers })).find((a) => a.providerId === provider);
-	if (!account) return null;
-	const { accessToken } = await auth.api.getAccessToken({ body: { accountId: account.id }, headers });
+	return account ? (await auth.api.getAccessToken({ body: { accountId: account.id }, headers })).accessToken : null;
+}
+
+export async function providerPictureUrl(provider: 'google' | 'battlenet', headers: Headers) {
+	const accessToken = await tokenFor(provider, headers);
+	if (!accessToken) return null;
 	if (provider === 'battlenet') return characterAvatar(accessToken);
 	const res = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(10_000) });
 	return res.ok ? (((await res.json()).picture as string | undefined)?.replace(/=s\d+-c$/, '=s256-c') ?? null) : null;
@@ -48,6 +52,23 @@ export async function providerPictureUrl(provider: 'google' | 'battlenet', heade
 export async function importPicture(userId: string, provider: 'google' | 'battlenet', headers: Headers) {
 	const url = await providerPictureUrl(provider, headers);
 	return url ? storePicture(userId, provider, await fetchImage(url)) : null;
+}
+
+// The BattleTag of a Battle.net linked to an existing account (a Battle.net sign-up gets it at once,
+// see mapProfileToUser in auth.ts). Once per process; the field is server-only, so it is written directly.
+const triedTag = new Set<string>();
+export async function ensureBattletag(user: { id: string; battletag?: string | null }, providers: Set<string>, headers: Headers) {
+	if (user.battletag || !providers.has('battlenet') || triedTag.has(user.id)) return user.battletag ?? null;
+	triedTag.add(user.id);
+	try {
+		const token = await tokenFor('battlenet', headers);
+		const tag = token ? await battletagOf(token) : null;
+		if (tag) await db.query('update "user" set battletag = $1 where id = $2', [tag, user.id]);
+		return tag;
+	} catch (e) {
+		console.error('[avatar] battletag', e);
+		return null;
+	}
 }
 
 // Once per process and account: bring in the pictures of newly linked accounts (a character with no

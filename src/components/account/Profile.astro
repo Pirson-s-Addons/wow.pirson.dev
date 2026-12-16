@@ -4,7 +4,7 @@
 import Shell from './Shell.astro';
 import ProviderIcon from './ProviderIcon.astro';
 import { auth, hasRealEmail } from '../../lib/auth';
-import { chosen, importMissing, pictures } from '../../lib/avatar';
+import { chosen, ensureBattletag, importMissing, pictures } from '../../lib/avatar';
 
 const es = Astro.props.lang === 'es';
 const p = es ? '/es' : '';
@@ -19,7 +19,8 @@ const image = await importMissing(user, providers, have, headers);
 const current = chosen(image);
 const realEmail = hasRealEmail(user.email);
 const hasPassword = providers.has('credential');
-const battletag = (user as { battletag?: string | null }).battletag;
+// a Battle.net linked to this account since the last visit: its BattleTag is saved now (once)
+const battletag = await ensureBattletag(user as { id: string; battletag?: string | null }, providers, headers);
 const q = Astro.url.searchParams;
 const initial = user.name.trim().charAt(0).toUpperCase() || '?';
 

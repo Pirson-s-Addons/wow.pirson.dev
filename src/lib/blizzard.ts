@@ -11,6 +11,14 @@ const get = async (url: string, token: string) => {
 	return res.json();
 };
 
+// The account's BattleTag (name#1234), from Battle.net's OpenID userinfo.
+export async function battletagOf(token: string) {
+	const res = await fetch('https://oauth.battle.net/userinfo', { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10_000) });
+	if (!res.ok) throw new Error(`Battle.net userinfo ${res.status}`);
+	const tag = (await res.json()).battletag;
+	return typeof tag === 'string' && tag ? tag : null;
+}
+
 // The character's own API address: Blizzard's link when it gives one (it carries the right namespace),
 // else built from realm and name. Exported for the test.
 export function characterUrl(c: Char) {
