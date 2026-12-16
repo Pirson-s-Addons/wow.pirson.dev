@@ -9,19 +9,27 @@ const MESSAGES: Record<string, [string, string]> = {
 	INVALID_TOKEN: ['This link has expired. Ask for a new one.', 'El enlace ha caducado. Pide uno nuevo.'],
 	BANNED_USER: ['This account is banned.', 'Esta cuenta está baneada.'],
 	SESSION_EXPIRED: ['Sign in again to do this.', 'Vuelve a iniciar sesión para hacer esto.'],
+	MISSING_RESPONSE: ['Wait for the security check to finish.', 'Espera a que termine la comprobación de seguridad.'],
+	VERIFICATION_FAILED: ['The security check failed. Try again.', 'La comprobación de seguridad ha fallado. Inténtalo de nuevo.'],
 	FAILED_TO_UNLINK_LAST_ACCOUNT: ['You need at least one way to sign in.', 'Necesitas al menos una forma de entrar.'],
 };
 export const es = () => document.documentElement.lang === 'es';
 export const say = (en: string, sp: string) => (es() ? sp : en);
 
-export async function post(url: string, body: unknown = {}) {
-	const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+export async function post(url: string, body: unknown = {}, headers: Record<string, string> = {}) {
+	const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
 	const data = await res.json().catch(() => ({}));
 	if (res.ok) return { ok: true as const, data };
 	const known = MESSAGES[data?.code];
 	const error = known ? known[es() ? 1 : 0] : data?.message || say('Something went wrong. Try again.', 'Algo ha fallado. Inténtalo de nuevo.');
 	return { ok: false as const, error };
 }
+
+// Turnstile's widget (Captcha.astro) adds its token to the form; Better Auth reads it from this header.
+export const captcha = (f: FormData): Record<string, string> => {
+	const t = f.get('cf-turnstile-response');
+	return t ? { 'x-captcha-response': String(t) } : {};
+};
 
 // Google, Battle.net: Better Auth answers with the provider's URL and the browser goes there.
 export async function social(provider: string, callbackURL: string, link = false) {
@@ -40,6 +48,7 @@ export function form(name: string, send: (f: FormData) => Promise<{ ok: boolean;
 		const button = el.querySelector<HTMLButtonElement>('button[type=submit]');
 		if (button) button.disabled = true;
 		const r = await send(new FormData(el));
+		(window as { turnstile?: { reset(): void } }).turnstile?.reset(); // a token works once
 		if (button) button.disabled = false;
 		if (out) {
 			out.hidden = false;

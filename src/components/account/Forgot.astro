@@ -1,5 +1,6 @@
 ---
 import Shell from './Shell.astro';
+import Captcha from './Captcha.astro';
 
 const es = Astro.props.lang === 'es';
 const p = es ? '/es' : '';
@@ -8,6 +9,7 @@ const p = es ? '/es' : '';
 <Shell title={es ? 'Recupera tu contraseña' : 'Reset your password'} subtitle={es ? 'Escribe el correo de tu cuenta y te enviaremos un enlace para elegir otra.' : 'Enter your account email and we will send you a link to choose a new one.'}>
 	<form class="card" data-form="forgot" data-to={`${p}/reset-password/`}>
 		<label>{es ? 'Correo' : 'Email'}<input name="email" type="email" autocomplete="email" required /></label>
+		<Captcha lang={Astro.props.lang} />
 		<p data-out hidden data-ok={es ? 'Si ese correo tiene cuenta, ya tienes el enlace en tu bandeja.' : 'If that email has an account, the link is on its way.'}></p>
 		<button type="submit">{es ? 'Enviar enlace' : 'Send link'}</button>
 	</form>
@@ -15,7 +17,7 @@ const p = es ? '/es' : '';
 </Shell>
 
 <script>
-	import { form, post } from '../../lib/auth-client';
+	import { captcha, form, post } from '../../lib/auth-client';
 	const to = document.querySelector<HTMLFormElement>('[data-form=forgot]')!.dataset.to!;
-	form('forgot', (f) => post('/api/auth/request-password-reset', { email: f.get('email'), redirectTo: to }));
+	form('forgot', (f) => post('/api/auth/request-password-reset', { email: f.get('email'), redirectTo: to }, captcha(f)));
 </script>

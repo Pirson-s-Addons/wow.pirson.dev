@@ -1,0 +1,13 @@
+---
+// Cloudflare Turnstile; renders nothing until TURNSTILE_SITE_KEY is set (the pages are server-rendered, so it is read at runtime).
+const key = process.env.TURNSTILE_SITE_KEY;
+---
+
+{
+	key && (
+		<>
+			<div class="cf-turnstile" data-sitekey={key} data-theme="dark" data-language={Astro.props.lang ?? 'en'} data-size="flexible" />
+			<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+		</>
+	)
+}

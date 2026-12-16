@@ -2,7 +2,7 @@
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { createAuthMiddleware, isAPIError } from 'better-auth/api';
 import { getMigrations } from 'better-auth/db/migration';
-import { admin, genericOAuth } from 'better-auth/plugins';
+import { admin, captcha, genericOAuth } from 'better-auth/plugins';
 import { db, migrate } from './db';
 import { langOf, sendMail, type Lang } from './mail';
 
@@ -90,6 +90,10 @@ const options = {
 				},
 			],
 		}),
+		// Turnstile on the two forms that send emails; off until TURNSTILE_SECRET_KEY is set.
+		...(env.TURNSTILE_SECRET_KEY
+			? [captcha({ provider: 'cloudflare-turnstile', secretKey: env.TURNSTILE_SECRET_KEY, endpoints: ['/sign-up/email', '/request-password-reset'] })]
+			: []),
 	],
 } satisfies BetterAuthOptions;
 
