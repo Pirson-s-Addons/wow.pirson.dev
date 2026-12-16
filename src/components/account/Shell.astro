@@ -83,6 +83,13 @@ const { title, subtitle, wide = false } = Astro.props as { title: string; subtit
 		backdrop-filter: blur(12px);
 		box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.9);
 	}
+	/* phones: Turnstile is at least 300px wide, which needs the card's padding to shrink at 360px */
+	@media (max-width: 26rem) {
+		.auth section,
+		.auth form.card {
+			padding: 1.1rem 0.75rem;
+		}
+	}
 	.auth h2 {
 		margin: 0;
 		font-family: var(--sl-font);

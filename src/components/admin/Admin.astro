@@ -310,8 +310,9 @@ const NAV = [
 	/* KPI tiles: label on top, number below */
 	.kpis {
 		display: grid;
-		gap: 1rem;
-		grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+		gap: 0.75rem;
+		/* two per row on phones */
+		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
 		margin-bottom: 1rem;
 	}
 	.kpi {

@@ -47,7 +47,7 @@ const link = (o: Record<string, string>) => '?' + new URLSearchParams({ path: pa
 		!path ? (
 			<p class="card empty">Aún no hay clics (solo se registran los de quien acepta las analíticas).</p>
 		) : (
-			<div class="grid" style="grid-template-columns: auto minmax(280px, 1fr); align-items: start">
+			<div class="grid clicks">
 				<div class="card frame" style={`width:${width + 34}px`}>
 					<p class="muted">{clicks.length} clics en {mobile ? 'móvil' : 'escritorio'}</p>
 					<div class="stage" style={`width:${width}px;height:${height}px`}>
@@ -90,9 +90,20 @@ const link = (o: Record<string, string>) => '?' + new URLSearchParams({ path: pa
 		max-width: 100%;
 		padding-block: 0.5rem;
 	}
+	.clicks {
+		grid-template-columns: auto minmax(280px, 1fr);
+		align-items: start;
+	}
+	/* narrow screens: the preview scrolls inside its card, the table goes below */
+	@media (max-width: 60rem) {
+		.clicks {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
 	.frame {
 		overflow: auto;
 		max-height: 85vh;
+		max-width: 100%;
 	}
 	.stage {
 		position: relative;

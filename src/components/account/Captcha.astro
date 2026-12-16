@@ -7,6 +7,8 @@ const key = process.env.TURNSTILE_SITE_KEY;
 	key && (
 		<>
 			<div class="cf-turnstile" data-sitekey={key} data-theme="dark" data-language={Astro.props.lang ?? 'en'} data-size="flexible" />
+			{/* below 350px the flexible widget (300px minimum) does not fit: use the 150px compact one */}
+			<script is:inline>{`document.currentScript.previousElementSibling.dataset.size = innerWidth < 350 ? 'compact' : 'flexible';`}</script>
 			<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
 		</>
 	)

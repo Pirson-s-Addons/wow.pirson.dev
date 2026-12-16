@@ -1079,7 +1079,8 @@ body.atlas {
 }
 .btns {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	/* two columns, one on narrow phones (the buttons do not wrap their text) */
+	grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
 	gap: 4px;
 	margin-top: 10px;
 }
