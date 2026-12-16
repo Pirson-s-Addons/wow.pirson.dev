@@ -3,13 +3,22 @@ const FROM = process.env.MAIL_FROM ?? "Pirson's Addons <no-reply@pirson.dev>";
 const SITE = 'https://wow.pirson.dev';
 
 export type Lang = 'en' | 'es';
-type Kind = 'verify' | 'reset';
+export type Kind = 'verify' | 'reset' | 'welcome' | 'password';
 
-// The link's callback says which language the reader used: /es/... is Spanish.
-export const langOf = (url: string): Lang => {
-	const cb = new URL(url).searchParams.get('callbackURL') ?? '';
-	return new URL(cb, SITE).pathname.startsWith('/es/') ? 'es' : 'en';
-};
+// Which language the reader used: a link's callbackURL, or else the page itself (/es/... is Spanish).
+// Takes several candidates (a link, a request URL, its referer); any Spanish one wins.
+export const langOf = (...urls: (string | null | undefined)[]): Lang =>
+	urls.some((u) => {
+		if (!u) return false;
+		try {
+			const x = new URL(u, SITE);
+			return new URL(x.searchParams.get('callbackURL') ?? x.pathname, SITE).pathname.startsWith('/es/');
+		} catch {
+			return false;
+		}
+	})
+		? 'es'
+		: 'en';
 
 const COPY: Record<Kind, Record<Lang, { subject: string; preheader: string; heading: string; body: string; button: string; note: string }>> = {
 	verify: {
@@ -46,6 +55,42 @@ const COPY: Record<Kind, Record<Lang, { subject: string; preheader: string; head
 			body: 'Hemos recibido una solicitud para restablecer la contraseña de tu cuenta. Elige una nueva con el botón de abajo. El enlace funciona durante una hora.',
 			button: 'Elegir contraseña nueva',
 			note: 'Si no lo has pedido tú, ignora este correo: tu contraseña no cambia.',
+		},
+	},
+	welcome: {
+		en: {
+			subject: 'Welcome to Pirson’s Addons',
+			preheader: 'Your account is ready.',
+			heading: 'Your account is ready',
+			body: 'Your email is confirmed. From your account you can change your name and picture, link Battle.net or Google, and manage your password.',
+			button: 'Go to my account',
+			note: 'Thanks for using our addons. See you in Azeroth!',
+		},
+		es: {
+			subject: 'Te damos la bienvenida a Pirson’s Addons',
+			preheader: 'Tu cuenta está lista.',
+			heading: 'Tu cuenta está lista',
+			body: 'Has confirmado tu correo. Desde tu cuenta puedes cambiar tu nombre y tu foto, vincular Battle.net o Google y gestionar tu contraseña.',
+			button: 'Ir a mi cuenta',
+			note: 'Gracias por usar nuestros addons. ¡Nos vemos en Azeroth!',
+		},
+	},
+	password: {
+		en: {
+			subject: 'Your password was changed',
+			preheader: 'If it was you, there is nothing to do.',
+			heading: 'Your password was changed',
+			body: 'The password of your account has just been changed. If it was you, there is nothing to do.',
+			button: 'It wasn’t me: reset my password',
+			note: 'If you think someone else got into your account, also change the password of your email.',
+		},
+		es: {
+			subject: 'Tu contraseña se ha cambiado',
+			preheader: 'Si has sido tú, no tienes que hacer nada.',
+			heading: 'Tu contraseña se ha cambiado',
+			body: 'La contraseña de tu cuenta acaba de cambiarse. Si has sido tú, no tienes que hacer nada.',
+			button: 'No he sido yo: restablecer contraseña',
+			note: 'Si crees que otra persona ha entrado en tu cuenta, cambia también la contraseña de tu correo.',
 		},
 	},
 };
@@ -92,8 +137,9 @@ ${esc(why)}<br>${esc(foot)} <a href="${SITE}" style="color:#6d3bb8;text-decorati
 	return { subject: c.subject, html, text };
 }
 
-export async function sendMail(kind: Kind, to: string, name: string, link: string) {
-	const { subject, html, text } = render(kind, langOf(link), name, link);
+export async function sendMail(kind: Kind, to: string, name: string, link: string, lang: Lang = langOf(link)) {
+	if (to.endsWith('.invalid')) return; // Battle.net placeholder: nobody to write to, and a bounce hurts the domain
+	const { subject, html, text } = render(kind, lang, name, link);
 	const key = process.env.RESEND_API_KEY;
 	if (!key) {
 		// shortcut: without RESEND_API_KEY mails only go to the log (fine locally), set it in Coolify before opening sign-up

@@ -1,11 +1,19 @@
 // Accounts: Better Auth with email + password, Google and Battle.net, linkable to one user. Server-only.
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
+import { createAuthMiddleware, isAPIError } from 'better-auth/api';
 import { getMigrations } from 'better-auth/db/migration';
 import { admin, genericOAuth } from 'better-auth/plugins';
 import { db, migrate } from './db';
-import { sendMail } from './mail';
+import { langOf, sendMail, type Lang } from './mail';
 
 const env = process.env;
+const SITE = 'https://wow.pirson.dev';
+const page = (lang: Lang, path: string) => `${SITE}${lang === 'es' ? '/es' : ''}${path}`;
+// Security notice after any password change; a failed send must not undo the change, so it only logs.
+const passwordChanged = (user: { email: string; name: string }, req?: Request) => {
+	const lang = langOf(req?.headers.get('referer'), req?.url);
+	sendMail('password', user.email, user.name, page(lang, '/forgot-password/'), lang).catch((e) => console.error('[mail] password notice', e));
+};
 
 // Placeholder email of a Battle.net sign-up (Battle.net shares no email); it can never receive mail.
 export const PLACEHOLDER = '@battlenet.invalid';
@@ -22,12 +30,28 @@ const options = {
 		minPasswordLength: 10,
 		sendResetPassword: ({ user, url }) =>
 			sendMail('reset', user.email, user.name, url),
+		onPasswordReset: async ({ user }, req) => passwordChanged(user, req),
 	},
 	emailVerification: {
 		sendOnSignUp: true,
 		autoSignInAfterVerification: true,
 		sendVerificationEmail: ({ user, url }) =>
 			sendMail('verify', user.email, user.name, url),
+		// Welcome once, on the first confirmation; a later change of email also lands here, so older accounts are skipped.
+		afterEmailVerification: async (user, req) => {
+			if (Date.now() - new Date(user.createdAt).getTime() > 86_400_000) return;
+			const lang = langOf(req?.url, req?.headers.get('referer'));
+			sendMail('welcome', user.email, user.name, page(lang, '/account/'), lang).catch((e) => console.error('[mail] welcome', e));
+		},
+	},
+	hooks: {
+		// change-password (profile form) and set-password (profile/password.ts) have no callback of their own
+		after: createAuthMiddleware(async (ctx) => {
+			if (ctx.path !== '/change-password' && ctx.path !== '/set-password') return;
+			if (isAPIError(ctx.context.returned)) return;
+			const user = ctx.context.newSession?.user ?? ctx.context.session?.user;
+			if (user) passwordChanged(user, ctx.request);
+		}),
 	},
 	socialProviders: {
 		google: { clientId: env.GOOGLE_CLIENT_ID ?? '', clientSecret: env.GOOGLE_CLIENT_SECRET ?? '' },
