@@ -5,11 +5,14 @@ const es = Astro.props.lang === 'es';
 ---
 
 <div class="consent" data-consent hidden role="region" aria-label={es ? 'Cookies y analíticas' : 'Cookies and analytics'}>
-	<p>
-		{es ? 'Usamos analíticas propias para mejorar la web: páginas visitadas, tiempo y clics. Nada se comparte con terceros.' : 'We use our own analytics to improve the site: pages visited, time and clicks. Nothing is shared with third parties.'}
-		<a href={es ? '/es/privacy/' : '/privacy/'}>{es ? 'Privacidad' : 'Privacy'}</a>
-	</p>
-	<div>
+	<div class="consent-text">
+		<p class="consent-title">{es ? 'Tu privacidad' : 'Your privacy'}</p>
+		<p>
+			{es ? 'Usamos analíticas propias para mejorar la web: páginas visitadas, tiempo y clics. Nada se comparte con terceros.' : 'We use our own analytics to improve the site: pages visited, time and clicks. Nothing is shared with third parties.'}
+		</p>
+		<a href={es ? '/es/privacy/' : '/privacy/'}>{es ? 'Más información' : 'Learn more'}</a>
+	</div>
+	<div class="consent-actions">
 		<button type="button" data-choice="no">{es ? 'Rechazar' : 'Decline'}</button>
 		<button type="button" data-choice="yes" class="yes">{es ? 'Aceptar' : 'Accept'}</button>
 	</div>
@@ -81,51 +84,94 @@ const es = Astro.props.lang === 'es';
 </script>
 
 <style>
+	/* Matches the site's glass panels and pill buttons (gold = main action). Self-contained: the Atlas pages have their own CSS. */
 	.consent {
 		position: fixed;
 		inset: auto 1rem 1rem;
 		z-index: 100;
-		max-width: 40rem;
+		max-width: 44rem;
 		margin-inline: auto;
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem 1rem;
+		gap: 1rem 1.5rem;
 		align-items: center;
-		justify-content: space-between;
-		padding: 0.9rem 1.1rem;
-		border: 1px solid color-mix(in srgb, var(--arcane, #8b6cf0) 50%, transparent);
-		border-radius: 0.6rem;
-		background: #14111dee;
-		backdrop-filter: blur(6px);
-		color: #e8e4f2;
-		font-size: 0.9rem;
+		padding: 1.1rem 1.3rem;
+		border: 1px solid rgb(255 255 255 / 0.09);
+		border-radius: 1rem;
+		background: rgb(13 15 22 / 0.92);
+		backdrop-filter: blur(14px);
+		box-shadow: 0 20px 60px rgb(0 0 0 / 0.55);
+		color: #ecebf3;
+		font: 0.92rem/1.5 'Manrope Variable', system-ui, sans-serif;
 	}
 	.consent[hidden] {
 		display: none;
 	}
+	.consent-text {
+		flex: 1 1 20rem;
+		display: grid;
+		gap: 0.3rem;
+	}
 	.consent p {
 		margin: 0;
-		flex: 1 1 18rem;
+		color: #9c9bb0;
+	}
+	.consent .consent-title {
+		color: #ecebf3;
+		font-weight: 700;
 	}
 	.consent a {
-		color: inherit;
+		justify-self: start;
+		color: #c47ff3;
+		font-weight: 600;
+		text-decoration: none;
 	}
-	.consent div {
+	.consent a:hover {
+		text-decoration: underline;
+	}
+	.consent-actions {
 		display: flex;
-		gap: 0.5rem;
+		gap: 0.6rem;
+		margin-inline-start: auto;
 	}
 	.consent button {
+		min-height: 2.6rem;
+		padding: 0.5rem 1.3rem;
+		border-radius: 999px;
 		font: inherit;
-		padding: 0.4rem 0.9rem;
-		border-radius: 0.4rem;
-		border: 1px solid #ffffff40;
-		background: transparent;
-		color: inherit;
+		font-weight: 700;
 		cursor: pointer;
+		color: #ecebf3;
+		background: rgb(255 255 255 / 0.06);
+		border: 1px solid rgb(255 255 255 / 0.16);
+		transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, background 0.2s;
+	}
+	.consent button:hover {
+		border-color: #c47ff3;
+		background: rgb(196 127 243 / 0.14);
 	}
 	.consent .yes {
-		background: var(--arcane, #8b6cf0);
+		color: #241600;
 		border-color: transparent;
-		color: #fff;
+		background: linear-gradient(135deg, #ffe3a1, #f2c467 50%, #d99a2b);
+		box-shadow: 0 8px 24px rgb(242 196 103 / 0.3);
+	}
+	.consent .yes:hover {
+		background: linear-gradient(135deg, #ffe3a1, #f2c467 50%, #d99a2b);
+		transform: translateY(-1px);
+		box-shadow: 0 12px 32px rgb(242 196 103 / 0.45);
+	}
+	.consent button:focus-visible,
+	.consent a:focus-visible {
+		outline: 2px solid #c47ff3;
+		outline-offset: 2px;
+	}
+	@media (max-width: 40rem) {
+		.consent-actions {
+			width: 100%;
+		}
+		.consent-actions button {
+			flex: 1;
+		}
 	}
 </style>
