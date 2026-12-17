@@ -96,3 +96,7 @@ Analytics store the visitor's country and city from Cloudflare's `cf-ipcountry` 
 Phones: the header hides the language picker and the social menu below 50rem, so the navigation drawer (`SideNav.astro`) carries them. Turnstile's flexible widget is at least 300px wide; below 350px the compact one is used.
 
 The first admin is set by hand in the database (`update "user" set role = 'admin' where email = ...`).
+
+## Roadmap
+
+Planned accounts and player tools (self-hosted): [docs/ROADMAP.md](docs/ROADMAP.md).
