@@ -1,12 +1,59 @@
 import { defineCollection } from 'astro:content';
+import type { Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
+import pg from 'pg';
 import { docsLoader } from '@astrojs/starlight/loaders';
 import { docsSchema } from '@astrojs/starlight/schema';
 import { blogSchema } from 'starlight-blog/schema';
 
+// The home and the install guide stay as files (they are mostly components); addon guides and blog posts
+// come from the database (table page, edited at /admin/content/). Published copies only: a build is a publish.
+function pagesLoader(): Loader {
+	const files = docsLoader();
+	return {
+		name: 'docs-files-and-db',
+		load: async (ctx) => {
+			await files.load(ctx);
+			const url = process.env.DATABASE_URL;
+			if (!url) {
+				// a production build without pages would publish a site with no guides: fail, the old one stays up
+				if (import.meta.env.PROD) throw new Error('DATABASE_URL is needed to build: addon guides and blog posts live in the database');
+				ctx.logger.warn('DATABASE_URL missing: addon guides and blog posts are not loaded');
+				return;
+			}
+			const client = new pg.Client({ connectionString: url });
+			await client.connect();
+			try {
+				const { rows } = await client.query<{ id: string; data: Record<string, unknown>; body: string; published_at: Date }>(
+					'select id, data, body, published_at from page where body is not null',
+				);
+				for (const r of rows) {
+					const raw = {
+						...r.data,
+						...(typeof r.data.date === 'string' && { date: new Date(r.data.date) }),
+						lastUpdated: r.published_at,
+						editUrl: `https://wow.pirson.dev/admin/content/edit/?id=${encodeURIComponent(r.id)}`,
+					};
+					ctx.store.set({
+						id: r.id,
+						data: await ctx.parseData({ id: r.id, data: raw }),
+						body: r.body,
+						// where the file would be: Starlight's sidebar and starlight-blog place entries by it
+						filePath: `src/content/docs/${r.id}.md`,
+						rendered: await ctx.renderMarkdown(r.body),
+						digest: ctx.generateDigest(JSON.stringify(r)),
+					});
+				}
+			} finally {
+				await client.end();
+			}
+		},
+	};
+}
+
 export const collections = {
 	docs: defineCollection({
-		loader: docsLoader(),
+		loader: pagesLoader(),
 		schema: docsSchema({
 			extend: (context) =>
 				blogSchema(context).extend({

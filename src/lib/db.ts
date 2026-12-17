@@ -45,6 +45,57 @@ do $$ begin
 		alter table avatar add constraint avatar_user_kind primary key (user_id, kind);
 	end if;
 end $$;
+
+-- Addon guides and blog posts, edited at /admin/content/. The build reads the published copy (data, body; null
+-- until first published); draft holds unpublished edits as {data, body}.
+create table if not exists page (
+	id text primary key,             -- content id: addons/<slug>, es/blog/<slug>…
+	data jsonb,
+	body text,
+	draft jsonb,
+	updated_at timestamptz not null default now(),
+	published_at timestamptz
+);
+-- every published version, so an edit can be undone by hand (the pages no longer live in git)
+create table if not exists page_revision (
+	id bigserial primary key,
+	page_id text not null,
+	data jsonb not null,
+	body text not null,
+	user_id text,
+	ts timestamptz not null default now()
+);
+-- comments on blog posts; staff hide them (deleted_at) rather than erase, so a ban can be justified later
+create table if not exists comment (
+	id bigserial primary key,
+	page_id text not null,           -- content id of the post: blog/<slug>, es/blog/<slug>
+	user_id text not null references "user"(id) on delete cascade,
+	body text not null,
+	created_at timestamptz not null default now(),
+	deleted_at timestamptz,
+	deleted_by text
+);
+create index if not exists comment_page on comment (page_id, created_at);
+-- bug reports and suggestions sent from the guides, each a post in a Discord forum; tags = its tags when last seen
+create table if not exists report (
+	id bigserial primary key,
+	kind text not null,              -- bug | idea
+	user_id text not null references "user"(id) on delete cascade,
+	lang text not null,
+	title text not null,
+	thread_id text not null,
+	guild_id text not null,
+	tags text[] not null default '{}',
+	created_at timestamptz not null default now()
+);
+create index if not exists report_user on report (user_id, created_at);
+-- images uploaded from the editor, served at /media/<id>.webp
+create table if not exists media (
+	id text primary key,
+	data bytea not null,
+	user_id text,
+	created_at timestamptz not null default now()
+);
 `;
 
 // Analytics are kept 13 months (privacy policy); trimmed at every start.

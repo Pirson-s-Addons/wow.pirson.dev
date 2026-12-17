@@ -3,8 +3,10 @@ import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { createAuthMiddleware, isAPIError } from 'better-auth/api';
 import { getMigrations } from 'better-auth/db/migration';
 import { admin, captcha, genericOAuth } from 'better-auth/plugins';
+import { adminAc, defaultAc, userAc } from 'better-auth/plugins/admin/access';
 import { db, migrate } from './db';
 import { langOf, sendMail, type Lang } from './mail';
+import { startStatusPoll } from './reports';
 
 const env = process.env;
 const SITE = 'https://wow.pirson.dev';
@@ -69,7 +71,8 @@ const options = {
 		deleteUser: { enabled: true },
 	},
 	plugins: [
-		admin(), // role (user | admin), banned users cannot sign in
+		// role user | moderator | admin; banned users cannot sign in. Moderators list and ban, nothing else.
+		admin({ ac: defaultAc, roles: { admin: adminAc, user: userAc, moderator: defaultAc.newRole({ user: ['list', 'get', 'ban'], session: ['list', 'revoke'] }) } }),
 		genericOAuth({
 			config: [
 				{
@@ -104,6 +107,7 @@ export const ensureDb = () =>
 	(ready ??= (async () => {
 		await (await getMigrations(options)).runMigrations();
 		await migrate();
+		startStatusPoll();
 	})().catch((e) => {
 		ready = undefined; // retry on the next request
 		throw e;

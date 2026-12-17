@@ -1,0 +1,41 @@
+---
+// Bugs and ideas sent from the guides, each linked to its Discord post (staff). Status lives in Discord's tags:
+// setting one there emails the sender within ten minutes (lib/reports.ts).
+import Admin from '../../../components/admin/Admin.astro';
+import { db } from '../../../lib/db';
+import { when } from '../../../lib/admin';
+import { enabled } from '../../../lib/discord';
+
+export const prerender = false;
+
+const { rows } = await db.query<{ kind: string; title: string; lang: string; thread_id: string; guild_id: string; created_at: Date; name: string; user_id: string }>(
+	`select r.kind, r.title, r.lang, r.thread_id, r.guild_id, r.created_at, u.name, u.id as user_id
+	   from report r join "user" u on u.id = r.user_id order by r.created_at desc limit 300`,
+);
+---
+
+<Admin title={`Reportes (${rows.length})`} subtitle="Bugs e ideas enviados desde las guías. El estado se pone con las etiquetas del foro de Discord: al ponerlo, el usuario recibe un correo.">
+	{!enabled() && <p class="card mb">Falta DISCORD_BOT_TOKEN en Coolify: los formularios están desactivados.</p>}
+	<div class="card" tabindex="0" role="region" aria-label="Reportes">
+		{
+			rows.length === 0 ? (
+				<p class="empty">Aún no hay reportes enviados desde la web.</p>
+			) : (
+				<table>
+					<thead><tr><th>Fecha</th><th>Tipo</th><th>Título</th><th>Usuario</th><th>Idioma</th></tr></thead>
+					<tbody>
+						{rows.map((r) => (
+							<tr>
+								<td>{when(r.created_at)}</td>
+								<td>{r.kind === 'bug' ? <span class="tag bad">bug</span> : <span class="tag accent">idea</span>}</td>
+								<td><a href={`https://discord.com/channels/${r.guild_id}/${r.thread_id}`} target="_blank" rel="noopener">{r.title} ↗</a></td>
+								<td><a href={`/admin/users/#u-${r.user_id}`}>{r.name}</a></td>
+								<td>{r.lang.toUpperCase()}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			)
+		}
+	</div>
+</Admin>

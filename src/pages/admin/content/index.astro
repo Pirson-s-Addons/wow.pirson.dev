@@ -1,0 +1,96 @@
+---
+// Addon guides and blog posts: their state, a link to the editor, a new post, and a manual rebuild (admin only).
+import Admin from '../../../components/admin/Admin.astro';
+import { when } from '../../../lib/admin';
+import { LIVE_SINCE, listPages, pageUrl, parseId } from '../../../lib/pages';
+
+export const prerender = false;
+
+const pages = await listPages();
+const groups = [
+	['Blog', 'blog'],
+	['Guías de addons', 'addons'],
+] as const;
+const state = (p: (typeof pages)[number]) =>
+	p.published_at && p.published_at > LIVE_SINCE
+		? (['En camino', 'accent', 'Publicado; se verá cuando termine el despliegue'] as const)
+		: p.draft && p.body == null
+			? (['Sin publicar', 'bad', 'Nunca publicado'] as const)
+			: p.draft
+				? (['Cambios sin publicar', 'bad', 'Hay un borrador guardado distinto de lo publicado'] as const)
+				: p.data?.draft
+					? (['Borrador del blog', '', 'Publicado con «Borrador» marcado: no sale en la web'] as const)
+					: (['Publicado', 'good', ''] as const);
+---
+
+<Admin title="Contenido" subtitle="Guías y posts del blog. Publicar recompila la web: tarda unos 3 minutos y la web no se corta.">
+	<button slot="actions" type="button" data-deploy>Recompilar ahora</button>
+	<div class="card mb">
+		<h2>Nuevo post</h2>
+		<form class="inline" data-new>
+			<input name="title" placeholder="Título" required maxlength="120" size="40" />
+			<select name="lang" aria-label="Idioma">
+				<option value="es">Español</option>
+				<option value="en">English</option>
+			</select>
+			<button>Crear y editar</button>
+		</form>
+		<p class="muted" data-msg role="status"></p>
+	</div>
+	{
+		groups.map(([label, kind]) => {
+			const rows = pages.filter((p) => parseId(p.id)?.kind === kind);
+			return (
+				<div class="card mb" tabindex="0" role="region" aria-label={label}>
+					<h2>
+						{label} ({rows.length})
+					</h2>
+					<table>
+						<thead>
+							<tr><th>Título</th><th>Idioma</th><th>Estado</th><th>Publicado</th><th>Editado</th><th /></tr>
+						</thead>
+						<tbody>
+							{rows.map((p) => {
+								const [s, tone, why] = state(p);
+								return (
+									<tr>
+										<td>
+											<a href={`/admin/content/edit/?id=${encodeURIComponent(p.id)}`}>{(p.draft?.data ?? p.data)?.title ?? p.id}</a>
+										</td>
+										<td>{parseId(p.id)?.lang.toUpperCase()}</td>
+										<td>
+											<span class={`tag ${tone}`} title={why}>{s}</span>
+										</td>
+										<td>{p.published_at ? when(p.published_at) : '—'}</td>
+										<td>{when(p.updated_at)}</td>
+										<td>{p.body != null && <a href={pageUrl(p.id)} target="_blank" rel="noopener">Ver ↗</a>}</td>
+									</tr>
+								);
+							})}
+						</tbody>
+					</table>
+				</div>
+			);
+		})
+	}
+</Admin>
+
+<script>
+	const msg = document.querySelector<HTMLElement>('[data-msg]')!;
+	const call = async (body: object) => {
+		const r = await fetch('/api/admin/content', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+		return (await r.json().catch(() => ({ error: `Error ${r.status}` }))) as { id?: string; error?: string; message?: string };
+	};
+	document.querySelector<HTMLFormElement>('[data-new]')!.addEventListener('submit', async (e) => {
+		e.preventDefault();
+		const f = new FormData(e.target as HTMLFormElement);
+		const r = await call({ action: 'create', title: f.get('title'), lang: f.get('lang') });
+		if (r.id) location.href = `/admin/content/edit/?id=${encodeURIComponent(r.id)}`;
+		else msg.textContent = r.error ?? '';
+	});
+	document.querySelector<HTMLButtonElement>('[data-deploy]')!.addEventListener('click', async (e) => {
+		(e.target as HTMLButtonElement).disabled = true;
+		const r = await call({ action: 'deploy' });
+		msg.textContent = r.message ?? r.error ?? '';
+	});
+</script>

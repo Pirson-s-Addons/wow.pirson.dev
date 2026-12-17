@@ -1,8 +1,9 @@
-// Pages rendered per request (accounts, admin, APIs): banned IPs get a 403, the session is loaded, /admin is for admins only.
+// Pages rendered per request (accounts, admin, APIs): banned IPs get a 403, the session is loaded, /admin is for staff (see lib/admin.ts).
 // Static pages never run this: Cloudflare blocks banned IPs there (see lib/cloudflare.ts).
 import { defineMiddleware } from 'astro:middleware';
 import { auth, ensureDb } from './lib/auth';
 import { clientIp, isBanned } from './lib/db';
+import { allowed, isStaff } from './lib/admin';
 
 export const onRequest = defineMiddleware(async (ctx, next) => {
 	if (ctx.isPrerendered) return next();
@@ -13,8 +14,10 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
 	// Better Auth reads its own session for its endpoints; other routes get it here.
 	ctx.locals.session = ctx.url.pathname.startsWith('/api/auth/') ? null : await auth.api.getSession({ headers: ctx.request.headers });
 	const adminArea = ctx.url.pathname.startsWith('/admin') || ctx.url.pathname.startsWith('/api/admin/');
-	if (adminArea && ctx.locals.session?.user.role !== 'admin') {
-		return ctx.url.pathname.startsWith('/api/') ? new Response('Forbidden', { status: 403 }) : ctx.redirect('/login/');
+	const role = ctx.locals.session?.user.role;
+	if (adminArea && !allowed(role, ctx.url.pathname)) {
+		if (ctx.url.pathname.startsWith('/api/')) return new Response('Forbidden', { status: 403 });
+		return ctx.redirect(isStaff(role) ? '/admin/users/' : '/login/'); // a moderator's home is the user list
 	}
 	return next();
 });

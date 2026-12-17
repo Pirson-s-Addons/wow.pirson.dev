@@ -47,7 +47,8 @@ const p = es ? '/es' : '';
 		root.querySelector<HTMLElement>('[data-acct-user]')!.hidden = false;
 		root.querySelector('[data-acct-name]')!.textContent = u.name;
 		root.querySelector('[data-acct-email]')!.textContent = u.email.endsWith('.invalid') ? 'Battle.net' : u.email;
-		root.querySelector<HTMLElement>('[data-acct-admin]')!.hidden = u.role !== 'admin';
+		root.querySelector<HTMLElement>('[data-acct-admin]')!.hidden = u.role !== 'admin' && u.role !== 'moderator';
+		document.documentElement.toggleAttribute('data-admin', u.role === 'admin'); // shows "Edit page" (custom.css)
 		for (const a of root.querySelectorAll('[data-acct-avatar]')) {
 			if (u.image) {
 				const img = document.createElement('img');

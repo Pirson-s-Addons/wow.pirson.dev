@@ -1,37 +1,36 @@
 # wow.pirson.dev
 
-Portfolio and guides for every addon of [Pirson's Addons](https://github.com/Pirson-s-Addons), in English and Spanish. Built with [Astro](https://astro.build) + [Starlight](https://starlight.astro.build), a blog ([starlight-blog](https://github.com/HiDeoo/starlight-blog)) and an admin panel ([Keystatic](https://keystatic.com)). Accounts (email, Google, Battle.net) and an analytics panel at `/admin`. Self-hosted with Coolify; dark theme only.
+Portfolio and guides for every addon of [Pirson's Addons](https://github.com/Pirson-s-Addons), in English and Spanish. Built with [Astro](https://astro.build) + [Starlight](https://starlight.astro.build), a blog ([starlight-blog](https://github.com/HiDeoo/starlight-blog)) Accounts (email, Google, Battle.net) and an admin panel at `/admin`: analytics, users and roles, the content editor, blog comments and the bug / idea reports sent to Discord. Self-hosted with Coolify; dark theme only.
 
 ## Develop
 
 ```sh
 npm install
-npm run dev        # http://127.0.0.1:4321, admin at /keystatic (edits the files on disk)
+npm run dev        # http://127.0.0.1:4321
 npm run build
 ```
 
-Accounts, `/account` and `/admin` need the variables below in a `.env` file (gitignored) and a PostgreSQL database; the guides work without them.
+The variables below go in a `.env` file (gitignored). Addon guides and blog posts live in the database, so without `DATABASE_URL` the site has only the home and the install page (and a production build fails on purpose). Locally, reach the server's database through the SSH tunnel in the server docs (`DATABASE_URL` at `127.0.0.1:55432`).
 
 ## Content
 
 | What | Where |
 | --- | --- |
-| Addon guides | `src/content/docs/addons/*.md` (EN), `src/content/docs/es/addons/*.md` (ES) |
-| Blog posts | `src/content/docs/blog/*.md`, `src/content/docs/es/blog/*.md` (same file name in both languages) |
+| Addon guides, blog posts | Table `page` in the database, edited at `/admin/content/` (id `addons/<slug>`, `es/addons/<slug>`, `blog/<slug>`, `es/blog/<slug>`); loaded at build time by `src/content.config.ts` |
 | Home, install page | `src/content/docs/index.mdx`, `install.mdx` (+ `es/`), built from components |
 | Addon data (downloads, clients, texts, quality colour) | `src/data/addons.json`, refreshed with `npm run sync` from the org profile |
-| Images | `public/images/<addons|blog>/<page slug>/` |
+| Images | Uploaded from the editor: table `media`, served at `/media/<id>.webp`. Older ones: `public/images/<addons|blog>/<page slug>/` |
 
-- New blog posts start as `draft: true`; untick **Draft** in Keystatic to publish.
-- Images must be local (`npm run images` downloads any external one as WebP): Keystatic's editor turns external images into plain text when it saves, and only treats an image as one under `<publicPath>/<entry slug>/`.
+- The editor autosaves a draft; **Publish** copies it live (and into `page_revision`, the history to undo an edit by hand) and asks Coolify for a deploy, so the change shows in about 3 minutes. New blog posts start with **Draft** ticked: published but hidden until it is unticked.
+- "Edit page" on a guide opens its editor; it is shown only to admins.
 - An addon's **cover** (home cards, page header) is its `cover` frontmatter field, else the first image of its English guide (`src/lib/covers.ts`).
-- `npm run seed` creates the guide of a new addon from its README (sibling repo folder); it never overwrites an existing page.
+- `npm run seed` creates the guide of a new addon from its README (sibling repo folder) as a draft in the database; it never overwrites an existing page.
 
 ## How the pages are built
 
 | Piece | File |
 | --- | --- |
-| Route tweaks: no Starlight sidebar anywhere; addon guides become full-width pages with a hero (kept out of frontmatter because Keystatic rewrites it) | `src/routeData.ts` |
+| Route tweaks: no Starlight sidebar anywhere; addon guides become full-width pages with a hero | `src/routeData.ts` |
 | Hero dispatcher: home loading-screen hero, addon store-page header, or compact page header | `src/components/Hero.astro` |
 | Home: loading-screen hero (in-game zone clips cross-fading, zone name, embers, gilded title) + numbers bar | `HomeHero.astro` |
 | Home chapters: 01 action bar, 02 lineup as item tooltips with version tabs, 03 videos (silent preview on hover, YouTube on click) + screenshot marquee, 04 principles and closing band over footage, 05 install; zone music switch | `HomeSections.astro` |
@@ -63,15 +62,20 @@ A database of the addon's data in 10 languages (en, es, de, fr, it, pt, ru, ko, 
 - Item tooltips are one popover per item and page; the page script moves them out of hidden tabs so every link shows them.
 - Fonts: Marcellus (Friz Quadrata look-alike) and Goodmountain (Morpheus), Forum for Cyrillic and digits, Noto Serif KR/SC/TC for Korean and Chinese.
 
-## Admin panel in production
+## Admin panel
 
-`/keystatic` on the live site commits to `main` through the GitHub App `pirson-s-addons-keystatic` (owned by SrPirson). Its redirect URIs must include `https://wow.pirson.dev/api/keystatic/github/oauth/callback`; the `KEYSTATIC_*` variables live in Coolify. To create a new app, run `PUBLIC_KEYSTATIC_GITHUB=1 npm run dev` and open `/keystatic/setup` (setup only runs in dev).
+| Role | Sees |
+| --- | --- |
+| `admin` | Everything; changes roles at `/admin/users/` |
+| `moderator` | Users (ban), IP bans, comments (hide), reports; no analytics, no content |
 
-Saves from the live panel are commits: run `git pull` before editing locally.
+Who may open what is `allowed()` in `src/lib/admin.ts`.
+
+**Reports.** Each addon guide ends with *Report a bug* and *Suggest an idea* (`Feedback.astro`), for signed-in users with a confirmed email. While the title is typed, similar posts already in the Discord forum are listed. Sending creates the forum post with the game, Lua error and category tags matched by name, and emails the sender; when a status tag (Planned, Released, Declined…) is added in Discord, the sender gets an email within ten minutes quoting the server owner's latest message in the post (`src/lib/reports.ts`).
 
 ## Deploy
 
-A push to `main` deploys: Coolify (on the home Proxmox server) builds the `Dockerfile` and replaces the container without downtime, behind Cloudflare Tunnel and Traefik. Accounts and analytics live in PostgreSQL: `src/lib/db.ts` creates its own tables on start; Better Auth's (`user`, `session`, `account`, `verification`) come from `npx @better-auth/cli migrate`.
+A push to `main`, or Publish in the editor, deploys: Coolify (on the home Proxmox server) builds the `Dockerfile` (the build reads the database) and swaps the container once the new one passes its health check (`/health`), behind Cloudflare Tunnel and Traefik. Accounts and analytics live in PostgreSQL: `src/lib/db.ts` creates its own tables on start; Better Auth's (`user`, `session`, `account`, `verification`) come from `npx @better-auth/cli migrate`.
 
 The image holds only the built site (`dist/`, about 1.2 GB of static pages), production dependencies and the files the server reads at runtime (`src/data/`, `public/`). Coolify's hourly Docker cleanup deletes old images, so rolling back means redeploying an older commit.
 
@@ -84,8 +88,8 @@ The image holds only the built site (`dist/`, about 1.2 GB of static pages), pro
 | `RESEND_API_KEY` | Account emails (verify, reset, welcome, password changed); without it they are only logged. `MAIL_FROM` optional |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile on sign-up and password reset (`src/components/account/Captcha.astro`); without them there is no captcha |
 | `CF_API_TOKEN`, `CF_ZONE_ID` | Optional: IP bans from `/admin/bans` also apply at Cloudflare |
-| `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` | Keystatic in production |
-| `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` | Keystatic; a build variable, baked into the client |
+| `COOLIFY_API_TOKEN` | Coolify API token with the deploy permission: Publish rebuilds the site with it (`COOLIFY_RESOURCE_UUID` is set by Coolify) |
+| `DISCORD_BOT_TOKEN`, `DISCORD_BUGS_CHANNEL`, `DISCORD_IDEAS_CHANNEL` | Bug / idea forms: the bot (Message Content intent; View Channel, Send Messages, Create Posts, Read Message History on both forums) and the two forum channel ids. Without them the forms answer that sending is off |
 
 Analytics store the visitor's country and city from Cloudflare's `cf-ipcountry` and `cf-ipcity` headers (the zone's "Add visitor location headers" managed transform must stay on).
 

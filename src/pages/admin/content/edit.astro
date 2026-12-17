@@ -1,0 +1,223 @@
+---
+// Editor of one guide or post (admin only). The draft wins over the published copy when there is one.
+import Admin from '../../../components/admin/Admin.astro';
+import Editor from '../../../components/admin/Editor.tsx';
+import addons from '../../../data/addons.json';
+import { getPage, pageUrl, parseId, type PageData } from '../../../lib/pages';
+
+export const prerender = false;
+
+const id = Astro.url.searchParams.get('id') ?? '';
+const info = parseId(id);
+const page = info && (await getPage(id));
+if (!info || !page) return Astro.redirect('/admin/content/');
+const data = (page.draft?.data ?? page.data ?? { title: '' }) as PageData;
+---
+
+<Admin title={data.title || 'Sin título'} subtitle={`${info.kind === 'blog' ? 'Post del blog' : 'Guía de addon'} · ${info.lang === 'es' ? 'Español' : 'English'} · ${pageUrl(id)}`}>
+	<a slot="actions" href="/admin/content/">← Contenido</a>
+	<Editor
+		client:load
+		id={id}
+		kind={info.kind}
+		url={pageUrl(id)}
+		published={page.body != null}
+		hasDraft={page.draft != null}
+		data={data}
+		body={page.draft?.body ?? page.body ?? ''}
+		addons={addons.map((a) => ({ id: a.id, name: a.name }))}
+	/>
+</Admin>
+
+<style is:global>
+	.ed {
+		display: grid;
+		gap: 16px;
+	}
+	.ed-fields {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		gap: 12px 16px;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		padding: 16px;
+	}
+	.ed-f {
+		display: grid;
+		gap: 6px;
+		font-size: 13px;
+		color: var(--muted);
+	}
+	.ed-f.wide {
+		grid-column: 1 / -1;
+	}
+	.ed-check {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+		font-size: 13px;
+	}
+	.ed input:not([type='checkbox']),
+	.ed select,
+	.ed textarea {
+		font: inherit;
+		color: var(--text);
+		background: var(--bg);
+		border: 1px solid var(--line);
+		border-radius: 8px;
+		padding: 8px 10px;
+	}
+	.ed :is(input, select, textarea):focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 1px;
+	}
+	.ed .ed-title {
+		font-size: 20px;
+		font-weight: 700;
+	}
+	.ed-split {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 16px;
+		min-height: 70vh;
+	}
+	@media (width < 1000px) {
+		.ed-split {
+			grid-template-columns: 1fr;
+		}
+	}
+	.ed-src {
+		display: flex;
+		flex-direction: column;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		overflow: hidden;
+	}
+	.ed-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 2px 4px;
+		padding: 6px 8px;
+		border-bottom: 1px solid var(--line);
+		background: var(--panel-2);
+	}
+	.ed-bar [role='group'] {
+		display: flex;
+		gap: 2px;
+	}
+	.ed-bar [role='separator'] {
+		width: 0;
+		align-self: stretch;
+		margin: 4px 4px;
+		border-left: 1px solid var(--line);
+	}
+	.ed-bar button {
+		min-inline-size: 32px;
+		min-block-size: 32px;
+		display: grid;
+		place-items: center;
+		padding: 0;
+		background: transparent;
+		border: 1px solid transparent;
+		color: var(--text);
+	}
+	@media (hover: hover) {
+		.ed-bar button:hover {
+			background: var(--line);
+		}
+	}
+	@media (pointer: coarse) {
+		.ed-bar button {
+			min-inline-size: 44px;
+			min-block-size: 44px;
+		}
+	}
+	.ed-bar button:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	.ed-bar svg {
+		width: 18px;
+		height: 18px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.ed-bar select {
+		padding: 4px 8px;
+	}
+	#ed-body {
+		flex: 1;
+		min-height: 60vh;
+		border: 0;
+		border-radius: 0;
+		resize: vertical;
+		font: 14px/1.6 ui-monospace, 'Cascadia Code', Menlo, monospace;
+		tab-size: 4;
+	}
+	.ed-preview {
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		padding: 20px 28px;
+		overflow: auto;
+		max-height: 85vh;
+		line-height: 1.65;
+	}
+	.ed-preview :is(h2, h3, h4) {
+		color: var(--gold);
+		margin: 1.4em 0 0.5em;
+	}
+	.ed-preview img {
+		max-width: 100%;
+		height: auto;
+		border-radius: 8px;
+	}
+	.ed-preview pre {
+		padding: 12px 16px;
+		border-radius: 8px;
+		overflow: auto;
+	}
+	.ed-preview :not(pre) > code {
+		background: var(--panel-2);
+		padding: 1px 6px;
+		border-radius: 4px;
+	}
+	.ed-preview blockquote {
+		margin: 1em 0;
+		padding: 4px 16px;
+		border-left: 3px solid var(--accent);
+		color: var(--muted);
+	}
+	.ed-preview table {
+		width: auto;
+	}
+	.ed-actions {
+		position: sticky;
+		bottom: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		align-items: center;
+		justify-content: flex-end;
+		padding: 12px 16px;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+	}
+	.ed-actions p {
+		margin: 0 auto 0 0;
+		color: var(--muted);
+		font-size: 13px;
+	}
+	.ed-actions .primary {
+		background: var(--gold);
+		color: #241600;
+		font-weight: 700;
+	}
+</style>

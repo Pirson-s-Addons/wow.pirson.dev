@@ -1,0 +1,555 @@
+---
+// End of each addon guide: report a bug or suggest an idea. Each opens a modal form following the Discord forum's
+// template; while the title is typed, similar posts already in the forum are shown so people vote instead of repeating.
+import addons from '../data/addons.json';
+
+const { addon, lang } = Astro.props as { addon: string; lang: string };
+const es = lang === 'es';
+const p = es ? '/es' : '';
+const current = addons.find((a) => a.id === addon)!;
+const game = (c: string) => (/forever/i.test(c) ? 'WoW Forever' : /retail/i.test(c) ? 'Retail' : 'Classic');
+const defaultGame = game(current.clients[0]?.[0] ?? '');
+const GAMES = ['Retail', 'Classic', 'WoW Forever'];
+const CLIENTS = ['enUS', 'enGB', 'esES', 'esMX', 'deDE', 'frFR', 'itIT', 'ptBR', 'ruRU', 'koKR', 'zhCN', 'zhTW'];
+const defaultClient = es ? 'esES' : 'enUS';
+
+const T = es
+	? {
+			head: '¿Algo no funciona o tienes una idea?',
+			lead: 'Cuéntanoslo aquí: se publica en nuestro Discord y te avisamos por correo cuando haya novedades.',
+			bug: 'Reportar un bug',
+			idea: 'Sugerir una idea',
+			close: 'Cerrar',
+			bugTitle: 'Reportar un bug',
+			ideaTitle: 'Sugerir una idea',
+			bugTips: ['Un bug por envío.', 'Actualiza a la última versión y prueba solo con este addon activado.'],
+			ideaTips: ['Una idea por envío.', 'Explica qué problema resuelve, no solo la solución.'],
+			title: 'Título',
+			bugTitleHint: 'Descripción corta del problema',
+			ideaTitleHint: 'La idea en pocas palabras',
+			similar: '¿Ya está publicado? Si es lo mismo, vota con 👍 y añade tus datos allí:',
+			replies: 'respuestas',
+			addon: 'Addon',
+			newAddon: 'Addon nuevo',
+			version: 'Versión del addon',
+			game: 'Juego',
+			client: 'Idioma del juego',
+			happens: 'Qué pasa',
+			expected: 'Qué esperabas',
+			steps: 'Pasos para reproducirlo',
+			stepsHint: '1. Abro… 2. Pulso… 3. Sale…',
+			lua: 'Error de Lua (BugSack/BugGrabber)',
+			optional: 'opcional',
+			media: 'Captura o vídeo (enlace)',
+			category: 'Categoría',
+			problem: 'Qué problema resuelve',
+			ideaText: 'Tu idea',
+			example: 'Ejemplo o boceto (enlace)',
+			send: 'Enviar',
+			sending: 'Enviando…',
+			required: 'Error: rellena este campo.',
+			link: 'Error: pon un enlace que empiece por https://',
+			signin: 'Entra con tu cuenta para enviarlo: así podemos responderte por correo.',
+			signinBtn: 'Entrar',
+			email: 'Tu cuenta no tiene un correo confirmado. Añádelo en tu perfil para que podamos responderte.',
+			emailBtn: 'Ir a mi perfil',
+			done: '¡Gracias! Ya está publicado en Discord y te hemos enviado un correo.',
+			doneLink: 'Ver la publicación',
+			errors: {
+				slow: 'Has enviado muchos en poco tiempo. Prueba dentro de un rato.',
+				off: 'Los envíos no están disponibles ahora mismo. Usa el Discord, por favor.',
+				discord: 'Discord no respondió. Inténtalo de nuevo en un momento.',
+				other: 'No se pudo enviar. Revisa los campos e inténtalo de nuevo.',
+			},
+		}
+	: {
+			head: 'Something broken, or an idea?',
+			lead: 'Tell us here: it is posted on our Discord and you get an email when there is news.',
+			bug: 'Report a bug',
+			idea: 'Suggest an idea',
+			close: 'Close',
+			bugTitle: 'Report a bug',
+			ideaTitle: 'Suggest an idea',
+			bugTips: ['One bug per report.', 'Update to the latest version and test with only this addon enabled.'],
+			ideaTips: ['One idea per post.', 'Explain the problem it solves, not only the solution.'],
+			title: 'Title',
+			bugTitleHint: 'Short description of the problem',
+			ideaTitleHint: 'The idea in a few words',
+			similar: 'Already posted? If it is the same, vote with 👍 and add your details there:',
+			replies: 'replies',
+			addon: 'Addon',
+			newAddon: 'New addon',
+			version: 'Addon version',
+			game: 'Game',
+			client: 'Game language',
+			happens: 'What happens',
+			expected: 'What you expected',
+			steps: 'Steps to reproduce',
+			stepsHint: '1. I open… 2. I click… 3. I see…',
+			lua: 'Lua error (BugSack/BugGrabber)',
+			optional: 'optional',
+			media: 'Screenshot or video (link)',
+			category: 'Category',
+			problem: 'What problem does it solve',
+			ideaText: 'Your idea',
+			example: 'Example or mockup (link)',
+			send: 'Send',
+			sending: 'Sending…',
+			required: 'Error: fill in this field.',
+			link: 'Error: enter a link starting with https://',
+			signin: 'Sign in to send it, so we can answer you by email.',
+			signinBtn: 'Sign in',
+			email: 'Your account has no confirmed email. Add one in your profile so we can answer you.',
+			emailBtn: 'Go to my profile',
+			done: 'Thanks! It is posted on Discord and we sent you an email.',
+			doneLink: 'See the post',
+			errors: {
+				slow: 'You sent several in a short time. Try again in a while.',
+				off: 'Sending is not available right now. Please use the Discord.',
+				discord: 'Discord did not answer. Try again in a moment.',
+				other: 'It could not be sent. Check the fields and try again.',
+			},
+		};
+const next = encodeURIComponent(Astro.url.pathname + '#feedback');
+const fid = (k: string, kind: string) => `fb-${kind}-${k}`;
+---
+
+<section id="feedback" class="feedback not-content" data-feedback data-lang={lang} data-errors={JSON.stringify(T.errors)} data-t={JSON.stringify({ sending: T.sending, send: T.send, replies: T.replies })}>
+	<h2>{T.head}</h2>
+	<p>{T.lead}</p>
+	<div class="feedback-actions">
+		<button type="button" class="fb-open" data-open="bug">{T.bug}</button>
+		<button type="button" class="fb-open alt" data-open="idea">{T.idea}</button>
+	</div>
+
+	{
+		(['bug', 'idea'] as const).map((kind) => (
+			<dialog class="fb-dialog" id={`fb-${kind}`} aria-labelledby={`fb-${kind}-h`}>
+				<div class="fb-top">
+					<h1 id={`fb-${kind}-h`}>{kind === 'bug' ? T.bugTitle : T.ideaTitle}</h1>
+					<form method="dialog">
+						<button class="fb-x" aria-label={T.close} title={T.close}>
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+						</button>
+					</form>
+				</div>
+				<div class="fb-gate" data-gate="signin" hidden>
+					<p>{T.signin}</p>
+					<a class="fb-send" href={`${p}/login/?next=${next}`}>{T.signinBtn}</a>
+				</div>
+				<div class="fb-gate" data-gate="email" hidden>
+					<p>{T.email}</p>
+					<a class="fb-send" href={`${p}/account/`}>{T.emailBtn}</a>
+				</div>
+				<div class="fb-gate" data-gate="done" hidden>
+					<p>{T.done}</p>
+					<a class="fb-send" data-done-link href="#" target="_blank" rel="noopener">{T.doneLink} ↗</a>
+				</div>
+				<form class="fb-form" data-kind={kind} hidden>
+					<ul class="fb-tips">{(kind === 'bug' ? T.bugTips : T.ideaTips).map((tip) => <li>{tip}</li>)}</ul>
+
+					<div class="fb-f">
+						<label for={fid('title', kind)}>{T.title}</label>
+						<input id={fid('title', kind)} name="title" required maxlength="90" placeholder={kind === 'bug' ? T.bugTitleHint : T.ideaTitleHint} data-error={fid('title-e', kind)} autocomplete="off" autofocus />
+						<p class="fb-err" id={fid('title-e', kind)}>{T.required}</p>
+					</div>
+					<div class="fb-similar" data-similar hidden>
+						<p>{T.similar}</p>
+						<ul />
+					</div>
+
+					<div class="fb-grid">
+						<div class="fb-f">
+							<label for={fid('addon', kind)}>{T.addon}</label>
+							<select id={fid('addon', kind)} name="addon" required>
+								{kind === 'idea' && <option value="new">{T.newAddon}</option>}
+								{addons.map((a) => (
+									<option value={a.id} selected={a.id === addon}>
+										{a.name}
+									</option>
+								))}
+							</select>
+						</div>
+						{kind === 'bug' && (
+							<div class="fb-f">
+								<label for={fid('version', kind)}>{T.version}</label>
+								<input id={fid('version', kind)} name="version" required maxlength="40" value={current.version ?? ''} data-error={fid('version-e', kind)} />
+								<p class="fb-err" id={fid('version-e', kind)}>{T.required}</p>
+							</div>
+						)}
+						<div class="fb-f">
+							<label for={fid('game', kind)}>{T.game}</label>
+							<select id={fid('game', kind)} name="game" required>
+								{GAMES.map((g) => (
+									<option selected={g === defaultGame}>{g}</option>
+								))}
+							</select>
+						</div>
+						{kind === 'bug' ? (
+							<div class="fb-f">
+								<label for={fid('client', kind)}>{T.client}</label>
+								<select id={fid('client', kind)} name="client" required>
+									{CLIENTS.map((c) => (
+										<option selected={c === defaultClient}>{c}</option>
+									))}
+								</select>
+							</div>
+						) : (
+							<div class="fb-f" data-categories hidden>
+								<label for={fid('category', kind)}>{T.category}</label>
+								<select id={fid('category', kind)} name="category" />
+							</div>
+						)}
+					</div>
+
+					{(kind === 'bug'
+						? [
+								['happens', T.happens, 800, true, ''],
+								['expected', T.expected, 400, true, ''],
+								['steps', T.steps, 800, true, T.stepsHint],
+							]
+						: [
+								['problem', T.problem, 800, true, ''],
+								['idea', T.ideaText, 1000, true, ''],
+							]
+					).map(([name, label, max, req, hint]) => (
+						<div class="fb-f">
+							<label for={fid(String(name), kind)}>{label}</label>
+							<textarea id={fid(String(name), kind)} name={String(name)} rows="3" maxlength={Number(max)} required={Boolean(req)} placeholder={String(hint)} data-error={fid(`${name}-e`, kind)} />
+							<p class="fb-err" id={fid(`${name}-e`, kind)}>{T.required}</p>
+						</div>
+					))}
+
+					{kind === 'bug' && (
+						<div class="fb-f">
+							<label for={fid('lua', kind)}>
+								{T.lua} <small>({T.optional})</small>
+							</label>
+							<textarea class="mono" id={fid('lua', kind)} name="lua" rows="4" maxlength="4000" spellcheck="false" />
+						</div>
+					)}
+					<div class="fb-f">
+						<label for={fid(kind === 'bug' ? 'media' : 'example', kind)}>
+							{kind === 'bug' ? T.media : T.example} <small>({T.optional})</small>
+						</label>
+						<input
+							id={fid(kind === 'bug' ? 'media' : 'example', kind)}
+							name={kind === 'bug' ? 'media' : 'example'}
+							type="url"
+							maxlength="300"
+							placeholder="https://"
+							data-error={fid('link-e', kind)}
+						/>
+						<p class="fb-err" id={fid('link-e', kind)}>{T.link}</p>
+					</div>
+
+					<div class="fb-row">
+						<p role="status" data-status />
+						<button class="fb-send">{T.send}</button>
+					</div>
+				</form>
+			</dialog>
+		))
+	}
+</section>
+
+<script>
+	const root = document.querySelector<HTMLElement>('[data-feedback]');
+	if (root) {
+		const lang = root.dataset.lang!;
+		const errors = JSON.parse(root.dataset.errors!) as Record<string, string>;
+		const t = JSON.parse(root.dataset.t!) as Record<string, string>;
+		type User = { email: string; emailVerified: boolean };
+		let session: Promise<User | null> | undefined;
+		const me = () =>
+			(session ??= fetch('/api/auth/get-session')
+				.then((r) => (r.ok ? r.json() : null))
+				.then((s: { user?: User } | null) => s?.user ?? null)
+				.catch(() => null));
+
+		const show = (dialog: HTMLDialogElement, which: 'signin' | 'email' | 'done' | 'form') => {
+			for (const g of dialog.querySelectorAll<HTMLElement>('[data-gate]')) g.hidden = g.dataset.gate !== which;
+			dialog.querySelector<HTMLFormElement>('form[data-kind]')!.hidden = which !== 'form';
+		};
+
+		for (const btn of root.querySelectorAll<HTMLButtonElement>('[data-open]')) {
+			const dialog = document.getElementById(`fb-${btn.dataset.open}`) as HTMLDialogElement;
+			btn.addEventListener('click', async () => {
+				const u = await me();
+				if (!dialog.querySelector('[data-gate="done"]:not([hidden])'))
+					show(dialog, !u ? 'signin' : u.email.endsWith('.invalid') || !u.emailVerified ? 'email' : 'form');
+				dialog.showModal();
+			});
+		}
+
+		for (const form of root.querySelectorAll<HTMLFormElement>('form[data-kind]')) {
+			const kind = form.dataset.kind!;
+			const dialog = form.closest('dialog')!;
+			const status = form.querySelector<HTMLElement>('[data-status]')!;
+			const box = form.querySelector<HTMLElement>('[data-similar]')!;
+
+			// error text is linked to its field only while shown (text referenced by aria-describedby is read even when hidden)
+			const sync = (el: Element) => {
+				if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return;
+				const bad = el.matches(':user-invalid');
+				el.setAttribute('aria-invalid', String(bad));
+				if (el.dataset.error) bad ? el.setAttribute('aria-describedby', el.dataset.error) : el.removeAttribute('aria-describedby');
+			};
+			form.querySelectorAll('input, textarea').forEach((el) => el.setAttribute('aria-invalid', 'false'));
+			form.addEventListener('blur', (e) => sync(e.target as Element), true);
+			form.addEventListener('input', (e) => sync(e.target as Element));
+			form.addEventListener('invalid', (e) => sync(e.target as Element), true); // a failed submit flags untouched fields too
+			const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement; // not form.title: that is the form's own attribute
+
+			// similar posts, a moment after the title or the addon changes
+			let timer: ReturnType<typeof setTimeout>;
+			const search = () => {
+				clearTimeout(timer);
+				timer = setTimeout(async () => {
+					const q = new URLSearchParams({ kind, lang, title: field('title').value, addon: field('addon').value });
+					const r = await fetch(`/api/reports?${q}`).catch(() => null);
+					const list = r?.ok ? ((await r.json()).similar as { name: string; url: string; replies: number }[]) : [];
+					box.querySelector('ul')!.replaceChildren(
+						...list.map((s) => {
+							const li = document.createElement('li');
+							const a = Object.assign(document.createElement('a'), { href: s.url, target: '_blank', rel: 'noopener', textContent: s.name });
+							li.append(a, ` · ${s.replies} ${t.replies}`);
+							return li;
+						}),
+					);
+					box.hidden = list.length === 0;
+				}, 400);
+			};
+			field('title').addEventListener('input', search);
+			field('addon').addEventListener('change', search);
+
+			// idea categories come from the forum's tags
+			const cats = form.querySelector<HTMLElement>('[data-categories]');
+			if (cats)
+				fetch(`/api/reports?kind=idea&categories=1&title=`)
+					.then((r) => r.json())
+					.then((j: { categories: string[] }) => {
+						if (!j.categories.length) return;
+						cats.querySelector('select')!.replaceChildren(...j.categories.map((c) => Object.assign(document.createElement('option'), { textContent: c })));
+						cats.hidden = false;
+					})
+					.catch(() => {});
+
+			form.addEventListener('submit', async (e) => {
+				e.preventDefault(); // only reached when the browser found every field valid
+				const btn = form.querySelector<HTMLButtonElement>('.fb-send')!;
+				btn.disabled = true;
+				btn.textContent = t.sending;
+				status.textContent = '';
+				const body = { kind, lang, ...Object.fromEntries(new FormData(form)) };
+				const r = await fetch('/api/reports', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+				const j = r ? ((await r.json().catch(() => ({}))) as { url?: string; error?: string }) : {};
+				btn.disabled = false;
+				btn.textContent = t.send;
+				if (j.url) {
+					dialog.querySelector<HTMLAnchorElement>('[data-done-link]')!.href = j.url;
+					form.reset();
+					box.hidden = true;
+					show(dialog, 'done');
+				} else status.textContent = errors[j.error ?? ''] ?? errors.other;
+			});
+		}
+	}
+</script>
+
+<style>
+	.feedback {
+		max-width: var(--sl-content-width, 50rem);
+		margin: 3rem auto 0;
+		padding: 1.5rem;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 1rem;
+		background: var(--sl-color-bg-nav);
+		text-align: center;
+	}
+	.feedback h2 {
+		font-size: var(--sl-text-h3);
+		margin: 0 0 0.4rem;
+	}
+	.feedback > p {
+		margin: 0 0 1rem;
+		color: var(--sl-color-gray-2);
+	}
+	.feedback-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		justify-content: center;
+	}
+	.fb-open,
+	.fb-send {
+		display: inline-block;
+		min-block-size: 2.5rem;
+		padding: 0.55rem 1.3rem;
+		border-radius: 999px;
+		border: 0;
+		font: inherit;
+		font-weight: 700;
+		color: #241600;
+		background: linear-gradient(135deg, #ffe3a1, #f2c467 50%, #d99a2b);
+		cursor: pointer;
+		text-decoration: none;
+	}
+	.fb-open.alt {
+		color: var(--sl-color-white);
+		background: var(--sl-color-accent-low);
+		border: 1px solid var(--sl-color-accent);
+	}
+	.fb-open:focus-visible,
+	.fb-send:focus-visible,
+	.fb-x:focus-visible {
+		outline: 2px solid var(--sl-color-accent-high);
+		outline-offset: 2px;
+	}
+	.fb-dialog {
+		width: min(44rem, calc(100vw - 2rem));
+		max-height: calc(100dvh - 2rem);
+		padding: 1.25rem 1.5rem 1.5rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 1rem;
+		background: var(--sl-color-bg);
+		color: var(--sl-color-white);
+		text-align: start;
+	}
+	.fb-dialog:modal {
+		overscroll-behavior: contain;
+	}
+	.fb-dialog::backdrop {
+		background: rgb(0 0 0 / 0.65);
+		overflow: hidden;
+		overscroll-behavior: contain;
+	}
+	.fb-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+	.fb-top h1 {
+		font-size: var(--sl-text-h3);
+		margin: 0;
+	}
+	.fb-x {
+		display: grid;
+		place-items: center;
+		min-inline-size: 2.5rem;
+		min-block-size: 2.5rem;
+		border: 0;
+		border-radius: 50%;
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+	}
+	.fb-x svg {
+		width: 1.3rem;
+		height: 1.3rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+	.fb-gate {
+		padding: 1rem 0 0;
+	}
+	.fb-form {
+		display: grid;
+		gap: 0.9rem;
+		margin-top: 0.75rem;
+	}
+	.fb-tips {
+		margin: 0;
+		padding-inline-start: 1.2rem;
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-sm);
+	}
+	.fb-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+		gap: 0.9rem;
+	}
+	.fb-f {
+		display: grid;
+		gap: 0.3rem;
+		margin: 0;
+	}
+	.fb-f label {
+		font-weight: 600;
+		font-size: var(--sl-text-sm);
+	}
+	.fb-f small {
+		font-weight: 400;
+		color: var(--sl-color-gray-3);
+	}
+	.fb-f :is(input, select, textarea) {
+		font: inherit;
+		padding: 0.55rem 0.7rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--sl-color-gray-5);
+		background: var(--sl-color-black);
+		color: var(--sl-color-white);
+		margin: 0;
+	}
+	.fb-f textarea {
+		resize: vertical;
+	}
+	.fb-f .mono {
+		font-family: var(--sl-font-mono);
+		font-size: var(--sl-text-xs);
+	}
+	.fb-f :is(input, select, textarea):focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 1px;
+	}
+	.fb-err {
+		display: none;
+		margin: 0;
+		color: #ff7b76;
+		font-size: var(--sl-text-sm);
+	}
+	.fb-f :is(input, textarea):user-invalid {
+		border-color: #ff7b76;
+	}
+	.fb-f :is(input, textarea):user-invalid + .fb-err {
+		display: block;
+	}
+	.fb-similar {
+		padding: 0.75rem 1rem;
+		border-radius: 0.6rem;
+		border: 1px solid var(--sl-color-accent);
+		background: var(--sl-color-accent-low);
+		font-size: var(--sl-text-sm);
+	}
+	.fb-similar p,
+	.fb-similar ul {
+		margin: 0;
+	}
+	.fb-similar ul {
+		padding-inline-start: 1.1rem;
+		margin-top: 0.3rem;
+	}
+	.fb-row {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+	}
+	.fb-row p {
+		margin: 0 auto 0 0;
+		color: #ff7b76;
+		font-size: var(--sl-text-sm);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.fb-open {
+			transition: transform 0.15s;
+		}
+	}
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.fb-open:hover {
+			transform: translateY(-1px);
+		}
+	}
+</style>

@@ -1,0 +1,46 @@
+---
+// Latest blog comments, hidden ones included, to hide or restore them (staff: admins and moderators).
+import Admin from '../../../components/admin/Admin.astro';
+import { db } from '../../../lib/db';
+import { when } from '../../../lib/admin';
+
+export const prerender = false;
+
+const { rows } = await db.query<{ id: string; page_id: string; body: string; created_at: Date; deleted_at: Date | null; name: string; user_id: string; banned: boolean | null }>(
+	`select c.id, c.page_id, c.body, c.created_at, c.deleted_at, u.name, u.id as user_id, u.banned
+	   from comment c join "user" u on u.id = c.user_id order by c.created_at desc limit 300`,
+);
+---
+
+<Admin title={`Comentarios (${rows.length})`} subtitle="Los 300 últimos. Ocultar no borra: se puede deshacer.">
+	<div class="card" tabindex="0" role="region" aria-label="Comentarios">
+		{
+			rows.length === 0 ? (
+				<p class="empty">Aún no hay comentarios.</p>
+			) : (
+				<table>
+					<thead><tr><th>Fecha</th><th>Usuario</th><th>Post</th><th>Comentario</th><th>Estado</th><th /></tr></thead>
+					<tbody>
+						{rows.map((c) => (
+							<tr>
+								<td>{when(c.created_at)}</td>
+								<td>
+									<a href={`/admin/users/#u-${c.user_id}`}>{c.name}</a> {c.banned && <span class="tag bad">baneado</span>}
+								</td>
+								<td><a href={`/${c.page_id}/#comments-title`} target="_blank" rel="noopener">{c.page_id}</a></td>
+								<td style="white-space: pre-wrap; max-width: 40ch">{c.body}</td>
+								<td>{c.deleted_at ? <span class="tag bad">oculto</span> : <span class="tag good">visible</span>}</td>
+								<td>
+									<form class="inline" method="post" action="/api/admin/comment">
+										<input type="hidden" name="id" value={c.id} />
+										{c.deleted_at ? <button name="action" value="restore">Mostrar</button> : <button class="bad" name="action" value="hide">Ocultar</button>}
+									</form>
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			)
+		}
+	</div>
+</Admin>

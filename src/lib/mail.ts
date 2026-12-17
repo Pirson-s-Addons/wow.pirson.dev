@@ -3,7 +3,7 @@ const FROM = process.env.MAIL_FROM ?? "Pirson's Addons <no-reply@pirson.dev>";
 const SITE = 'https://wow.pirson.dev';
 
 export type Lang = 'en' | 'es';
-export type Kind = 'verify' | 'reset' | 'welcome' | 'password';
+export type Kind = 'verify' | 'reset' | 'welcome' | 'password' | 'report' | 'status';
 
 // Which language the reader used: a link's callbackURL, or else the page itself (/es/... is Spanish).
 // Takes several candidates (a link, a request URL, its referer); any Spanish one wins.
@@ -93,13 +93,54 @@ const COPY: Record<Kind, Record<Lang, { subject: string; preheader: string; head
 			note: 'Si crees que otra persona ha entrado en tu cuenta, cambia también la contraseña de tu correo.',
 		},
 	},
+	// {title} and {status} are filled in by sendMail's vars
+	report: {
+		en: {
+			subject: 'We got it: {title}',
+			preheader: 'Thanks! We will look into it.',
+			heading: 'Thanks, we got it',
+			body: 'Your post “{title}” is now on our Discord, where we will work on it. You will get another email with the solution, or to tell you if it cannot be done. You can follow it, and add details, on Discord.',
+			button: 'Follow it on Discord',
+			note: 'Others can vote for it with 👍 there: the most voted go first.',
+		},
+		es: {
+			subject: 'Recibido: {title}',
+			preheader: '¡Gracias! Vamos a revisarlo.',
+			heading: 'Gracias, lo hemos recibido',
+			body: 'Tu publicación «{title}» ya está en nuestro Discord, donde vamos a trabajar en ella. Recibirás otro correo con la solución o para decirte si no se puede hacer. Puedes seguirla, y añadir detalles, en Discord.',
+			button: 'Seguirla en Discord',
+			note: 'Otros pueden votarla con 👍 allí: las más votadas van primero.',
+		},
+	},
+	status: {
+		en: {
+			subject: '{status}: {title}',
+			preheader: 'Your post has news.',
+			heading: 'Your post is now “{status}”',
+			body: 'There is news about “{title}”.',
+			button: 'See it on Discord',
+			note: 'You can answer on Discord if something is still not right.',
+		},
+		es: {
+			subject: '{status}: {title}',
+			preheader: 'Tu publicación tiene novedades.',
+			heading: 'Tu publicación ahora está «{status}»',
+			body: 'Hay novedades sobre «{title}».',
+			button: 'Verla en Discord',
+			note: 'Puedes responder en Discord si algo sigue sin funcionar.',
+		},
+	},
 };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // Table layout and inline styles: what Gmail, Outlook and Apple Mail all render the same.
-export function render(kind: Kind, lang: Lang, name: string, link: string) {
-	const c = COPY[kind][lang];
+// vars fill {placeholders} in the copy; vars.quote, when set, is shown as a quoted answer under the body
+export function render(kind: Kind, lang: Lang, name: string, link: string, vars: Record<string, string> = {}) {
+	const c = Object.fromEntries(Object.entries(COPY[kind][lang]).map(([k, v]) => [k, v.replace(/\{(\w+)\}/g, (_, x) => vars[x] ?? '')])) as (typeof COPY)[Kind][Lang];
+	const quote = vars.quote
+		? `<p style="margin:-12px 0 28px;padding:14px 18px;border-left:3px solid #c47ff3;background:#f7f4fc;font-size:15px;line-height:1.6;white-space:pre-wrap">${esc(vars.quote)}</p>\n`
+		: '';
 	const hi = lang === 'es' ? `Hola, ${name}:` : `Hi ${name},`;
 	const alt = lang === 'es' ? '¿El botón no funciona? Copia este enlace en tu navegador:' : 'Button not working? Paste this link into your browser:';
 	const foot = lang === 'es' ? 'Recibes este correo porque se usó tu dirección en' : 'You get this email because your address was used on';
@@ -121,7 +162,7 @@ export function render(kind: Kind, lang: Lang, name: string, link: string) {
 <h1 style="margin:0 0 18px;font-size:24px;line-height:1.3;color:#14121c">${esc(c.heading)}</h1>
 <p style="margin:0 0 12px;font-size:16px;line-height:1.6">${esc(hi)}</p>
 <p style="margin:0 0 28px;font-size:16px;line-height:1.6">${esc(c.body)}</p>
-<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:999px;background:#f2c467;background:linear-gradient(135deg,#ffe3a1,#f2c467 50%,#d99a2b)">
+${quote}<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="border-radius:999px;background:#f2c467;background:linear-gradient(135deg,#ffe3a1,#f2c467 50%,#d99a2b)">
 <a href="${esc(link)}" style="display:inline-block;padding:14px 30px;${font};font-size:16px;font-weight:700;color:#241600;text-decoration:none;border-radius:999px">${esc(c.button)}</a>
 </td></tr></table>
 <p style="margin:28px 0 6px;font-size:13px;line-height:1.5;color:#6b6780">${esc(alt)}</p>
@@ -133,13 +174,13 @@ ${esc(why)}<br>${esc(foot)} <a href="${SITE}" style="color:#6d3bb8;text-decorati
 </td></tr>
 </table></td></tr></table>
 </body></html>`;
-	const text = `${c.heading}\n\n${hi}\n\n${c.body}\n\n${c.button}: ${link}\n\n${c.note}\n\n— Pirson’s Addons · ${SITE}`;
+	const text = `${c.heading}\n\n${hi}\n\n${c.body}${vars.quote ? `\n\n> ${vars.quote.replace(/\n/g, '\n> ')}` : ''}\n\n${c.button}: ${link}\n\n${c.note}\n\n— Pirson’s Addons · ${SITE}`;
 	return { subject: c.subject, html, text };
 }
 
-export async function sendMail(kind: Kind, to: string, name: string, link: string, lang: Lang = langOf(link)) {
+export async function sendMail(kind: Kind, to: string, name: string, link: string, lang: Lang = langOf(link), vars?: Record<string, string>) {
 	if (to.endsWith('.invalid')) return; // Battle.net placeholder: nobody to write to, and a bounce hurts the domain
-	const { subject, html, text } = render(kind, lang, name, link);
+	const { subject, html, text } = render(kind, lang, name, link, vars);
 	const key = process.env.RESEND_API_KEY;
 	if (!key) {
 		// shortcut: without RESEND_API_KEY mails only go to the log (fine locally), set it in Coolify before opening sign-up

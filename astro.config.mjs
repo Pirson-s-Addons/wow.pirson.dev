@@ -3,14 +3,15 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightBlog from 'starlight-blog';
 import react from '@astrojs/react';
-import keystatic from '@keystatic/astro';
 import node from '@astrojs/node';
 
 export default defineConfig({
 	site: 'https://wow.pirson.dev',
-	// Static pages; only the Keystatic admin (/keystatic, /api/keystatic) runs on the server.
+	// Static pages; accounts, the admin panel and /api/* run on the server.
 	adapter: node({ mode: 'standalone' }),
-	// Behind Cloudflare + Traefik: trust X-Forwarded-Host/Proto for this domain, so Astro.url (and Keystatic's OAuth redirect) is the public URL.
+	// Behind Cloudflare + Traefik: trust X-Forwarded-Host/Proto for this domain, so Astro.url is the public URL.
+	// Agent worktrees in .claude/ hold whole built sites: watching them exhausts the system's file watchers.
+	vite: { server: { watch: { ignored: ['**/.claude/**'] } } },
 	security: { allowedDomains: [{ hostname: 'wow.pirson.dev', protocol: 'https' }] },
 	integrations: [
 		starlight({
@@ -29,7 +30,7 @@ export default defineConfig({
 			},
 			// Starlight has no CurseForge icon; CurseForge links live in the page content instead.
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/Pirson-s-Addons' }],
-			editLink: { baseUrl: 'https://github.com/Pirson-s-Addons/wow.pirson.dev/edit/main/' },
+			// no editLink: database pages carry their own editUrl to /admin/content/ (content.config.ts)
 			lastUpdated: true,
 			customCss: ['./src/styles/custom.css'],
 			routeMiddleware: './src/routeData.ts',
@@ -63,6 +64,5 @@ export default defineConfig({
 			],
 		}),
 		react(),
-		keystatic(),
 	],
 });

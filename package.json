@@ -9,7 +9,6 @@
     "preview": "astro preview",
     "astro": "astro",
     "sync": "node scripts/sync-data.mjs",
-    "images": "node scripts/localize-images.mjs",
     "seed": "node scripts/seed-addons.mjs",
     "atlas:extract": "node scripts/atlas/extract.mjs",
     "atlas:names": "node scripts/atlas/names.mjs",
@@ -19,6 +18,7 @@
     "atlas:models": "python3 -I scripts/atlas/models.py"
   },
   "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
     "@astrojs/node": "^11.1.15",
     "@astrojs/react": "^7.1.9",
     "@astrojs/starlight": "^0.43.1",
@@ -29,8 +29,6 @@
     "@fontsource/noto-serif-kr": "^5.3.1",
     "@fontsource/noto-serif-sc": "^5.3.1",
     "@fontsource/noto-serif-tc": "^5.3.1",
-    "@keystatic/astro": "^6.0.0",
-    "@keystatic/core": "^0.6.10",
     "@oddbird/popover-polyfill": "^0.7.3",
     "astro": "^7.4.12",
     "better-auth": "^1.7.30",

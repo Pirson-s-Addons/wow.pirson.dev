@@ -7,8 +7,9 @@ RUN npm ci --omit=dev && rm -rf node_modules/@fontsource
 
 FROM node:24-slim AS build
 WORKDIR /app
-# PUBLIC_* values are baked into the client bundle at build time.
-ARG PUBLIC_KEYSTATIC_GITHUB_APP_SLUG
+# The build reads the published guides and blog posts from the database (src/content.config.ts).
+# Only this stage sees it: the final image keeps no build arguments.
+ARG DATABASE_URL
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
@@ -26,4 +27,7 @@ COPY public ./public
 COPY --from=build /app/dist ./dist
 EXPOSE 4321
 USER node
+# Coolify waits for this before sending traffic to the new container and stopping the old one: deploys without downtime.
+HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=3 \
+	CMD node -e "fetch('http://127.0.0.1:4321/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
 CMD ["node", "dist/server/entry.mjs"]
