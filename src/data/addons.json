@@ -23,7 +23,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 137454,
+		"downloads": 139489,
 		"version": "4.14"
 	},
 	{
@@ -78,7 +78,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 100918,
+		"downloads": 101206,
 		"version": "2.20"
 	},
 	{
@@ -105,7 +105,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 83580,
+		"downloads": 84414,
 		"version": "1.09"
 	},
 	{
@@ -132,7 +132,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 69835,
+		"downloads": 70036,
 		"version": "1.17"
 	},
 	{
@@ -159,7 +159,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 22269,
+		"downloads": 22333,
 		"version": "1.15"
 	},
 	{
@@ -186,7 +186,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 20764,
+		"downloads": 20883,
 		"version": "1.09"
 	},
 	{
@@ -221,7 +221,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 11447,
+		"downloads": 11451,
 		"version": "1.19"
 	},
 	{
@@ -248,7 +248,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 7339,
+		"downloads": 7350,
 		"version": "1.08"
 	},
 	{
@@ -275,7 +275,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 4675,
+		"downloads": 4688,
 		"version": "1.05"
 	},
 	{
@@ -302,7 +302,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 3504,
+		"downloads": 3510,
 		"version": "1.04"
 	},
 	{
@@ -329,7 +329,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 2492,
+		"downloads": 2519,
 		"version": "1.12"
 	},
 	{
@@ -384,7 +384,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 1539,
+		"downloads": 1545,
 		"version": "1.08"
 	},
 	{
@@ -411,7 +411,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 1186,
+		"downloads": 1203,
 		"version": "1.12"
 	},
 	{
@@ -481,7 +481,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 859,
+		"downloads": 860,
 		"version": "1.10"
 	},
 	{
@@ -547,35 +547,8 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 740,
+		"downloads": 741,
 		"version": "1.05"
-	},
-	{
-		"id": "ai",
-		"slug": "azeroth-ai",
-		"name": "Azeroth AI",
-		"repo": null,
-		"url": "https://www.curseforge.com/wow/addons/azeroth-ai",
-		"cf": 1796245,
-		"color": "#1eff00",
-		"cat": [
-			"Assistant",
-			"Asistente"
-		],
-		"one": [
-			"Ask an AI without leaving the game",
-			"Pregunta a una IA sin salir del juego"
-		],
-		"en": "An in-game chatbot for WoW Forever: ask about the game without alt-tabbing.",
-		"es": "Un chatbot dentro del juego para WoW Forever: pregunta sin salir del juego.",
-		"clients": [
-			[
-				"WoW Forever",
-				"WoW Forever"
-			]
-		],
-		"downloads": 433,
-		"version": "1.09"
 	},
 	{
 		"id": "pr",
@@ -629,8 +602,35 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 409,
+		"downloads": 437,
 		"version": "1.03"
+	},
+	{
+		"id": "ai",
+		"slug": "azeroth-ai",
+		"name": "Azeroth AI",
+		"repo": null,
+		"url": "https://www.curseforge.com/wow/addons/azeroth-ai",
+		"cf": 1796245,
+		"color": "#1eff00",
+		"cat": [
+			"Assistant",
+			"Asistente"
+		],
+		"one": [
+			"Ask an AI without leaving the game",
+			"Pregunta a una IA sin salir del juego"
+		],
+		"en": "An in-game chatbot for WoW Forever: ask about the game without alt-tabbing.",
+		"es": "Un chatbot dentro del juego para WoW Forever: pregunta sin salir del juego.",
+		"clients": [
+			[
+				"WoW Forever",
+				"WoW Forever"
+			]
+		],
+		"downloads": 434,
+		"version": "1.09"
 	},
 	{
 		"id": "lg",
@@ -765,7 +765,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 143,
+		"downloads": 145,
 		"version": "1.02"
 	}
 ]
