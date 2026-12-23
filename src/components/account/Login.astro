@@ -1,10 +1,11 @@
 ---
 import Shell from './Shell.astro';
 import Social from './Social.astro';
+import { safeNext } from '../../lib/next';
 
 const es = Astro.props.lang === 'es';
 const p = es ? '/es' : '';
-const next = Astro.url.searchParams.get('next')?.startsWith('/') ? Astro.url.searchParams.get('next')! : `${p}/account/`;
+const next = safeNext(Astro.url.searchParams.get('next'), `${p}/account/`);
 const failed = Astro.url.searchParams.has('error');
 ---
 

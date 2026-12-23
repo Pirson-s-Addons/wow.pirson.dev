@@ -1,5 +1,7 @@
 # Roadmap: cuentas y herramientas de jugador
 
+> **2026-12-23:** el rediseño cambia el orden y parte de los puntos 1, 2, 4, 5 y 6. Estado al día, detalle y siguiente paso: [REDISENO.md](REDISENO.md).
+
 Plan acordado el 2026-12-03. Estado revisado el 2026-12-17: la web ya está en el servidor propio (Coolify) con cuentas, y lo pendiente de cada punto está en su sección.
 
 ## Índice
@@ -7,12 +9,12 @@ Plan acordado el 2026-12-03. Estado revisado el 2026-12-17: la web ya está en e
 | # | Funcionalidad | Necesita servidor + BD | Depende de | Estado |
 |---|---|---|---|---|
 | 0 | Infraestructura | — | — | Hecho, salvo copias fuera de casa |
-| 1 | Azeroth Tic-Tac-Toe en la web | No | — | Hecho en la rama `feat/tools-tictactoe`, sin fusionar |
-| 2 | Editor de rotaciones → Rotation Guide | No (sí para guardarlas) | — | Hecho en la rama `feat/tools-rotations`, sin fusionar |
+| 1 | Azeroth Tic-Tac-Toe en la web | No | — | En la rama `feat/redesign`, en `/tools/tic-tac-toe/`, sin publicar |
+| 2 | Editor de rotaciones → Rotation Guide | No (sí para guardarlas) | — | En la rama `feat/redesign`, en `/tools/rotations/`, sin publicar |
 | 3 | Cuentas: email + Battle.net, perfil e importación | Sí | Servidor propio | Cuentas y perfil hechos; faltan personajes e importación |
-| 4 | Mapa de recursos de Gather Radar + rutas | Sí (para las rutas) | 3 | Sin empezar |
-| 5 | Calculadora de talentos | No (sí para guardar builds) | 3 | Sin empezar |
-| 6 | Chatbot Azeroth AI | Sí | 3 | Sin empezar |
+| 4 | Mapa de recursos de Gather Radar + rutas | No (sí para guardar) | — | Datos y mapas generados; falta la página |
+| 5 | Calculadora de talentos | No (sí para guardar builds) | — | Datos generados; falta la página |
+| 6 | Chatbot Azeroth AI | No | — | Sin empezar |
 | 7 | Contenido y comunidad (fuera del plan original) | Sí | 3 | Publicado el 2026-12-17; falta configurarlo y probarlo |
 
 Las ramas de los puntos 1 y 2 son de antes de pasar las guías a la base de datos: al fusionarlas, sus páginas `tools/*.mdx` siguen siendo ficheros, pero hay que revisar que no choquen con los cambios posteriores.
@@ -159,4 +161,4 @@ Hay una tabla propia `character` con estas columnas: `user_id`, `region`, `slug`
 - ~~Email para las cuentas de Battle.net~~: resuelto con un sustituto que el usuario cambia en su perfil.
 - Qué addon genera la cadena de importación del personaje: Azeroth AI o uno nuevo.
 - Rutas en Gather Radar: añadirlas al addon o exportar a TomTom.
-- Sistema de talentos de WoW Forever.
+- ~~Sistema de talentos de WoW Forever~~: árboles clásicos de 3 ramas y 51 puntos, guardados en las tablas `Trait*` del cliente (la tabla `Talent` es la antigua y no vale).

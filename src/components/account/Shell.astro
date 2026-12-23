@@ -237,7 +237,7 @@ const { title, subtitle, wide = false } = Astro.props as { title: string; subtit
 		display: grid;
 		gap: 0.9rem;
 	}
-	.auth form:is(.card, .fields) > button[type='submit'] {
+	.auth form:is(.card, .fields) > button[type='submit']:not(.auto) {
 		width: 100%;
 		min-height: 2.85rem;
 		font-size: 0.95rem;

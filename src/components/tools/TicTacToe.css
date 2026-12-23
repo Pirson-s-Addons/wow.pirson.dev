@@ -1,0 +1,153 @@
+/* Azeroth Tic-Tac-Toe (src/components/TicTacToe.tsx) */
+.ttt {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 18rem;
+	gap: 2rem;
+	align-items: start;
+}
+.ttt-history {
+	grid-column: 1 / -1;
+}
+@media (max-width: 50rem) {
+	.ttt {
+		grid-template-columns: 1fr;
+	}
+}
+.ttt-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	align-items: end;
+	justify-content: space-between;
+	margin-bottom: 1rem;
+}
+.ttt-side {
+	display: flex;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.ttt-side legend {
+	margin-bottom: 0.4rem;
+	color: var(--muted);
+	font-size: 0.85rem;
+}
+.ttt-side label {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	padding: 0.35rem 0.8rem 0.35rem 0.4rem;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	cursor: pointer;
+}
+.ttt-side input {
+	position: absolute;
+	opacity: 0;
+}
+.ttt-side label:has(:checked) {
+	border-color: var(--gold);
+	background: rgb(242 196 103 / 0.1);
+}
+.ttt-side label:has(:focus-visible) {
+	outline: 2px solid var(--arcane);
+}
+.ttt-side:disabled label {
+	cursor: default;
+	opacity: 0.6;
+}
+.ttt-board {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 0.6rem;
+	max-width: 26rem;
+	margin-inline: auto;
+	padding: 0.8rem;
+	background: var(--glass);
+	border: 1px solid var(--glass-line);
+	border-radius: 16px;
+}
+.ttt-cell {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 1;
+	background: var(--night);
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	cursor: pointer;
+	transition: border-color 0.15s, background 0.15s;
+}
+.ttt-cell:disabled {
+	cursor: default;
+}
+.ttt-cell img {
+	width: 78%;
+	height: 78%;
+	object-fit: contain;
+}
+.ttt-cell.is-target:hover,
+.ttt-cell.is-target:focus-visible {
+	border-color: var(--arcane);
+	background: rgb(196 127 243 / 0.12);
+}
+.ttt-cell.is-sel {
+	border-color: var(--gold);
+	box-shadow: 0 0 0 2px var(--gold) inset;
+}
+.ttt-status {
+	min-height: 3em;
+	margin-top: 0.8rem;
+	text-align: center;
+	color: var(--muted);
+}
+.ttt-status span {
+	display: block;
+	color: var(--gold);
+	font-family: var(--display);
+}
+.ttt-cta {
+	padding: 1.2rem;
+	background: var(--glass);
+	border: 1px solid rgb(242 196 103 / 0.35);
+	border-radius: 14px;
+}
+.ttt-cta h3 {
+	margin: 0 0 0.5rem;
+	font-family: var(--display);
+	color: var(--gold);
+}
+.ttt-totals .w,
+.ttt-history .W {
+	color: #4ade80;
+}
+.ttt-totals .l,
+.ttt-history .L {
+	color: #f87171;
+}
+.ttt-history table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.9rem;
+}
+.ttt-history th,
+.ttt-history td {
+	padding: 0.4rem 0.6rem;
+	text-align: left;
+	border-bottom: 1px solid var(--line);
+}
+.ttt-history textarea {
+	display: block;
+	width: 100%;
+	margin-bottom: 0.6rem;
+	padding: 0.6rem;
+	font: 0.85rem ui-monospace, monospace;
+	color: var(--text);
+	background: var(--night);
+	border: 1px solid var(--line);
+	border-radius: 8px;
+}
+.ttt-small {
+	color: var(--muted);
+	font-size: 0.85rem;
+}

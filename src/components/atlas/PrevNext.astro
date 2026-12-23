@@ -1,0 +1,21 @@
+---
+// The pages before and after this one (dungeons by level, bosses in order), named and labelled.
+import { T2, type Lang } from '../../lib/atlas/i18n';
+
+type Link = { name: string; href: string } | undefined;
+interface Props {
+	lang: Lang;
+	prev: Link;
+	next: Link;
+}
+const { lang, prev, next } = Astro.props;
+---
+
+{
+	(prev || next) && (
+		<nav class="prev-next" aria-label={`${T2[lang].prev} / ${T2[lang].next}`}>
+			{prev && <a href={prev.href} rel="prev"><small>← {T2[lang].prev}</small>{prev.name}</a>}
+			{next && <a class="next" href={next.href} rel="next"><small>{T2[lang].next} →</small>{next.name}</a>}
+		</nav>
+	)
+}

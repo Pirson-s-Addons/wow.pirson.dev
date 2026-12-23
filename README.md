@@ -1,6 +1,6 @@
 # wow.pirson.dev
 
-Portfolio and guides for every addon of [Pirson's Addons](https://github.com/Pirson-s-Addons), in English and Spanish. Built with [Astro](https://astro.build) + [Starlight](https://starlight.astro.build), a blog ([starlight-blog](https://github.com/HiDeoo/starlight-blog)) Accounts (email, Google, Battle.net) and an admin panel at `/admin`: analytics, users and roles, the content editor, blog comments and the bug / idea reports sent to Discord. Self-hosted with Coolify; dark theme only.
+Free tools for WoW Forever and the guides of every addon of [Pirson's Addons](https://github.com/Pirson-s-Addons), in English and Spanish. Built with [Astro](https://astro.build) + [Starlight](https://starlight.astro.build), a blog ([starlight-blog](https://github.com/HiDeoo/starlight-blog)) Accounts (email, Google, Battle.net) and an admin panel at `/admin`: analytics, users and roles, the content editor, blog comments and the bug / idea reports sent to Discord. Self-hosted with Coolify; dark theme only.
 
 ## Develop
 
@@ -17,13 +17,15 @@ The variables below go in a `.env` file (gitignored). Addon guides and blog post
 | What | Where |
 | --- | --- |
 | Addon guides, blog posts | Table `page` in the database, edited at `/admin/content/` (id `addons/<slug>`, `es/addons/<slug>`, `blog/<slug>`, `es/blog/<slug>`); loaded at build time by `src/content.config.ts` |
-| Home, install page | `src/content/docs/index.mdx`, `install.mdx` (+ `es/`), built from components |
+| Home, addons page, tools, install page | `src/content/docs/index.mdx`, `addons/index.mdx`, `tools/*.mdx`, `install.mdx` (+ `es/`), built from components |
+| List of tools (home, `/tools/`, side menu, footer) | `src/lib/tools.ts` |
+| World map, resources, rotations, talents | `src/data/{world,gather}.json`, `src/data/{rotations,talents}/`, `public/{world,icons}/`; commands in [docs/REDISENO.md](docs/REDISENO.md) |
 | Addon data (downloads, clients, texts, quality colour) | `src/data/addons.json`, refreshed with `npm run sync` from the org profile |
 | Images | Uploaded from the editor: table `media`, served at `/media/<id>.webp`. Older ones: `public/images/<addons|blog>/<page slug>/` |
 
 - The editor autosaves a draft; **Publish** copies it live (and into `page_revision`, the history to undo an edit by hand) and asks Coolify for a deploy, so the change shows in about 3 minutes. New blog posts start with **Draft** ticked: published but hidden until it is unticked.
 - "Edit page" on a guide opens its editor; it is shown only to admins.
-- An addon's **cover** (home cards, page header) is its `cover` frontmatter field, else the first image of its English guide (`src/lib/covers.ts`).
+- An addon's **cover** (catalog cards, page header) is its `cover` frontmatter field, else the first image of its English guide (`src/lib/covers.ts`).
 - `npm run seed` creates the guide of a new addon from its README (sibling repo folder) as a draft in the database; it never overwrites an existing page.
 
 ## How the pages are built
@@ -31,15 +33,16 @@ The variables below go in a `.env` file (gitignored). Addon guides and blog post
 | Piece | File |
 | --- | --- |
 | Route tweaks: no Starlight sidebar anywhere; addon guides become full-width pages with a hero | `src/routeData.ts` |
-| Hero dispatcher: home loading-screen hero, addon store-page header, or compact page header | `src/components/Hero.astro` |
-| Home: loading-screen hero (in-game zone clips cross-fading, zone name, embers, gilded title) + numbers bar | `HomeHero.astro` |
-| Home chapters: 01 action bar, 02 lineup as item tooltips with version tabs, 03 videos (silent preview on hover, YouTube on click) + screenshot marquee, 04 principles and closing band over footage, 05 install; zone music switch | `HomeSections.astro` |
-| Home media: zone clips (`bg/`, 1600 px H.264, no audio), video previews, zone music (`music/`, AAC 96k, off until the visitor turns it on), WoW icons, expansion logos for the game version filter (`eras/`) | `public/media/` |
+| Hero dispatcher: home, addons page, addon store-page header, or `PageHero.astro` (tools and other pages) | `src/components/Hero.astro` |
+| Home: what you can do (`ToolList.astro`) and the map of Azeroth lit by level | `Home.astro` |
+| Addons page header: in-game zone clips cross-fading, with every addon on an action bar | `AddonsHero.astro` |
+| Addons page: catalog as item tooltips with search and version filter, install steps, videos (silent preview on hover, YouTube on click) + screenshot marquee, principles and closing band over footage; zone music switch | `AddonsSections.astro` |
+| Addons page media: zone clips (`bg/`, 1600 px H.264, no audio), video previews, zone music (`music/`, AAC 96k, off until the visitor turns it on), WoW icons, expansion logos for the game version filter (`eras/`) | `public/media/` |
 | Addon guide header, sticky section nav, screenshot galleries + viewer | `AddonHero.astro` |
 | Install page (method tabs, steps, folder finder, troubleshooting) | `InstallGuide.astro` |
 | Site navigation rail / drawer | `SideNav.astro` |
 | Footer: more-addons rail, site footer, XP reading bar, tilt / count-up / reveal effects | `Footer.astro` |
-| Dark only; blog link in the theme picker's slot | `ThemeProvider.astro`, `ThemeSelect.astro` |
+| Dark only | `ThemeProvider.astro` |
 | Tokens, fonts (Marcellus + Manrope), shared styles | `src/styles/custom.css` |
 
 Full-bleed sections use `margin-inline: calc(50% - 50vw)` plus `var(--rail-half)` in their padding so their content clears the navigation rail.
@@ -93,10 +96,10 @@ The image holds only the built site (`dist/`, about 1.2 GB of static pages), pro
 
 Analytics store the visitor's country and city from Cloudflare's `cf-ipcountry` and `cf-ipcity` headers (the zone's "Add visitor location headers" managed transform must stay on).
 
-Phones: the header hides the language picker and the social menu below 50rem, so the navigation drawer (`SideNav.astro`) carries them. Turnstile's flexible widget is at least 300px wide; below 350px the compact one is used.
+Phones: the header hides the language picker and the social menu up to 72rem, so the "Menu" button opens the navigation drawer (`SideNav.astro`), which carries them. Turnstile's flexible widget is at least 300px wide; below 350px the compact one is used.
 
 The first admin is set by hand in the database (`update "user" set role = 'admin' where email = ...`).
 
 ## Roadmap
 
-Planned accounts and player tools (self-hosted): [docs/ROADMAP.md](docs/ROADMAP.md).
+Redesign in progress, what is done and what comes next: [docs/REDISENO.md](docs/REDISENO.md). Accounts and player tools: [docs/ROADMAP.md](docs/ROADMAP.md).

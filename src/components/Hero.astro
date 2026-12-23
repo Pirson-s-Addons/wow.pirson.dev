@@ -1,33 +1,13 @@
 ---
-// Pages with a hero: the home gets the loading-screen hero, addon guides the store-page header (their hero
-// comes from src/routeData.ts), any other full-width page (install…) a compact header.
-import HomeHero from './HomeHero.astro';
+// Pages with a hero: the home (all of it lives in Home.astro), the addons page with in-game footage, addon guides
+// with the store-page header (their hero comes from src/routeData.ts), any other full-width page a compact header.
+import Home from './Home.astro';
+import AddonsHero from './AddonsHero.astro';
 import AddonHero from './AddonHero.astro';
+import PageHero from './PageHero.astro';
 
-const PAGE_TITLE_ID = '_top'; // Starlight's page title id (not exported)
 const { entry, id } = Astro.locals.starlightRoute;
-const home = ['', 'index', 'es', 'es/index'].includes(id);
-const { title = entry.data.title, tagline, actions = [] } = entry.data.hero || {};
+const page = id.replace(/^es(\/|$)/, '').replace(/^index$/, '');
 ---
 
-{
-	home ? (
-		<HomeHero />
-	) : entry.data.addon ? (
-		<AddonHero />
-	) : (
-		<header class="ph">
-			<h1 id={PAGE_TITLE_ID} data-page-title class="ph-title" set:html={title} />
-			{tagline && <p class="ph-tagline" set:html={tagline} />}
-			{actions.length > 0 && (
-				<div class="hx-actions">
-					{actions.map(({ link, text, variant }) => (
-						<a href={link} class:list={['btn', variant === 'minimal' ? 'btn-glass' : 'btn-gold']}>
-							{text}
-						</a>
-					))}
-				</div>
-			)}
-		</header>
-	)
-}
+{page === '' ? <Home /> : page === 'addons' ? <AddonsHero /> : entry.data.addon ? <AddonHero /> : <PageHero />}

@@ -1,0 +1,82 @@
+---
+// What you can do on the site, one row a tool: on the home and on /tools/. A column, or two where they fit.
+interface Props {
+	items: { icon: string; url: string; task: string; text: string }[];
+}
+---
+
+<ul class="todo" role="list">
+	{
+		Astro.props.items.map((t) => (
+			<li>
+				<a href={t.url}>
+					<img src={t.icon} alt="" width="46" height="46" />
+					<span>
+						<strong>{t.task}</strong>
+						<span>{t.text}</span>
+					</span>
+				</a>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	/* one row each, the game's icon frame on the left */
+	.todo {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+		column-gap: 2.5rem;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.todo li {
+		margin: 0;
+		border-top: 1px solid var(--line);
+	}
+	.todo a {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 1rem;
+		align-items: center;
+		padding: 0.62rem 0.5rem;
+		color: var(--muted);
+		line-height: 1.35;
+		text-decoration: none;
+	}
+	.todo img {
+		border-radius: 6px;
+		box-shadow:
+			0 0 0 1px #000,
+			0 0 0 2px #6b5a3a;
+	}
+	.todo strong {
+		display: block;
+		font-family: var(--display);
+		font-size: 1.32rem;
+		font-weight: 400;
+		line-height: 1.2;
+		color: #fff;
+	}
+	.todo span span {
+		font-size: 0.93rem;
+	}
+	.todo a:hover {
+		background: linear-gradient(90deg, rgb(242 196 103 / 0.1), transparent);
+	}
+	.todo a:hover strong {
+		color: var(--gold);
+	}
+	.todo a:hover img {
+		box-shadow:
+			0 0 0 1px #000,
+			0 0 0 2px var(--gold);
+	}
+	@media (max-width: 40rem) {
+		.todo a {
+			gap: 0.8rem;
+			padding-inline: 0;
+		}
+	}
+</style>

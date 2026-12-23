@@ -209,39 +209,74 @@ const NAV = [
 	.aside-foot a:hover {
 		color: var(--text);
 	}
-	/* narrow screens: the sidebar becomes a top bar with a scrolling row of links */
+	/* narrow screens: the sidebar becomes a top bar with every link in sight; it scrolls away with the page */
 	@media (width < 60rem) {
 		body {
 			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: auto 1fr;
 		}
 		aside {
-			position: sticky;
-			z-index: 10;
+			position: static;
 			height: auto;
-			flex-direction: row;
+			flex-flow: row wrap;
 			align-items: center;
-			gap: 1rem;
+			justify-content: space-between;
+			gap: 0.4rem 1rem;
 			padding: 0.6rem 1rem;
 			border-right: 0;
 			border-bottom: 1px solid var(--line-soft);
-			backdrop-filter: blur(12px);
 		}
-		.brand span,
-		.aside-foot {
+		.brand small {
 			display: none;
 		}
-		aside nav {
+		.aside-foot {
 			display: flex;
-			overflow-x: auto;
+			margin: 0;
+			padding: 0;
+			border: 0;
+		}
+		aside nav {
+			order: 1;
+			flex: 1 1 100%;
+			display: flex;
+			flex-wrap: wrap;
 		}
 		aside nav a {
+			gap: 0.4rem;
+			min-height: 2.75rem;
+			padding: 0 0.7rem;
 			white-space: nowrap;
 		}
 		aside nav a[aria-current='page']::before {
-			inset: auto 0.75rem -0.6rem;
+			inset: auto 0.7rem 0;
 			width: auto;
 			height: 3px;
 			border-radius: 3px 3px 0 0;
+		}
+		td a {
+			display: inline-block;
+			padding-block: 0.45rem;
+		}
+		td .tag {
+			overflow-wrap: normal;
+			white-space: nowrap;
+		}
+		/* wide tables keep their columns and scroll inside their card, the first column staying in sight */
+		.card table:has(th:nth-child(5)) {
+			min-width: 58rem;
+		}
+		.card table:has(th:nth-child(5)) :is(th, td):first-child {
+			position: sticky;
+			left: -1.25rem;
+			z-index: 2;
+			max-width: 11rem;
+			overflow-wrap: anywhere;
+			background: var(--panel-2);
+		}
+	}
+	@media (width < 36rem) {
+		.aside-foot a {
+			padding: 0.4rem 0.35rem;
 		}
 	}
 
@@ -426,6 +461,7 @@ const NAV = [
 
 	/* controls */
 	form.inline {
+		max-width: 100%;
 		display: inline-flex;
 		flex-wrap: wrap;
 		gap: 0.4rem;
@@ -435,6 +471,7 @@ const NAV = [
 	input,
 	select,
 	button {
+		max-width: 100%;
 		font: inherit;
 		font-size: 0.85rem;
 		padding: 0.42rem 0.75rem;
@@ -465,7 +502,7 @@ const NAV = [
 		border-radius: 999px;
 		background: var(--line);
 		color: var(--text);
-		font-size: 0.72rem;
+		font-size: 0.75rem;
 		font-weight: 600;
 	}
 	.tag.bad {

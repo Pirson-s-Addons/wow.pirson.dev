@@ -2,8 +2,8 @@ import { defineCollection } from 'astro:content';
 import type { Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 import pg from 'pg';
-import { docsLoader } from '@astrojs/starlight/loaders';
-import { docsSchema } from '@astrojs/starlight/schema';
+import { docsLoader, i18nLoader } from '@astrojs/starlight/loaders';
+import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';
 import { blogSchema } from 'starlight-blog/schema';
 
 // The home and the install guide stay as files (they are mostly components); addon guides and blog posts
@@ -34,13 +34,15 @@ function pagesLoader(): Loader {
 						lastUpdated: r.published_at,
 						editUrl: `https://wow.pirson.dev/admin/content/edit/?id=${encodeURIComponent(r.id)}`,
 					};
+					// where the file would be: Starlight's sidebar and starlight-blog place entries by it, and its
+					// Markdown plugins (:::caution boxes, heading links) only run on files of the docs folder
+					const filePath = `src/content/docs/${r.id}.md`;
 					ctx.store.set({
 						id: r.id,
 						data: await ctx.parseData({ id: r.id, data: raw }),
 						body: r.body,
-						// where the file would be: Starlight's sidebar and starlight-blog place entries by it
-						filePath: `src/content/docs/${r.id}.md`,
-						rendered: await ctx.renderMarkdown(r.body),
+						filePath,
+						rendered: await ctx.renderMarkdown(r.body, { fileURL: new URL(filePath, ctx.config.root) }),
 						digest: ctx.generateDigest(JSON.stringify(r)),
 					});
 				}
@@ -52,6 +54,8 @@ function pagesLoader(): Loader {
 }
 
 export const collections = {
+	// Spanish for starlight-blog's words (it has no Spanish of its own)
+	i18n: defineCollection({ loader: i18nLoader(), schema: i18nSchema({ extend: z.object({}).catchall(z.string()) }) }),
 	docs: defineCollection({
 		loader: pagesLoader(),
 		schema: docsSchema({

@@ -1,7 +1,7 @@
 ---
 // Journeys (Journeys.lua): the new reputations as renown cards and what is coming, on the dark page.
 import { T2, LANG, wow, type Lang } from '../../lib/atlas/i18n';
-import { addon, raidName, dungeonName, href, L } from '../../lib/atlas/data';
+import { addon, isOpen, raidName, dungeonName, href, L } from '../../lib/atlas/data';
 import { icon } from '../../lib/atlas/view';
 
 interface Props {
@@ -10,11 +10,12 @@ interface Props {
 const { lang } = Astro.props;
 const date = (d: string) => new Intl.DateTimeFormat(LANG[lang].html, { dateStyle: 'long' }).format(new Date(`${d}T12:00:00Z`));
 const days = (d: string) => Math.ceil((new Date(`${d}T12:00:00Z`).getTime() - Date.now()) / 864e5);
+const upcoming = addon.Raids.filter((r) => r.unlock && !isOpen(r));
 ---
 
 <div class="panel-box panel-pad">
 	<div>
-		<h1 class="sec-head">{L(lang, 'JOURNEY_RENOWN')}</h1>
+		<h1 class="sec-head">{T2[lang].reputations}</h1>
 		<ul class="renown">
 			{
 				addon.Reputations.map((r) => {
@@ -34,10 +35,10 @@ const days = (d: string) => Math.ceil((new Date(`${d}T12:00:00Z`).getTime() - Da
 				})
 			}
 		</ul>
-		<h2 class="sec-head">{L(lang, 'JOURNEY_UPCOMING')}</h2>
-		<ul class="timeline darkbox">
+		{upcoming.length > 0 && <h2 class="sec-head">{L(lang, 'JOURNEY_UPCOMING')}</h2>}
+		<ul class="timeline darkbox" hidden={!upcoming.length}>
 			{
-				addon.Raids.filter((r) => r.unlock).map((r) => (
+				upcoming.map((r) => (
 					<li>
 						<span class="when">
 							{date(r.unlock!)} {days(r.unlock!) > 0 && <span class="soon">{wow(L(lang, 'JOURNEY_IN_DAYS'), days(r.unlock!))}</span>}

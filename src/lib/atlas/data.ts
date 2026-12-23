@@ -129,6 +129,10 @@ for (const [id, q] of Object.entries(addon.Quests)) {
 
 // a boss's name; trash and recipe lists are not bosses (no page of their own)
 export const bossName = (lang: Lang, b: Boss) => (b.kind === 'trash' ? L(lang, 'TRASH') : b.kind === 'recipes' ? L(lang, 'RECIPES') : b.npcID ? name(lang, `npc:${b.npcID}`, b.name) : b.name);
+// the data gives a range as "20,21"
+export const bossLevel = (b: Boss) => b.level && String(b.level).replace(',', '-');
+// its opening day has come (at build time; the site is rebuilt every day)
+export const isOpen = (r: Raid) => !!r.unlock && Date.parse(r.unlock) <= Date.now();
 export const isBoss = (b: Boss) => !b.kind || b.kind === 'rare';
 export const bossPages = () => [
 	...addon.Dungeons.flatMap((d) => (addon.Bosses[d.key] ?? []).filter(isBoss).map((b) => ({ kind: 'boss', d, b }) as const)),

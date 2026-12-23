@@ -1,5 +1,5 @@
 ---
-// The Atlas site frame: header (logo, Discord, download, search, menu with every dungeon, language),
+// The Atlas site frame: header (logo, Discord, addon download, search, language, and the menu, always whole in sight),
 // breadcrumbs, the page, and the footer with the atlas and addon links. Game tooltips: popover="hint"
 // shown by the item links (interestfor), polyfilled where missing.
 import '@fontsource/marcellus/400.css';
@@ -36,11 +36,11 @@ const curse = addons.find((a) => a.id === 'dq')?.url ?? 'https://www.curseforge.
 const discord = 'https://discord.gg/BM3hXNZXTh';
 const home = url(lang, { kind: 'home' })!;
 const COPIED: Record<Lang, [string, string]> = { en: ['Copied: paste it in the game chat', 'Copy failed'], es: ['Copiado: pégalo en el chat del juego', 'No se pudo copiar'], de: ['Kopiert: im Spielchat einfügen', 'Kopieren fehlgeschlagen'], fr: ['Copié : collez-le dans le chat du jeu', 'Échec de la copie'], it: ['Copiato: incollalo nella chat del gioco', 'Copia non riuscita'], pt: ['Copiado: cole no chat do jogo', 'Falha ao copiar'], ru: ['Скопировано: вставьте в чат игры', 'Не удалось скопировать'], ko: ['복사됨: 게임 채팅에 붙여 넣으세요', '복사 실패'], zh: ['已复制：粘贴到游戏聊天框', '复制失败'], tw: ['已複製：貼到遊戲聊天框', '複製失敗'] };
-const DOWNLOAD: Record<Lang, string> = { en: 'Download', es: 'Descargar', de: 'Herunterladen', fr: 'Télécharger', it: 'Scarica', pt: 'Baixar', ru: 'Скачать', ko: '다운로드', zh: '下载', tw: '下載' };
+const DOWNLOAD: Record<Lang, string> = { en: 'Get the addon', es: 'Descargar el addon', de: 'Addon herunterladen', fr: 'Télécharger l’addon', it: 'Scarica l’addon', pt: 'Baixar o addon', ru: 'Скачать аддон', ko: '애드온 받기', zh: '下载插件', tw: '下載插件' };
 const nav: { key: Section; label: string; href: string }[] = [
 	{ key: 'raids', label: L(lang, 'TAB_RAIDS'), href: url(lang, { kind: 'raids' })! },
-	{ key: 'events', label: L(lang, 'TAB_EVENTS'), href: url(lang, { kind: 'events' })! },
-	{ key: 'journeys', label: L(lang, 'TAB_JOURNEYS'), href: url(lang, { kind: 'reputations' })! },
+	{ key: 'events', label: T2[lang].events, href: url(lang, { kind: 'events' })! },
+	{ key: 'journeys', label: T2[lang].reputations, href: url(lang, { kind: 'reputations' })! },
 	{ key: 'tiers', label: L(lang, 'TIER_TITLE'), href: url(lang, { kind: 'tiers' })! },
 	{ key: 'tutorials', label: L(lang, 'TAB_TUTORIALS'), href: url(lang, { kind: 'tutorials' })! },
 ];
@@ -84,6 +84,7 @@ const nav: { key: Section; label: string; href: string }[] = [
 				<ul class="site-nav">
 					<li><a href={home} aria-current={section === 'dungeons' ? 'page' : undefined}>{L(lang, 'TAB_DUNGEONS')}</a></li>
 					{nav.map((n) => <li><a href={n.href} aria-current={n.key === section ? 'page' : undefined}>{n.label}</a></li>)}
+					<li class="to-site"><a href={lang === 'es' ? '/es/' : '/'}>← Pirson's Addons</a></li>
 				</ul>
 			</nav>
 			<details class="dropdown" style="width: 150px">
@@ -143,6 +144,12 @@ const nav: { key: Section; label: string; href: string }[] = [
 		</footer>
 
 		<script>
+			// Wowhead has no picture of some bosses' models: a skull instead of a broken image
+			const skull = (img: HTMLImageElement) => {
+				if (img.src.includes('/webthumbs/')) img.src = 'https://wow.zamimg.com/images/wow/icons/large/inv_misc_bone_humanskull_01.jpg';
+			};
+			document.addEventListener('error', (e) => e.target instanceof HTMLImageElement && skull(e.target), true);
+			for (const img of document.images) if (img.complete && !img.naturalWidth && img.currentSrc) skull(img);
 			// popover="hint" + interestfor show the game tooltips. Polyfills only where the browser lacks them.
 			if (!Object.hasOwn(HTMLElement.prototype, 'popover')) await import('@oddbird/popover-polyfill');
 			if (!('interestForElement' in HTMLButtonElement.prototype)) await import('interestfor');
@@ -288,7 +295,7 @@ const nav: { key: Section; label: string; href: string }[] = [
 				fromHash();
 				addEventListener('hashchange', fromHash);
 			}
-			// card grid filters: kind (round icons) and faction
+			// card grid filters: kind and faction
 			for (const grid of document.querySelectorAll<HTMLElement>('[data-grid]')) {
 				const state = { kind: 'all', faction: 'Both' };
 				const apply = () => {

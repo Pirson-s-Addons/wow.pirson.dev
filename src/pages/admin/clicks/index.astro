@@ -48,9 +48,9 @@ const link = (o: Record<string, string>) => '?' + new URLSearchParams({ path: pa
 			<p class="card empty">Aún no hay clics (solo se registran los de quien acepta las analíticas).</p>
 		) : (
 			<div class="grid clicks">
-				<div class="card frame" style={`width:${width + 34}px`}>
+				<div class="card frame">
 					<p class="muted">{clicks.length} clics en {mobile ? 'móvil' : 'escritorio'}</p>
-					<div class="stage" style={`width:${width}px;height:${height}px`}>
+					<div class="stage" data-stage={width} style={`width:${width}px;height:${height}px`}>
 						<iframe src={path} width={width} height={height} scrolling="no" title={`Página ${path}`} />
 						{clicks.map((c) => (
 							<i style={`left:${c.x * width}px;top:${c.y}px`} />
@@ -79,6 +79,12 @@ const link = (o: Record<string, string>) => '?' + new URLSearchParams({ path: pa
 	}
 </Admin>
 
+<script>
+	// the whole page width in sight at any size: the preview shrinks to its card
+	const stage = document.querySelector<HTMLElement>('[data-stage]');
+	if (stage) new ResizeObserver(([e]) => (stage.style.zoom = String(Math.min(1, e.contentRect.width / Number(stage.dataset.stage))))).observe(stage.parentElement!);
+</script>
+
 <style>
 	.toolbar {
 		display: flex;
@@ -91,7 +97,7 @@ const link = (o: Record<string, string>) => '?' + new URLSearchParams({ path: pa
 		padding-block: 0.5rem;
 	}
 	.clicks {
-		grid-template-columns: auto minmax(280px, 1fr);
+		grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
 		align-items: start;
 	}
 	/* narrow screens: the preview scrolls inside its card, the table goes below */
@@ -102,6 +108,7 @@ const link = (o: Record<string, string>) => '?' + new URLSearchParams({ path: pa
 	}
 	.frame {
 		overflow: auto;
+		scrollbar-gutter: stable;
 		max-height: 85vh;
 		max-width: 100%;
 	}

@@ -39,7 +39,6 @@ export default defineConfig({
 				Footer: './src/components/Footer.astro',
 				Header: './src/components/Header.astro',
 				ThemeProvider: './src/components/ThemeProvider.astro',
-				ThemeSelect: './src/components/ThemeSelect.astro',
 				SocialIcons: './src/components/SocialIcons.astro',
 			},
 			sidebar: [
@@ -56,7 +55,7 @@ export default defineConfig({
 			plugins: [
 				starlightBlog({
 					title: { en: 'Blog', es: 'Blog' },
-					navigation: 'none', // the link lives in our ThemeSelect override
+					navigation: 'none', // the link lives in our Header and SideNav
 					authors: {
 						pirson: { name: 'Pirson', url: 'https://github.com/Pirson-s-Addons' },
 					},

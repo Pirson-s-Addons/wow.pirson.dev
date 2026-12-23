@@ -8,7 +8,7 @@ const p = es ? '/es' : '';
 <div class="acct" data-acct>
 	<a class="acct-in" href={`${p}/login/`} data-acct-out>
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z" /></svg>
-		{es ? 'Entrar' : 'Sign in'}
+		<span>{es ? 'Entrar' : 'Sign in'}</span>
 	</a>
 	<details class="acct-menu" data-acct-user hidden>
 		<summary aria-label={es ? 'Tu perfil' : 'Your profile'}>
@@ -122,6 +122,26 @@ const p = es ? '/es' : '';
 		transition:
 			transform 0.15s,
 			box-shadow 0.15s;
+	}
+	.acct-in {
+		white-space: nowrap;
+	}
+	/* phones: the picture alone, its name kept for screen readers */
+	@media (max-width: 36rem) {
+		.acct-in {
+			justify-content: center;
+			width: 2.75rem;
+			height: 2.75rem;
+			padding: 0;
+			border-radius: 12px;
+		}
+		.acct-in span {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
 	}
 	.acct-in:hover {
 		color: #241600;

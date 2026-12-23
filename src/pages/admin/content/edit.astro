@@ -67,6 +67,8 @@ const data = (page.draft?.data ?? page.data ?? { title: '' }) as PageData;
 		border: 1px solid var(--line);
 		border-radius: 8px;
 		padding: 8px 10px;
+		width: 100%;
+		min-width: 0;
 	}
 	.ed :is(input, select, textarea):focus-visible {
 		outline: 2px solid var(--accent);

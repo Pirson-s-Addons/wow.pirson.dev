@@ -3,7 +3,7 @@
 // builds the paths). Each one is a view of the addon's window: section (bottom tab), crumbs and content.
 import assert from 'node:assert/strict';
 import { T, T2, fmt, type Lang } from '../lib/atlas/i18n';
-import { pages, bossName, dungeonName, questName, itemName, raidName, eventName, eventQuests, href, addon, chainOf, dungeonOfQuest, L, type Page } from '../lib/atlas/data';
+import { pages, bossLevel, bossName, dungeonName, questName, itemName, raidName, eventName, eventQuests, href, addon, chainOf, dungeonOfQuest, L, type Page } from '../lib/atlas/data';
 import Layout, { type Crumb, type Section } from '../components/atlas/Layout.astro';
 import Home from '../components/atlas/Home.astro';
 import Cards from '../components/atlas/Cards.astro';
@@ -103,7 +103,7 @@ switch (page.kind) {
 		const n = bossName(lang, page.b);
 		const home = page.d ? dungeonName(lang, page.d) : raidName(lang, page.r!);
 		if (page.r) section = 'raids';
-		[title, description] = [fmt(BOSS_T[lang][0], n, home), fmt(BOSS_T[lang][1], n, home, page.b.level ?? '?', page.b.loot?.length ?? 0)];
+		[title, description] = [fmt(BOSS_T[lang][0], n, home), fmt(BOSS_T[lang][1], n, home, bossLevel(page.b) || '?', page.b.loot?.length ?? 0)];
 		crumbs = [
 			page.d ? dungeons : { label: L(lang, 'TAB_RAIDS'), href: href(lang, { kind: 'raids' }) },
 			{ label: home, href: href(lang, page.d ? { kind: 'dungeon', d: page.d } : { kind: 'raid', r: page.r! }) },
@@ -115,7 +115,7 @@ switch (page.kind) {
 		const n = eventName(lang, page.e);
 		section = 'events';
 		[title, description] = [fmt(t2.eventTitle, n), fmt(t2.eventDesc, n, eventQuests(page.e).length)];
-		crumbs = [{ label: L(lang, 'TAB_EVENTS'), href: href(lang, { kind: 'events' }) }, { label: n }];
+		crumbs = [{ label: t2.events, href: href(lang, { kind: 'events' }) }, { label: n }];
 		break;
 	}
 	case 'tiers':
@@ -126,7 +126,7 @@ switch (page.kind) {
 	case 'reputations':
 		section = 'journeys';
 		[title, description] = [t2.repsTitle, t2.repsDesc];
-		crumbs = [{ label: L(lang, 'TAB_JOURNEYS') }];
+		crumbs = [{ label: t2.reputations }];
 		break;
 	case 'search':
 		[title, description] = [`${t2.searchTitle} - WoW Forever`, t.homeDesc];
@@ -140,8 +140,8 @@ switch (page.kind) {
 		break;
 	case 'events':
 		section = 'events';
-		crumbs = [{ label: L(lang, 'TAB_EVENTS') }];
-		[title, description] = [`${L(lang, 'TAB_EVENTS')} - WoW Forever`, t2.eventDesc.replace('%1', L(lang, 'TAB_EVENTS')).replace('%2', String(addon.EventList.reduce((n, e) => n + eventQuests(e).length, 0)))];
+		crumbs = [{ label: t2.events }];
+		[title, description] = [`${t2.events} - WoW Forever`, t2.eventDesc.replace('%1', t2.events).replace('%2', String(addon.EventList.reduce((n, e) => n + eventQuests(e).length, 0)))];
 		break;
 	case 'tutorials':
 		section = 'tutorials';

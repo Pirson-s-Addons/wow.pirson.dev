@@ -1,7 +1,7 @@
 ---
 // Tier sets (TierSets.lua): per class, the eight pieces of Tier 0 and Tier 0.5 with their tooltips.
 import { className, type Lang } from '../../lib/atlas/i18n';
-import { addon, tierPieces, itemDrops, dungeonName, raidName, href, name, L } from '../../lib/atlas/data';
+import { addon, itemName, tierPieces, itemDrops, dungeonName, raidName, href, name, L } from '../../lib/atlas/data';
 import { icon, itemIcon, quality, QUALITY } from '../../lib/atlas/view';
 import { wow } from '../../lib/atlas/i18n';
 import ItemTip from './ItemTip.astro';
@@ -28,27 +28,27 @@ const CLASS_COLOR: Record<string, string> = { WARRIOR: '#c69b6d', PALADIN: '#f48
 			{
 				classes.map((cls) => (
 					<li>
-						<h3 style={`color:${CLASS_COLOR[cls]}`}>{className(lang, cls)}</h3>
+						<h2 style={`color:${CLASS_COLOR[cls]}`}>{className(lang, cls)}</h2>
 						{sets.map(({ set, classes }) => {
 							const c = classes.find((x) => x.cls === cls);
 							if (!c) return null;
 							return (
 								<div class="tier-row">
 									<span>{L(lang, set.key === 'T0' ? 'TIER_0' : 'TIER_05')}</span>
-									{c.items.map((id, i) => {
+									<em>{c.name}</em>
+									<span class="pieces">{c.items.map((id, i) => {
 										const step = set.pieceQuest ? set.pieceQuest[i] - 1 : -1;
 										const q = set.quests?.[step];
 										const src = q ? wow(L(lang, 'TIER05_FROM'), name(lang, `quest:${q}`, set.questNames?.[step])) : (source(id) ?? L(lang, 'TIER_NO_SOURCE'));
 										return (
 											<>
-												<a href={href(lang, { kind: 'item', id })} interestfor={`tt-${id}`} aria-describedby={`tt-${id}`} style={`--qc:${QUALITY[quality(lang, id)]}`}>
+												<a href={href(lang, { kind: 'item', id })} interestfor={`tt-${id}`} aria-label={itemName(lang, id)} aria-describedby={`tt-${id}`} style={`--qc:${QUALITY[quality(lang, id)]}`}>
 													<img src={icon(itemIcon(id), 'medium')} alt="" width="34" height="34" loading="lazy" />
 												</a>
 												<ItemTip lang={lang} id={id} src={src} />
 											</>
 										);
-									})}
-									<em>{c.name}</em>
+									})}</span>
 								</div>
 							);
 						})}

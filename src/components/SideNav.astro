@@ -1,9 +1,10 @@
 ---
-// Site navigation on every page. Desktop: a thin rail of icons and addon logos that expands over
-// the page into a full panel (with an addon filter). Phones: a floating button opens it as a drawer.
-// It replaces Starlight's sidebar (turned off in src/routeData.ts).
+// Site navigation on every page. Desktop: a thin rail with every tool's icon (on /addons/, the addons' logos, with
+// a filter) that expands over the page into a full panel. The header's menu button opens it too: on phones, as a
+// drawer. It replaces Starlight's sidebar (turned off in src/routeData.ts).
 import addons from '../data/addons.json';
-import { href } from '../lib/i18n';
+import { href, siteNav } from '../lib/i18n';
+import { tools } from '../lib/tools';
 
 const { lang, entry, id } = Astro.locals.starlightRoute;
 const es = lang === 'es';
@@ -13,7 +14,9 @@ const home = es ? '/es/' : '/';
 
 const ICON = {
 	home: 'M3 11 12 4l9 7v9h-6v-6H9v6H3Z',
-	install: 'M12 3v12m0 0-4-4m4 4 4-4M5 21h14',
+	atlas: 'M5 21V10a7 7 0 0 1 14 0v11ZM9 21v-9m3 9v-9m3 9v-9M5 15h14',
+	tools: 'M4 4h7v7H4Zm9 0h7v7h-7ZM4 13h7v7H4Zm9 3.5h7M16.5 13v7',
+	addons: 'M9 4h6v3h5v5h-3v5h3v3H4v-5h3v-4H4V7h5Z',
 	blog: 'M5 4h10l4 4v12H5Zm10 0v4h4M8 12h8M8 16h6',
 	github: 'M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.8 5.8 3.1 5.8 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21',
 	forge: 'M4 15h16l-2 5H6Zm3-4h10l1 4H6Zm2-6h6v6H9Z',
@@ -23,23 +26,23 @@ const ICON = {
 };
 // The same page in the other language (docs share their slug across locales).
 const other = es ? Astro.url.pathname.replace(/^\/es(?=\/|$)/, '') || '/' : `/es${Astro.url.pathname}`;
-// Phones only: the header hides its language picker and social menu below 50rem.
+// Below 72rem: the header hides its language picker and social menu.
 const phone = [
 	{ label: es ? 'English' : 'Español', url: other, icon: 'globe', lang: es ? 'en' : 'es' },
 	{ label: 'Discord', url: 'https://discord.gg/BM3hXNZXTh', icon: 'discord' },
 	{ label: 'YouTube', url: 'https://www.youtube.com/@SrPirson-Dev', icon: 'youtube' },
 ];
 const links = [
-	{ key: 'home', label: es ? 'Inicio' : 'Home', url: home, on: path === '' || path === 'index' },
-	{ key: 'install', label: es ? 'Cómo instalar' : 'How to install', url: href(lang, 'install'), on: path.startsWith('install') },
-	{ key: 'blog', label: 'Blog', url: es ? '/es/blog/' : '/blog/', on: path.startsWith('blog') },
+	{ at: 'home', label: es ? 'Inicio' : 'Home', url: home, on: path === '' || path === 'index' },
+	...siteNav(lang).map((k) => ({ ...k, on: path === k.at || path.startsWith(`${k.at}/`) })),
 ];
+// the list below: on the addons' pages every addon, anywhere else every tool
+const list = path.startsWith('addons')
+	? addons.map((a) => ({ name: a.name, text: a.cat[l], img: `/logos/${a.id}.webp`, url: href(lang, `addons/${a.slug}`), q: a.color, on: entry.data.addon === a.id }))
+	: tools(lang).map((t) => ({ name: t.name, text: t.task, img: t.icon, url: t.url, q: undefined, on: path === `tools/${t.key}` }));
+const heading = path.startsWith('addons') ? 'Addons' : es ? 'Herramientas' : 'Tools';
 ---
 
-<button class="sn-fab" type="button" aria-controls="sidenav" aria-expanded="false" data-sn-open>
-	<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
-	<span class="sr-only">{es ? 'Abrir menú' : 'Open menu'}</span>
-</button>
 <div class="sn-veil" data-sn-veil hidden></div>
 <div class="sn-tip" aria-hidden="true" data-sn-tip></div>
 
@@ -58,7 +61,7 @@ const links = [
 				<li style={`--i:${i}`}>
 					<a href={k.url} aria-current={k.on ? 'page' : undefined} data-tip={k.label}>
 						<svg viewBox="0 0 24 24" aria-hidden="true">
-							<path d={ICON[k.key as keyof typeof ICON]} />
+							<path d={ICON[k.at as keyof typeof ICON]} />
 						</svg>
 						<span class="sn-label">{k.label}</span>
 					</a>
@@ -68,18 +71,22 @@ const links = [
 	</ul>
 
 	<div class="sn-head">
-		<span class="sn-label">Addons</span>
-		<input class="sn-filter" type="search" placeholder={es ? 'Filtrar addons…' : 'Filter addons…'} aria-label={es ? 'Filtrar addons' : 'Filter addons'} data-sn-filter />
-	</div>
-	<ul class="sn-addons" data-sn-list>
+		<span class="sn-label">{heading}</span>
 		{
-			addons.map((a, i) => (
-				<li style={`--q:${a.color};--i:${i + 4}`} data-name={a.name.toLowerCase()}>
-					<a href={href(lang, `addons/${a.slug}`)} aria-current={entry.data.addon === a.id ? 'page' : undefined} data-tip={a.name}>
-						<img src={`/logos/${a.id}.webp`} alt="" width="34" height="34" loading="lazy" />
+			list.length > 10 && (
+				<input class="sn-filter" type="search" placeholder={es ? 'Filtrar addons…' : 'Filter addons…'} aria-label={es ? 'Filtrar addons' : 'Filter addons'} data-sn-filter />
+			)
+		}
+	</div>
+	<ul class="sn-list" data-sn-list>
+		{
+			list.map((k, i) => (
+				<li style={`${k.q ? `--q:${k.q};` : ''}--i:${i + 4}`} data-name={k.name.toLowerCase()}>
+					<a href={k.url} aria-current={k.on ? 'page' : undefined} data-tip={k.name}>
+						<img src={k.img} alt="" width="34" height="34" loading="lazy" />
 						<span class="sn-label">
-							<span class="sn-name">{a.name}</span>
-							<span class="sn-cat">{a.cat[l]}</span>
+							<span class="sn-name">{k.name}</span>
+							<span class="sn-cat">{k.text}</span>
 						</span>
 					</a>
 				</li>
@@ -120,7 +127,7 @@ const links = [
 		const veil = document.querySelector<HTMLElement>('[data-sn-veil]')!;
 		const tip = document.querySelector<HTMLElement>('[data-sn-tip]')!;
 		const toggles = document.querySelectorAll<HTMLButtonElement>('[data-sn-toggle], [data-sn-open]');
-		const filter = nav.querySelector<HTMLInputElement>('[data-sn-filter]')!;
+		const filter = nav.querySelector<HTMLInputElement>('[data-sn-filter]');
 		const items = [...nav.querySelectorAll<HTMLElement>('[data-sn-list] > li')];
 
 		const set = (open: boolean) => {
@@ -135,7 +142,7 @@ const links = [
 		addEventListener('keydown', (e) => e.key === 'Escape' && root.hasAttribute('data-sn-open') && set(false));
 		nav.addEventListener('click', (e) => (e.target as HTMLElement).closest('a') && set(false));
 
-		filter.addEventListener('input', () => {
+		filter?.addEventListener('input', () => {
 			const q = filter.value.trim().toLowerCase();
 			for (const it of items) it.hidden = !!q && !it.dataset.name!.includes(q);
 		});
@@ -158,8 +165,8 @@ const links = [
 		}
 		nav.querySelector('[data-sn-list]')!.addEventListener('scroll', hide, { passive: true });
 
-		// keep the current addon in view in the collapsed rail
-		nav.querySelector<HTMLElement>('.sn-addons [aria-current="page"]')?.scrollIntoView({ block: 'center' });
+		// keep the current page in view in the collapsed rail
+		nav.querySelector<HTMLElement>('.sn-list [aria-current="page"]')?.scrollIntoView({ block: 'center' });
 	}
 </script>
 
@@ -356,7 +363,7 @@ const links = [
 		outline: none;
 	}
 
-	.sn-addons {
+	.sn-list {
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
@@ -365,32 +372,35 @@ const links = [
 		mask-image: linear-gradient(transparent, #000 1rem, #000 calc(100% - 1.5rem), transparent);
 		padding-block: 0.4rem !important;
 	}
-	.sn-addons a {
+	.sn-list a {
 		padding-left: 0.4rem;
 	}
-	.sn-addons img {
+	.sn-list img {
 		flex-shrink: 0;
-		border-radius: 50%;
-		box-shadow: 0 0 0 2px color-mix(in srgb, var(--q) 70%, transparent);
+		border-radius: 6px;
+		box-shadow: 0 0 0 2px color-mix(in srgb, var(--q, #6b5a3a) 70%, transparent);
 		transition:
 			transform 0.25s var(--ease),
 			box-shadow 0.25s;
 	}
-	.sn-addons a:hover img,
-	.sn-addons [aria-current='page'] img {
+	.sn-list a:hover img,
+	.sn-list [aria-current='page'] img {
 		transform: scale(1.08);
 		box-shadow:
-			0 0 0 2px var(--q),
-			0 0 16px color-mix(in srgb, var(--q) 60%, transparent);
+			0 0 0 2px var(--q, var(--gold)),
+			0 0 16px color-mix(in srgb, var(--q, var(--gold)) 60%, transparent);
 	}
-	.sn-addons .sn-label {
+	/* the open panel's width also while collapsed: long names take two lines instead of being cut */
+	.sn-list .sn-label {
 		display: flex;
 		flex-direction: column;
-		min-width: 0;
+		flex: none;
+		width: 12.5rem;
+		padding-block: 0.3rem;
+		white-space: normal;
 	}
 	.sn-name {
-		overflow: hidden;
-		text-overflow: ellipsis;
+		line-height: 1.2;
 		font-size: 0.92rem;
 		font-weight: 600;
 		color: #e8e6f2;
@@ -404,7 +414,7 @@ const links = [
 		padding-top: 0.5rem !important;
 		border-top: 1px solid var(--glass-line);
 	}
-	@media (min-width: 50rem) {
+	@media (min-width: 72.0625rem) {
 		.sn-phone {
 			display: none;
 		}
@@ -447,49 +457,31 @@ const links = [
 			opacity: 0;
 		}
 	}
-	.sn-fab {
-		display: none;
-	}
-
-	/* phones: the rail hides; a floating button opens the panel as a drawer */
+	/* phones: the rail hides; the header's button opens the panel as a drawer from its side */
 	@media (max-width: 50rem) {
 		.sn {
 			/* below the site header, which sits above the page content stack */
 			top: var(--sl-nav-height);
 			z-index: 60;
+			left: auto;
+			right: 0;
+			visibility: hidden;
 			width: min(var(--open), 86vw);
-			translate: -105% 0;
-			transition: translate 0.42s var(--ease);
+			translate: 105% 0;
+			transition:
+				translate 0.42s var(--ease),
+				visibility 0.42s;
 		}
 		:global(html[data-sn-open]) .sn {
 			width: min(var(--open), 86vw);
+			visibility: visible;
 			translate: 0 0;
+		}
+		.sn-toggle svg {
+			rotate: 180deg;
 		}
 		.sn-veil {
 			z-index: 55;
-		}
-		.sn-fab {
-			position: fixed;
-			z-index: 50;
-			left: 1rem;
-			bottom: 1.4rem;
-			display: grid;
-			place-items: center;
-			width: 3.4rem;
-			height: 3.4rem;
-			color: #fff;
-			background: linear-gradient(135deg, var(--arcane-deep), #8e4fd6);
-			border: 0;
-			border-radius: 50%;
-			box-shadow: 0 10px 30px rgb(109 59 184 / 0.55);
-			cursor: pointer;
-		}
-		.sn-fab svg {
-			width: 1.5rem;
-			fill: none;
-			stroke: currentColor;
-			stroke-width: 2;
-			stroke-linecap: round;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

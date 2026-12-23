@@ -9,7 +9,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = T2[lang];
-const types = { d: L(lang, 'TAB_DUNGEONS'), r: L(lang, 'TAB_RAIDS'), e: L(lang, 'TAB_EVENTS'), c: L(lang, 'CHAIN_PART'), q: L(lang, 'TAB_QUESTS'), i: t.items };
+const types = { d: L(lang, 'TAB_DUNGEONS'), r: L(lang, 'TAB_RAIDS'), e: t.events, c: L(lang, 'CHAIN_PART'), q: L(lang, 'TAB_QUESTS'), i: t.items };
 ---
 
 <div class="panel-box" data-search={`/atlas/search-${lang}.json`} data-types={JSON.stringify(types)} data-none={t.searchNone}>

@@ -401,6 +401,11 @@ type Texts2 = {
 	repsTitle: string;
 	repsDesc: string;
 	searchTitle: string;
+	events: string; // the menu's plain names: the addon's own tabs (Traveler's Log, Journeys) do not say what is inside
+	reputations: string;
+	prev: string;
+	next: string;
+	open: string; // a raid whose date has passed
 	searchLabel: string;
 	searchNone: string;
 	yearly: string; // %1 date, %2 days
@@ -410,6 +415,11 @@ type Texts2 = {
 };
 export const T2: Record<Lang, Texts2> = {
 	en: {
+		events: 'Events',
+		reputations: 'Reputations',
+		prev: 'Previous',
+		next: 'Next',
+		open: 'Open now',
 		raidTitle: '%1: bosses, loot and attunement - WoW Forever',
 		raidDesc: '%1, the %2-player WoW Forever raid: when it opens, its bosses, their loot and the attunement.',
 		eventTitle: '%1: every quest (WoW Forever)',
@@ -426,6 +436,11 @@ export const T2: Record<Lang, Texts2> = {
 		items: 'Items',
 	},
 	es: {
+		events: 'Eventos',
+		reputations: 'Reputaciones',
+		prev: 'Anterior',
+		next: 'Siguiente',
+		open: 'Ya abierta',
 		raidTitle: '%1: jefes, botín y requisito - WoW Forever',
 		raidDesc: '%1, la banda de %2 jugadores de WoW Forever: cuándo abre, sus jefes, su botín y el requisito para entrar.',
 		eventTitle: '%1: todas las misiones (WoW Forever)',
@@ -442,6 +457,11 @@ export const T2: Record<Lang, Texts2> = {
 		items: 'Objetos',
 	},
 	de: {
+		events: 'Weltereignisse',
+		reputations: 'Ruf',
+		prev: 'Zurück',
+		next: 'Weiter',
+		open: 'Jetzt offen',
 		raidTitle: '%1: Bosse, Beute und Zugangsquest - WoW Forever',
 		raidDesc: '%1, der Schlachtzug für %2 Spieler in WoW Forever: wann er öffnet, seine Bosse, ihre Beute und der Zugang.',
 		eventTitle: '%1: alle Quests (WoW Forever)',
@@ -458,6 +478,11 @@ export const T2: Record<Lang, Texts2> = {
 		items: 'Gegenstände',
 	},
 	fr: {
+		events: 'Évènements',
+		reputations: 'Réputations',
+		prev: 'Précédent',
+		next: 'Suivant',
+		open: 'Déjà ouvert',
 		raidTitle: '%1 : boss, butin et accès - WoW Forever',
 		raidDesc: '%1, le raid à %2 joueurs de WoW Forever : son ouverture, ses boss, leur butin et la quête d’accès.',
 		eventTitle: '%1 : toutes les quêtes (WoW Forever)',
@@ -474,6 +499,11 @@ export const T2: Record<Lang, Texts2> = {
 		items: 'Objets',
 	},
 	it: {
+		events: 'Eventi',
+		reputations: 'Reputazioni',
+		prev: 'Precedente',
+		next: 'Successivo',
+		open: 'Già aperta',
 		raidTitle: '%1: boss, bottino e accesso - WoW Forever',
 		raidDesc: '%1, l’incursione da %2 giocatori di WoW Forever: quando apre, i boss, il loro bottino e l’accesso.',
 		eventTitle: '%1: tutte le missioni (WoW Forever)',
@@ -490,6 +520,11 @@ export const T2: Record<Lang, Texts2> = {
 		items: 'Oggetti',
 	},
 	pt: {
+		events: 'Eventos',
+		reputations: 'Reputações',
+		prev: 'Anterior',
+		next: 'Próximo',
+		open: 'Já aberta',
 		raidTitle: '%1: chefes, saque e sintonização - WoW Forever',
 		raidDesc: '%1, o raide de %2 jogadores de WoW Forever: quando abre, os chefes, o saque e a sintonização.',
 		eventTitle: '%1: todas as missões (WoW Forever)',
@@ -506,6 +541,11 @@ export const T2: Record<Lang, Texts2> = {
 		items: 'Itens',
 	},
 	ru: {
+		events: 'События',
+		reputations: 'Репутация',
+		prev: 'Назад',
+		next: 'Далее',
+		open: 'Уже открыт',
 		raidTitle: '%1: боссы, добыча и допуск - WoW Forever',
 		raidDesc: '%1 — рейд WoW Forever на %2 игроков: когда открывается, боссы, их добыча и допуск.',
 		eventTitle: '%1: все задания (WoW Forever)',
@@ -522,6 +562,11 @@ export const T2: Record<Lang, Texts2> = {
 		items: 'Предметы',
 	},
 	ko: {
+		events: '이벤트',
+		reputations: '평판',
+		prev: '이전',
+		next: '다음',
+		open: '현재 개방',
 		raidTitle: '%1: 우두머리, 전리품, 입장 조건 - WoW Forever',
 		raidDesc: 'WoW Forever의 %2인 공격대 %1: 개방일, 우두머리, 전리품, 입장 조건.',
 		eventTitle: '%1: 모든 퀘스트 (WoW Forever)',
@@ -538,6 +583,11 @@ export const T2: Record<Lang, Texts2> = {
 		items: '아이템',
 	},
 	zh: {
+		events: '节日活动',
+		reputations: '声望',
+		prev: '上一个',
+		next: '下一个',
+		open: '已开放',
 		raidTitle: '%1：首领、掉落与进入条件 - WoW Forever',
 		raidDesc: 'WoW Forever 的 %2 人团队副本 %1：开放时间、首领、掉落和进入条件。',
 		eventTitle: '%1：全部任务（WoW Forever）',
@@ -554,6 +604,11 @@ export const T2: Record<Lang, Texts2> = {
 		items: '物品',
 	},
 	tw: {
+		events: '節慶活動',
+		reputations: '聲望',
+		prev: '上一個',
+		next: '下一個',
+		open: '已開放',
 		raidTitle: '%1：首領、戰利品與進入條件 - WoW Forever',
 		raidDesc: 'WoW Forever 的 %2 人團隊副本 %1：開放時間、首領、戰利品和進入條件。',
 		eventTitle: '%1：全部任務（WoW Forever）',

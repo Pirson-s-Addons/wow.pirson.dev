@@ -1,6 +1,6 @@
 ---
 // The Atlas home: the hero (as foreverjournal.pro opens) and the dungeon, raid and event cards.
-import { T, type Lang } from '../../lib/atlas/i18n';
+import { T, T2, type Lang } from '../../lib/atlas/i18n';
 import { href, L } from '../../lib/atlas/data';
 import { art } from '../../lib/atlas/view';
 import Cards from './Cards.astro';
@@ -19,9 +19,11 @@ const curse = addons.find((a) => a.id === 'dq')?.url ?? '';
 		<h1>{t.homeTitle}</h1>
 		<p>{t.homeLead}</p>
 		<div class="actions">
+			<a class="redbtn" href="#dungeons">{L(lang, 'TAB_DUNGEONS')}</a>
+			<a class="redbtn" href={href(lang, { kind: 'raids' })}>{L(lang, 'TAB_RAIDS')}</a>
+			<a class="redbtn" href="#events">{T2[lang].events}</a>
+			<a class="redbtn" href={href(lang, { kind: 'search' })}>{L(lang, 'SEARCH')}</a>
 			<a class="redbtn" href={curse} rel="noopener">{t.ctaCurse}</a>
-			<a class="redbtn" href="https://discord.gg/BM3hXNZXTh" rel="noopener">{t.ctaDiscord}</a>
-			<a class="redbtn" href={href(lang, { kind: 'tutorials' })}>{L(lang, 'TAB_TUTORIALS')}</a>
 		</div>
 	</div>
 </section>

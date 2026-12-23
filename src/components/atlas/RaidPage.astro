@@ -1,7 +1,7 @@
 ---
 // A raid: opening date and size, then tabs for Bosses (with loot when known) and the Attunement chain.
-import { LANG, wow, type Lang } from '../../lib/atlas/i18n';
-import { isBoss, raidName, questName, href, itemName, L, type Raid } from '../../lib/atlas/data';
+import { LANG, T2, wow, type Lang } from '../../lib/atlas/i18n';
+import { isBoss, isOpen, raidName, questName, href, itemName, L, type Raid } from '../../lib/atlas/data';
 import { icon, itemIcon, art } from '../../lib/atlas/view';
 import CopyMenu from './CopyMenu.astro';
 import BossTabs from './BossTabs.astro';
@@ -20,10 +20,10 @@ const tabs = [{ key: 'bosses', label: L(lang, 'TAB_BOSSES') }, ...(att ? [{ key:
 
 <header class="page-head">
 	<h1>{title}</h1>
-	<span class="lv"><b>{wow(L(lang, 'RAID_PLAYERS'), r.size)}</b> {wow(L(lang, 'RAID_OPENS'), when)}</span>
+	<span class="lv"><b>{wow(L(lang, 'RAID_PLAYERS'), r.size)}</b> {isOpen(r) ? T2[lang].open : wow(L(lang, 'RAID_OPENS'), when)}</span>
 	{r.entrance && <CopyMenu lang={lang} id={`way-entrance-${r.key}`} point={{ label: title, ...r.entrance }} button={L(lang, 'MAP_ENTRANCE')} icon="https://wow.zamimg.com/images/wow/icons/small/spell_arcane_teleportironforge.jpg" />}
 </header>
-<p class="intro">{r.isForever && <>{L(lang, 'KIND_FOREVER')} · </>}{wow(L(lang, 'BOSS_COUNT'), bosses.length)}{r.lootSource === 'classic' && <> · {L(lang, 'RAID_LOOT_CLASSIC')}</>}</p>
+<p class="intro">{r.isForever && <>{L(lang, 'KIND_FOREVER')} · </>}{L(lang, 'TAB_BOSSES')}: {bosses.length}{r.lootSource === 'classic' && <> · {L(lang, 'RAID_LOOT_CLASSIC')}</>}</p>
 
 <div class="tabs" data-tabs="raid" focusgroup="tablist nomemory" aria-label={title}>
 	{tabs.map((t, i) => <button type="button" class="redbtn" id={`tab-${t.key}`} data-tab={t.key} aria-selected={i === 0 ? 'true' : 'false'} focusgroupstart={i === 0 ? '' : undefined}>{t.label}</button>)}

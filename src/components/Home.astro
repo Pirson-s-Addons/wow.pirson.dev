@@ -1,0 +1,602 @@
+---
+// Home: everything you can do here (src/lib/tools.ts) beside the map of Azeroth, which lights the zones and
+// dungeons of your level. Map data: scripts/world/world.py. The lists under the map hold the same places as
+// normal links, so the map itself is one picture to assistive tech. Without JavaScript everything is lit.
+import { getCollection } from 'astro:content';
+import world from '../data/world.json';
+import addons from '../data/addons.json';
+import { addon as atlas, dungeonName, raidName, href as atlasUrl } from '../lib/atlas/data';
+import { ADDONS_ICON, tools } from '../lib/tools';
+import { href } from '../lib/i18n';
+import ToolList from './ToolList.astro';
+
+const { entry, lang: pageLang } = Astro.locals.starlightRoute;
+const lang = pageLang === 'es' ? 'es' : 'en';
+const l = lang === 'es' ? 1 : 0;
+const w = (en: string, es: string) => (l ? es : en);
+const { title = entry.data.title, tagline } = entry.data.hero ?? {};
+
+const all = tools(lang);
+const todo = [
+	...all.filter((t) => t.key !== 'import'),
+	{
+		key: 'addons', icon: ADDONS_ICON, url: href(lang, 'addons'), task: w('Get the addons', 'Descarga los addons'),
+		text: w(`${addons.length} free addons, each one with its guide`, `${addons.length} addons gratis, cada uno con su guía`),
+	},
+];
+// these two pages may not exist yet (tools.ts, soon): without them, no import band and no links on the zones
+const bring = all.find((t) => t.key === 'import');
+const map = all.find((t) => t.key === 'map');
+
+type Side = 'kalimdor' | 'eastern';
+const MAX = 60;
+const range = (a: number, b: number) => (a === b ? `${a}` : `${a}–${b}`);
+const zones = Object.entries(world.zones)
+	.map(([id, z]) => ({ id, side: z.side as Side, d: z.d, name: z.name[l], min: z.levels?.[0] ?? 0, max: z.levels?.[1] ?? 0, url: map && `${map.url}?zone=${id}` }))
+	.sort((a, b) => a.min - b.min || a.max - b.max);
+const at = world.entrances as Record<string, { side: string; x: number; y: number }>;
+const places = [
+	...atlas.Dungeons.map((d) => ({ name: dungeonName(lang, d), url: atlasUrl(lang, { kind: 'dungeon', d }), min: d.minLevel, max: d.maxLevel, ...at[d.key] })),
+	...atlas.Raids.map((r) => ({ name: raidName(lang, r), url: atlasUrl(lang, { kind: 'raid', r }), min: MAX, max: MAX, ...at[r.key] })),
+].sort((a, b) => a.min - b.min || a.max - b.max);
+// entrances that share a spot (Scarlet Monastery, Blackrock) are one pin
+const pins: { side: string; x: number; y: number; list: typeof places }[] = [];
+for (const p of places) {
+	const same = pins.find((q) => q.side === p.side && Math.hypot(q.x - p.x, q.y - p.y) < 14);
+	if (same) same.list.push(p);
+	else pins.push({ side: p.side, x: p.x, y: p.y, list: [p] });
+}
+const lands: [Side, string][] = [['kalimdor', 'Kalimdor'], ['eastern', w('Eastern Kingdoms', 'Reinos del Este')]];
+
+const posts = (await getCollection('docs', (p) => (l ? /^es\/blog\/[^/]+$/ : /^blog\/[^/]+$/).test(p.id) && !!p.data.date && !p.data.draft))
+	.sort((a, b) => +new Date(b.data.date!) - +new Date(a.data.date!))
+	.slice(0, 3);
+---
+
+<div class="hub not-content">
+	<section class="hub-do">
+		<h1 id="_top" data-page-title class="hub-title">{title}</h1>
+		{tagline && <p class="hub-lead">{tagline}</p>}
+		<ToolList items={todo} />
+	</section>
+
+	<section class="hub-map" data-hub aria-labelledby="hub-level-label">
+		<search class="hub-level" hidden data-hub-level>
+			<label for="hub-level" id="hub-level-label">{w('What level are you?', '¿Qué nivel tienes?')}</label>
+			<input type="range" id="hub-level" min="1" max={MAX} value="20" />
+			<output for="hub-level" aria-hidden="true">20</output>
+		</search>
+		<div class="hub-world">
+			{
+				lands.map(([side, land]) => (
+					<svg viewBox={`0 0 ${world.size[side].join(' ')}`} role="img" aria-label={w(`Map of ${land}: the zones and dungeons of your level are lit.`, `Mapa de ${land}: están iluminadas las zonas y mazmorras de tu nivel.`)}>
+						<defs>
+							<clipPath id={`lit-${side}`}>
+								{zones.filter((z) => z.side === side).map((z) => <use href={`#z${z.id}`} data-min={z.min} data-max={z.max} />)}
+							</clipPath>
+						</defs>
+						<image class="hub-dim" href={`/world/${side}.webp`} width={world.size[side][0]} height={world.size[side][1]} />
+						<image class="hub-lit" href={`/world/${side}.webp`} width={world.size[side][0]} height={world.size[side][1]} clip-path={`url(#lit-${side})`} />
+						{zones.filter((z) => z.side === side).map((z) => (
+							<path id={`z${z.id}`} class="hub-zone" d={z.d} data-min={z.min} data-max={z.max} data-url={z.url} data-tip={z.min ? `${z.name}|${w('Level', 'Nivel')} ${range(z.min, z.max)}` : z.name} />
+						))}
+						{pins.filter((p) => p.side === side).map((p) => (
+							<g class="hub-pin" transform={`translate(${p.x} ${p.y})`} data-list={JSON.stringify(p.list.map((d) => [d.name, d.min, d.max, d.url]))}>
+								<circle r="26" fill="transparent" />
+								<path d="M-11 12V-2a11 11 0 0 1 22 0v14Z" />
+								<path class="hub-door" d="M-5 12V0a5 5 0 0 1 10 0v12Z" />
+							</g>
+						))}
+					</svg>
+				))
+			}
+			<p class="hub-tip" aria-hidden="true" hidden data-hub-tip></p>
+		</div>
+		<p class="hub-hint">{map ? w('Pick a zone to see what grows and lies there, or a dungeon to open its guide.', 'Elige una zona para ver sus recursos o una mazmorra para abrir su guía.') : w('Pick a dungeon to open its guide.', 'Elige una mazmorra para abrir su guía.')}</p>
+		<p class="hub-status" role="status" data-hub-status></p>
+		<div class="hub-found">
+			<section>
+				<h2>{w('Dungeons for your level', 'Mazmorras para tu nivel')}</h2>
+				<ul>
+					{places.map((p) => <li data-min={p.min} data-max={p.max}><a href={p.url}>{p.name} <span>{range(p.min, p.max)}</span></a></li>)}
+				</ul>
+				<p hidden data-hub-none>{w('Your first dungeon opens at level', 'Tu primera mazmorra llega en el nivel')} <b></b>.</p>
+			</section>
+			<section>
+				<h2>{w('Zones for your level', 'Zonas para tu nivel')}</h2>
+				<ul>
+					{zones.filter((z) => z.min).map((z) => <li data-min={z.min} data-max={z.max}><a href={z.url}>{z.name} <span>{range(z.min, z.max)}</span></a></li>)}
+				</ul>
+			</section>
+		</div>
+	</section>
+
+	{
+		bring && (
+			<section class="hub-bring">
+				<img src={bring.icon} alt="" width="64" height="64" loading="lazy" />
+				<div>
+					<h2>{w('Bring your character along', 'Tráete a tu personaje')}</h2>
+					<p>
+						{w(
+							'The addons save what you find and do. Drop their files here and the site shows your own nodes on the map, your rotations, the bosses you have beaten and your games.',
+							'Los addons guardan lo que encuentras y haces. Suelta aquí sus archivos y la web enseña tus nodos en el mapa, tus rotaciones, los jefes que has derrotado y tus partidas.',
+						)}
+					</p>
+				</div>
+				<a class="btn btn-gold" href={bring.url}>{w('Import my data', 'Importar mis datos')}</a>
+			</section>
+		)
+	}
+
+	{
+		posts.length > 0 && (
+			<section class="hub-news">
+				<h2>{w('Latest from the blog', 'Lo último del blog')}</h2>
+				<ul>
+					{posts.map((p) => (
+						<li>
+							<a href={`/${p.id}/`}>
+								<strong>{p.data.title}</strong>
+								<time datetime={new Date(p.data.date!).toISOString()}>{new Date(p.data.date!).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })}</time>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
+</div>
+
+<script>
+	const hub = document.querySelector<HTMLElement>('[data-hub]')!;
+	const input = hub.querySelector<HTMLInputElement>('input')!;
+	const out = hub.querySelector('output')!;
+	const status = hub.querySelector<HTMLElement>('[data-hub-status]')!;
+	const none = hub.querySelector<HTMLElement>('[data-hub-none]')!;
+	const tip = hub.querySelector<HTMLElement>('[data-hub-tip]')!;
+	const world = hub.querySelector<HTMLElement>('.hub-world')!;
+	const es = document.documentElement.lang === 'es';
+	const KEY = 'pa-level';
+	const areas = [...hub.querySelectorAll<SVGElement>('svg [data-min]')];
+	const pins = [...hub.querySelectorAll<SVGElement>('.hub-pin')].map((el) => ({ el, list: JSON.parse(el.dataset.list!) as [string, number, number, string][] }));
+	const lists = [...hub.querySelectorAll<HTMLElement>('.hub-found ul')].map((ul) => [...ul.children] as HTMLElement[]);
+	const fits = (min: number, max: number) => min <= level && level <= max;
+	const inRange = (el: HTMLElement | SVGElement) => fits(+el.dataset.min!, +el.dataset.max!);
+	let level = 0;
+	let later = 0;
+
+	const show = (n: number) => {
+		if (n === level) return;
+		level = n;
+		input.value = out.textContent = String(n);
+		input.style.setProperty('--at', `${((n - 1) / 59) * 100}%`);
+		for (const a of areas) a.classList.toggle('is-off', !inRange(a));
+		for (const p of pins) p.el.classList.toggle('is-off', !p.list.some((d) => fits(d[1], d[2])));
+		for (const li of lists.flat()) li.hidden = !inRange(li);
+		const [dungeons, zones] = lists.map((x) => x.filter((li) => !li.hidden).length);
+		none.hidden = dungeons > 0;
+		none.querySelector('b')!.textContent = String(Math.min(...lists[0].map((li) => +li.dataset.min!).filter((m) => m > n)));
+		// said once the slider rests, not at every step
+		clearTimeout(later);
+		later = window.setTimeout(() => {
+			status.textContent = es
+				? `Nivel ${n}: ${dungeons} ${dungeons === 1 ? 'mazmorra' : 'mazmorras'} y ${zones} ${zones === 1 ? 'zona' : 'zonas'}.`
+				: `Level ${n}: ${dungeons} ${dungeons === 1 ? 'dungeon' : 'dungeons'} and ${zones} ${zones === 1 ? 'zone' : 'zones'}.`;
+		}, 500);
+	};
+
+	hub.querySelector<HTMLElement>('[data-hub-level]')!.hidden = false;
+	const saved = Number(localStorage.getItem(KEY));
+	const first = saved >= 1 && saved <= 60 ? saved : 20;
+	if (saved || matchMedia('(prefers-reduced-motion: reduce)').matches) show(first);
+	else {
+		// first visit: the light walks up from level 1 to show what the slider does
+		const t0 = performance.now();
+		const step = (now: number) => {
+			if (moved) return;
+			const k = Math.min(1, (now - t0) / 1600);
+			show(Math.round(1 + (first - 1) * (1 - (1 - k) ** 2)));
+			if (k < 1) requestAnimationFrame(step);
+		};
+		requestAnimationFrame(step);
+	}
+	let moved = false;
+	input.addEventListener('input', () => {
+		moved = true;
+		show(+input.value);
+		localStorage.setItem(KEY, input.value);
+	});
+
+	// names beside the pointer; a click goes where the list's link goes
+	const target = (e: Event) => (e.target as Element).closest<SVGElement>('.hub-pin, .hub-zone');
+	const doors = (el: SVGElement) => {
+		const p = pins.find((x) => x.el === el);
+		const now = p?.list.filter((d) => fits(d[1], d[2])) ?? [];
+		return now.length ? now : (p?.list ?? []);
+	};
+	world.addEventListener('pointermove', (e) => {
+		const el = target(e);
+		tip.hidden = !el || e.pointerType === 'touch';
+		if (!el || tip.hidden) return;
+		const lines = el.dataset.tip ? [el.dataset.tip.split('|')] : doors(el).map((d) => [d[0], d[1] === d[2] ? String(d[1]) : `${d[1]}–${d[2]}`]);
+		tip.replaceChildren(
+			...lines.map(([name, more = '']) => {
+				const row = document.createElement('span');
+				const b = document.createElement('b');
+				b.textContent = name;
+				row.append(b, more);
+				return row;
+			}),
+		);
+		const box = world.getBoundingClientRect();
+		const x = e.clientX - box.left;
+		tip.style.top = `${e.clientY - box.top}px`;
+		tip.style.left = `${x}px`;
+		tip.classList.toggle('is-left', x > box.width * 0.6);
+	});
+	world.addEventListener('pointerleave', () => (tip.hidden = true));
+	world.addEventListener('click', (e) => {
+		const el = target(e);
+		const url = el?.dataset.url ?? (el && doors(el)[0]?.[3]);
+		if (!url) return;
+		if (e.ctrlKey || e.metaKey) open(url, '_blank', 'noopener');
+		else location.assign(url);
+	});
+</script>
+
+<style>
+	/* room for the map on big screens */
+	:global(html:root[data-has-hero]:has(.hub)) {
+		--sl-content-width: 94rem;
+	}
+	.hub {
+		display: grid;
+		grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
+		gap: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 4vw, 4rem);
+		align-items: start;
+		padding-top: clamp(0.5rem, 3vh, 2rem);
+	}
+	.hub-title {
+		margin: 0;
+		font-size: clamp(2.4rem, 4.6vw, 3.9rem);
+		line-height: 1;
+		text-wrap: balance;
+	}
+	.hub-lead {
+		max-width: 34rem;
+		margin: 0.9rem 0 0;
+		line-height: 1.6;
+		color: #cfcde0;
+	}
+
+	.hub-bring > img {
+		border-radius: 6px;
+		box-shadow:
+			0 0 0 1px #000,
+			0 0 0 2px #6b5a3a;
+	}
+
+	/* level */
+	.hub-level {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) 2.6ch;
+		gap: 1rem;
+		align-items: center;
+	}
+	.hub-level[hidden] {
+		display: none;
+	}
+	.hub-level label {
+		font-family: var(--display);
+		font-size: 1.32rem;
+		color: #fff;
+	}
+	.hub-level output {
+		font-family: var(--display);
+		font-size: 2.3rem;
+		line-height: 1;
+		text-align: end;
+		color: var(--gold);
+	}
+	/* the experience bar of the game */
+	.hub-level input {
+		appearance: none;
+		width: 100%;
+		height: 2.75rem;
+		margin: 0;
+		background: none;
+		cursor: pointer;
+	}
+	.hub-level input::-webkit-slider-runnable-track {
+		height: 0.8rem;
+		border: 1px solid #6b5a3a;
+		border-radius: 3px;
+		background:
+			repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgb(0 0 0 / 0.75) calc(10% - 1px) 10%),
+			linear-gradient(90deg, var(--arcane-deep), var(--arcane)) 0 / var(--at, 32%) 100% no-repeat,
+			#14121c;
+	}
+	.hub-level input::-moz-range-track {
+		height: 0.7rem;
+		border: 1px solid #6b5a3a;
+		border-radius: 3px;
+		background:
+			linear-gradient(90deg, var(--arcane-deep), var(--arcane)) 0 / var(--at, 32%) 100% no-repeat,
+			#14121c;
+	}
+	.hub-level input::-webkit-slider-thumb {
+		appearance: none;
+		width: 1.5rem;
+		height: 1.5rem;
+		margin-top: -0.42rem;
+		border: 2px solid #2b1a05;
+		border-radius: 50%;
+		background: radial-gradient(circle at 35% 30%, #fff3cf, var(--gold) 45%, #a8741f);
+		box-shadow: 0 0 14px rgb(242 196 103 / 0.55);
+	}
+	.hub-level input::-moz-range-thumb {
+		width: 1.3rem;
+		height: 1.3rem;
+		border: 2px solid #2b1a05;
+		border-radius: 50%;
+		background: radial-gradient(circle at 35% 30%, #fff3cf, var(--gold) 45%, #a8741f);
+	}
+
+	/* the world */
+	.hub-world {
+		position: relative;
+		display: grid;
+		grid-template-columns: 576fr 433fr;
+		gap: 1.5%;
+		align-items: center;
+		max-width: 50rem;
+		margin-top: 0.6rem;
+	}
+	.hub-world svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.hub-dim {
+		filter: brightness(0.38) saturate(0.45);
+	}
+	.hub-lit {
+		filter: brightness(1.12) saturate(1.1);
+	}
+	.is-off {
+		display: none;
+	}
+	.hub-zone {
+		display: inline;
+		fill: transparent;
+		stroke: rgb(255 226 150 / 0.75);
+		stroke-width: 1.6;
+		stroke-linejoin: round;
+		cursor: pointer;
+	}
+	.hub-zone:not([data-url]) {
+		cursor: default;
+	}
+	.hub-zone.is-off {
+		display: inline;
+		stroke: transparent;
+	}
+	.hub-zone:hover {
+		fill: rgb(255 240 200 / 0.14);
+		stroke: #fff;
+		stroke-width: 2.4;
+	}
+	.hub-pin {
+		cursor: pointer;
+	}
+	.hub-pin path {
+		fill: var(--gold);
+		stroke: #1b1206;
+		stroke-width: 2.5;
+	}
+	.hub-pin .hub-door {
+		fill: #3b1f66;
+		stroke-width: 1.5;
+	}
+	.hub-pin.is-off {
+		display: inline;
+		opacity: 0.3;
+	}
+	.hub-pin:hover {
+		opacity: 1;
+	}
+	.hub-pin:hover path:not(.hub-door) {
+		fill: #fff;
+	}
+	.hub-tip {
+		position: absolute;
+		z-index: 5;
+		display: grid;
+		gap: 0.2rem;
+		width: max-content;
+		max-width: 17rem;
+		margin: 0;
+		padding: 0.5rem 0.75rem;
+		font-size: 0.86rem;
+		line-height: 1.35;
+		color: var(--gold);
+		background: rgb(9 8 16 / 0.95);
+		border: 1px solid #6b5a3a;
+		border-radius: 6px;
+		pointer-events: none;
+		translate: 16px 14px;
+	}
+	.hub-tip.is-left {
+		translate: calc(-100% - 12px) 14px;
+	}
+	.hub-tip[hidden] {
+		display: none;
+	}
+	.hub-tip :global(b) {
+		margin-inline-end: 0.5rem;
+		color: #fff;
+	}
+	.hub-hint {
+		margin: 0.6rem 0 0;
+		font-size: 0.9rem;
+		color: var(--muted);
+	}
+	.hub-status {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	.hub-found {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+		gap: 1.25rem 2rem;
+		margin-top: 1.25rem;
+	}
+	.hub-found h2 {
+		margin: 0 0 0.5rem;
+		font-size: 1.15rem;
+		color: #fff;
+	}
+	.hub-found ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.hub-found li {
+		margin: 0;
+	}
+	.hub-found li a {
+		display: inline-flex;
+		gap: 0.5rem;
+		align-items: center;
+		min-height: 2.1rem;
+		padding: 0.2rem 0.7rem;
+		font-size: 0.9rem;
+		color: var(--text);
+		text-decoration: none;
+		background: #14121c;
+		border: 1px solid var(--line);
+		border-radius: 6px;
+	}
+	.hub-found li a span {
+		font-size: 0.82rem;
+		font-variant-numeric: tabular-nums;
+		color: var(--gold);
+	}
+	.hub-found li a[href]:hover {
+		color: #fff;
+		border-color: var(--gold);
+	}
+	.hub-found p {
+		margin: 0;
+		color: var(--muted);
+	}
+
+	.hub-bring {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		gap: 1.5rem;
+		align-items: center;
+		padding: 1.6rem 1.8rem;
+		background: linear-gradient(100deg, #1a1330, #0f0d18 60%);
+		border: 1px solid rgb(196 127 243 / 0.35);
+		border-radius: 14px;
+	}
+	.hub-bring h2,
+	.hub-news h2 {
+		margin: 0;
+		font-size: 1.75rem;
+		line-height: 1.15;
+		color: #fff;
+	}
+	.hub-bring p {
+		max-width: 46rem;
+		margin: 0.4rem 0 0;
+		line-height: 1.6;
+		color: #cfcde0;
+	}
+	.hub-news {
+		grid-column: 1 / -1;
+	}
+	.hub-news ul {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+		gap: 0 2rem;
+		margin: 0.8rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.hub-news li {
+		margin: 0;
+	}
+	.hub-news a {
+		display: grid;
+		gap: 0.3rem;
+		padding: 0.9rem 0;
+		color: var(--text);
+		text-decoration: none;
+		border-top: 1px solid var(--line);
+	}
+	.hub-news a:hover strong {
+		color: var(--gold);
+	}
+	.hub-news time {
+		font-size: 0.88rem;
+		color: var(--muted);
+	}
+
+	@media (max-width: 72rem) {
+		.hub {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 2.5rem;
+		}
+		.hub-world {
+			max-width: 46rem;
+			margin-inline: auto;
+		}
+	}
+	@media (max-width: 40rem) {
+		.hub-level {
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 0 1rem;
+		}
+		.hub-level label {
+			grid-column: 1;
+		}
+		.hub-level output {
+			grid-row: 1;
+			grid-column: 2;
+		}
+		.hub-level input {
+			grid-column: 1 / -1;
+		}
+		.hub-found li a {
+			min-height: 2.75rem;
+		}
+		.hub-bring {
+			grid-template-columns: auto minmax(0, 1fr);
+			gap: 0.9rem 1rem;
+			padding: 1.2rem;
+		}
+		.hub-bring > img {
+			width: 46px;
+			height: 46px;
+		}
+		.hub-bring div {
+			display: contents;
+		}
+		.hub-bring p,
+		.hub-bring .btn {
+			grid-column: 1 / -1;
+			margin: 0;
+		}
+	}
+</style>

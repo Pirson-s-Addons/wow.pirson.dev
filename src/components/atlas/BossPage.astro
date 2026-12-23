@@ -1,9 +1,10 @@
 ---
 // A boss's own page (for search engines and links): name, level and home, the model on its stage, the loot.
 import { wow, type Lang } from '../../lib/atlas/i18n';
-import { bossName, dungeonName, raidName, href, L, type Boss, type Dungeon, type Raid } from '../../lib/atlas/data';
+import { addon, isBoss, bossLevel, bossName, dungeonName, raidName, href, L, type Boss, type Dungeon, type Raid } from '../../lib/atlas/data';
 import { art } from '../../lib/atlas/view';
 import BossTabs from './BossTabs.astro';
+import PrevNext from './PrevNext.astro';
 
 interface Props {
 	lang: Lang;
@@ -15,12 +16,15 @@ const { lang, b, d, r } = Astro.props;
 const home = d ? { kind: 'dungeon' as const, d } : { kind: 'raid' as const, r: r! };
 const homeName = d ? dungeonName(lang, d) : raidName(lang, r!);
 const n = bossName(lang, b);
+const all = ((d ? addon.Bosses[d.key] : r!.bosses) ?? []).filter(isBoss);
+const at = all.indexOf(b);
+const link = (x?: Boss) => x && { name: bossName(lang, x), href: href(lang, d ? { kind: 'boss', d, b: x } : { kind: 'boss', r: r!, b: x }) };
 ---
 
 <header class="page-head">
 	<h1>{n}</h1>
 	<span class="lv">
-		{b.level && <><b>{wow(L(lang, 'LEVEL'))}</b> {b.level}</>}
+		{b.level && <><b>{wow(L(lang, 'LEVEL'))}</b> {bossLevel(b)}</>}
 		{b.kind === 'rare' && <> · {L(lang, 'RARE')}</>}
 	</span>
 </header>
@@ -28,3 +32,4 @@ const n = bossName(lang, b);
 <div class="panel-box panel-pad">
 	<BossTabs lang={lang} bosses={[b]} label={n} bg={art(d ? d.key : r!.key, 'lore')} solo />
 </div>
+<PrevNext lang={lang} prev={at > 0 ? link(all[at - 1]) : undefined} next={link(all[at + 1])} />

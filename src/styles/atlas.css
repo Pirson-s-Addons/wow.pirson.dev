@@ -352,21 +352,6 @@ body.atlas {
 	margin: 0 6px;
 	background: #3a2c18;
 }
-.round {
-	width: 44px;
-	height: 44px;
-	padding: 0;
-	border: 0;
-	border-radius: 50%;
-	cursor: pointer;
-	background: #000 center / cover;
-	box-shadow: 0 0 0 2px #5a4424;
-	filter: saturate(0.2) brightness(0.7);
-}
-.round[aria-pressed='true'] {
-	filter: none;
-	box-shadow: 0 0 0 2px var(--gold), 0 0 12px rgb(255 209 0 / 0.4);
-}
 .cards {
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)) !important;
 	gap: 14px !important;
@@ -414,19 +399,6 @@ body.atlas {
 }
 .qrow {
 	height: 48px;
-}
-.qrow .tt {
-	font-size: 14px;
-}
-.qrow .s2 {
-	top: 26px;
-	font-size: 11px;
-}
-.next-link {
-	display: inline-block;
-	margin-top: 10px;
-	color: var(--gold);
-	font: 14px var(--friz);
 }
 
 /* bosses tab: one Journal boss button per boss, its loot under it */
@@ -849,22 +821,6 @@ body.atlas {
 .loot li[hidden] {
 	display: none;
 }
-.loot-row {
-	position: relative;
-	display: block;
-	height: 45px;
-	background: url('/atlas/ui/ej-loot-frame.webp') 0 0 / 100% 45px no-repeat;
-}
-.loot-row.with-boss {
-	height: 61px;
-}
-/* a boss chosen: its loot only, without the "Loot: Boss" line */
-[data-boss] .loot-row.with-boss {
-	height: 45px;
-}
-[data-boss] .loot-row .from {
-	display: none;
-}
 .icon40 {
 	position: absolute;
 	left: 3px;
@@ -884,39 +840,6 @@ body.atlas {
 	border: 2px solid var(--qc, #9d9d9d);
 	border-radius: 3px;
 	box-shadow: inset 0 0 0 1px #000;
-}
-.loot-row .nm {
-	position: absolute;
-	left: 51px;
-	right: 64px;
-	top: 6px;
-	font: 14px var(--friz);
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	text-shadow: 1px 1px 0 #000;
-}
-.loot-row .ty {
-	position: absolute;
-	left: 51px;
-	top: 26px;
-	color: var(--on-dark);
-	font: 11px var(--friz);
-	white-space: nowrap;
-}
-.loot-row .rt {
-	position: absolute;
-	right: 12px;
-	top: 26px;
-	color: var(--on-dark);
-	font: 11px var(--friz);
-}
-.loot-row .from {
-	position: absolute;
-	left: 52px;
-	top: 46px;
-	color: var(--ink);
-	font: 11px var(--friz);
 }
 
 
@@ -957,51 +880,8 @@ body.atlas {
 	width: 4px;
 	background: #66b8ff;
 }
-.qrow .st {
-	position: absolute;
-	left: 10px;
-	top: 9px;
-	width: 24px;
-	height: 24px;
-}
-.qrow .tt {
-	position: absolute;
-	left: 42px;
-	right: 64px;
-	top: 6px;
-	color: var(--gold);
-	font: 12px var(--friz);
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	text-shadow: 1px 1px 0 #000;
-}
-.qrow .s2 {
-	position: absolute;
-	left: 42px;
-	right: 64px;
-	top: 23px;
-	color: #c7bda8;
-	font: 10px var(--friz);
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
 .qrow .s2 .ch {
 	color: #66b8ff;
-}
-.qrow .lv {
-	position: absolute;
-	right: 10px;
-	top: 11px;
-	color: #ffff00;
-	font: 16px var(--friz);
-	text-shadow: 1px 1px 0 #000;
-}
-.qrow .fac {
-	position: absolute;
-	right: 36px;
-	top: 12px;
 }
 .legend {
 	position: absolute;
@@ -1379,29 +1259,6 @@ body.atlas {
 .tier-list > li {
 	margin-bottom: 12px;
 }
-.tier-list h3 {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	margin: 0 0 6px;
-	font: 12px var(--friz);
-}
-.tier-row {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	margin: 0 0 6px 8px;
-}
-.tier-row > span {
-	width: 70px;
-	color: #fff;
-	font: 12px var(--friz);
-}
-.tier-row a {
-	position: relative;
-	width: 34px;
-	height: 34px;
-}
 .tier-row a img {
 	width: 100%;
 	height: 100%;
@@ -1412,12 +1269,6 @@ body.atlas {
 	inset: -1px;
 	border: 2px solid var(--qc, #9d9d9d);
 	border-radius: 3px;
-}
-.tier-row em {
-	margin-left: 6px;
-	color: #aaa;
-	font: 11px var(--friz);
-	font-style: normal;
 }
 .tutorial {
 	position: absolute;
@@ -1463,16 +1314,6 @@ body.atlas {
 	color: var(--ink);
 	font: 13px/1.45 var(--friz);
 }
-.pager {
-	position: absolute;
-	right: 16px;
-	top: 13px;
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	color: #fff;
-	font: 12px var(--friz);
-}
 .search-results {
 	position: absolute;
 	inset: 72px 12px 8px;
@@ -1506,14 +1347,6 @@ body.atlas {
 	inset: auto;
 	min-height: 380px;
 	margin: 0 18px 18px;
-}
-.tutorial[hidden] {
-	display: none !important;
-}
-.pager {
-	position: static;
-	justify-content: flex-end;
-	padding: 12px 18px;
 }
 .search-results .loot {
 	padding: 0 18px 18px;
@@ -1573,9 +1406,6 @@ body.atlas {
 	}
 }
 @media (max-width: 520px) {
-	.brand span {
-		display: none;
-	}
 	.rewards {
 		grid-template-columns: 1fr;
 	}
@@ -1596,48 +1426,6 @@ body.atlas {
 .toggle {
 	display: flex;
 	gap: 6px;
-}
-.toggle button {
-	position: relative;
-	width: 34px;
-	height: 34px;
-	padding: 0;
-	cursor: pointer;
-	background: rgb(0 0 0 / 0.55);
-	border: 3px solid transparent;
-	border-image: url('/atlas/ui/tooltip-9slice.webp') 16 / 8px stretch;
-	/* not fully grey: the red Horde crest went black */
-	filter: saturate(0.35) brightness(0.8);
-}
-.toggle button[aria-pressed='true'] {
-	filter: none;
-	box-shadow: 0 0 0 1px var(--gold), 0 0 10px rgb(255 209 0 / 0.35);
-}
-.toggle button i {
-	position: absolute;
-	width: 16px;
-	height: 20px;
-	background: center / contain no-repeat;
-}
-.toggle .both i:first-child {
-	left: 1px;
-	top: 1px;
-	background-image: url('/atlas/ui/crest-alliance.webp');
-}
-.toggle .both i:last-child {
-	right: 1px;
-	bottom: 1px;
-	background-image: url('/atlas/ui/crest-horde.webp');
-}
-.toggle .alliance i,
-.toggle .horde i {
-	inset: 3px 6px;
-	width: auto;
-	height: auto;
-	background-image: url('/atlas/ui/crest-alliance.webp');
-}
-.toggle .horde i {
-	background-image: url('/atlas/ui/crest-horde.webp');
 }
 .site-top .searchbox {
 	flex: 0 1 230px;
@@ -1716,36 +1504,10 @@ body.atlas {
 .qrow {
 	height: 52px;
 }
-.qrow .st {
-	top: 13px;
-}
-.qrow .tt {
-	top: 8px;
-	font-size: 15px;
-}
-.qrow .s2 {
-	top: 29px;
-	font-size: 12px;
-}
-.qrow .lv {
-	top: 13px;
-	font-size: 18px;
-}
-.qrow .fac {
-	top: 16px;
-}
 .boss-row .label {
 	font-size: 16px;
 }
 .boss-row .meta {
-	font-size: 12px;
-}
-.loot-row .nm {
-	font-size: 15px;
-}
-.loot-row .ty,
-.loot-row .rt,
-.loot-row .from {
 	font-size: 12px;
 }
 .gtt {
@@ -1761,10 +1523,10 @@ body.atlas {
 .renown strong {
 	font-size: 17px;
 }
-.renown small,
-.timeline li,
-.tier-row > span,
-.tier-list h3 {
+.timeline li {
+	font-size: 14px;
+}
+.tier-row > span:first-child {
 	font-size: 14px;
 }
 .tutorial p {
@@ -1987,34 +1749,14 @@ body.atlas {
 	color: #c27bff;
 }
 
-/* the spellbook page arrows (pagers) */
-.page-arrow {
-	flex: none;
-	width: 32px;
-	height: 32px;
-	padding: 0;
-	border: 0;
-	cursor: pointer;
-	background: url('/atlas/ui/page-prev.webp') center / 32px no-repeat;
-}
-.page-arrow.next {
-	background-image: url('/atlas/ui/page-next.webp');
-}
-.page-arrow:hover {
-	filter: brightness(1.25);
-}
-.page-arrow:active {
-	background-image: url('/atlas/ui/page-prev-down.webp');
-}
-.page-arrow.next:active {
-	background-image: url('/atlas/ui/page-next-down.webp');
-}
-.tutorial .txt {
-	right: 64px;
-	top: 40px;
-}
-.tutorial .art {
-	left: 44px;
+@media (min-width: 901px) {
+	.tutorial .txt {
+		right: 64px;
+		top: 40px;
+	}
+	.tutorial .art {
+		left: 44px;
+	}
 }
 .sec-head {
 	color: var(--gold);
@@ -2060,8 +1802,8 @@ body.atlas {
 		height: 34px;
 		padding: 0 12px;
 	}
-	/* the sheet is the page: before the list of its siblings */
-	.split > .parchment {
+	/* a quest's page: its sheet before the list of its siblings */
+	.sheet-first > .parchment {
 		order: -1;
 	}
 	.page-head h1 {
@@ -2235,7 +1977,6 @@ body.atlas {
 	filter: brightness(1.15);
 }
 .intro a:hover,
-.next-link:hover,
 .panel-title a:hover,
 .timeline a:hover,
 .site-main small > a:hover {
@@ -2258,15 +1999,6 @@ body.atlas {
 }
 .redbtn:hover::after {
 	opacity: 0.55;
-}
-/* filters: lit a step on hover, fully when pressed */
-.round:hover,
-.toggle button:hover {
-	filter: saturate(0.6) brightness(0.95);
-}
-.round[aria-pressed='true']:hover,
-.toggle button[aria-pressed='true']:hover {
-	filter: brightness(1.1);
 }
 /* the quest list: the selected row's glow, fainter */
 .qrow:hover::before {
@@ -2317,9 +2049,6 @@ body.atlas {
 	filter: saturate(0.7) brightness(0.95);
 }
 /* "Loot: Boss" sits under the frame, on the dark stone: parchment ink there was unreadable */
-.loot-row .from {
-	color: #b3a68d;
-}
 /* the creature art (128 px from -76) ends 52 px into the body: the name starts past it, not on top of it */
 .boss-row .creature ~ .label,
 .boss-row .creature ~ .meta {
@@ -2366,7 +2095,7 @@ body.atlas {
 	.boss-detail {
 		grid-area: 2 / 1;
 	}
-	.boss-list {
+	.bosses > .boss-list {
 		grid-auto-flow: column;
 		grid-auto-columns: 280px;
 		overflow-x: auto;
@@ -2386,12 +2115,6 @@ body.atlas {
 	width: 56px;
 	height: 56px;
 	clip-path: inset(0 0 14px 0);
-}
-/* item text inside the name plate of the loot frame, not on its edge */
-.loot-row .nm,
-.loot-row .ty,
-.loot-row .from {
-	left: 66px;
 }
 /* the chosen boss: a stage over the dungeon's art, the model turning in it, its name at the foot */
 .boss-stage {
@@ -2522,7 +2245,7 @@ body.atlas {
 	pointer-events: none;
 }
 @media (max-width: 900px) {
-	.boss-list {
+	.bosses > .boss-list {
 		grid-auto-columns: 300px;
 	}
 }
@@ -2621,4 +2344,407 @@ body.atlas {
 .boss-title a:hover {
 	text-decoration: underline;
 	text-underline-offset: 4px;
+}
+
+/* ---------- at a glance: labelled filters, whole names, everything in sight on a phone ---------- */
+:root {
+	color-scheme: dark;
+}
+/* filters: a picture and its name */
+.round,
+.toggle button {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 44px;
+	padding: 0 16px 0 6px;
+	color: #e9dcc2;
+	font: 15px var(--friz);
+	cursor: pointer;
+	background: #16110c;
+	border: 1px solid #5a4424;
+	border-radius: 22px;
+}
+.round:hover,
+.toggle button:hover {
+	color: #fff;
+	border-color: #b08a4a;
+}
+.round[aria-pressed='true'],
+.toggle button[aria-pressed='true'] {
+	color: var(--gold);
+	background: #2c2010;
+	border-color: var(--gold);
+	box-shadow: 0 0 0 1px var(--gold);
+}
+.round img {
+	border-radius: 50%;
+	object-fit: cover;
+}
+.toggle {
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.toggle span {
+	display: flex;
+	margin-left: 6px;
+}
+.toggle i {
+	width: 18px;
+	height: 24px;
+	background: url('/atlas/ui/crest-alliance.webp') center / contain no-repeat;
+}
+.toggle .both i:last-child,
+.toggle .horde i {
+	background-image: url('/atlas/ui/crest-horde.webp');
+}
+.card .info,
+.card .prog {
+	font-size: 14px !important;
+}
+
+/* quest rows: the title takes the lines it needs */
+.qrow {
+	display: grid;
+	grid-template-columns: 24px minmax(0, 1fr) auto auto;
+	column-gap: 9px;
+	align-items: center;
+	box-sizing: border-box;
+	height: auto;
+	min-height: 52px;
+	padding: 7px 10px;
+}
+.qrow .st {
+	grid-row: span 2;
+	width: 24px;
+	height: 24px;
+}
+.qrow .tt {
+	color: var(--gold);
+	font: 15px/1.2 var(--friz);
+	text-shadow: 1px 1px 0 #000;
+}
+.qrow .s2 {
+	grid-area: 2 / 2;
+	color: #c7bda8;
+	font: 13px var(--friz);
+}
+.qrow .fac {
+	grid-area: 1 / 3 / span 2;
+}
+.qrow .lv {
+	grid-area: 1 / 4 / span 2;
+	min-width: 20px;
+	color: #ffff00;
+	font: 18px var(--friz);
+	text-align: right;
+	text-shadow: 1px 1px 0 #000;
+}
+
+/* loot rows: the text inside the name plate of the loot frame, long names on two lines */
+.loot-row {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: 10px;
+	align-content: center;
+	box-sizing: border-box;
+	min-height: 48px;
+	height: 100%;
+	padding: 5px 14px 6px 66px;
+	color: var(--on-dark);
+	font: 13px var(--friz);
+	background: url('/atlas/ui/ej-loot-frame.webp') 0 0 / 100% 100% no-repeat;
+}
+.loot-row .icon40 {
+	top: calc(50% - 20px);
+}
+.loot-row .nm {
+	grid-column: 1 / -1;
+	font-size: 15px;
+	line-height: 1.2;
+	text-shadow: 1px 1px 0 #000;
+}
+.loot-row .from {
+	grid-column: 1 / -1;
+	color: #c7bda8;
+}
+.search-results .loot {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.atlas .searchbox.big input {
+	padding-left: 40px;
+	background:
+		url('/atlas/ui/search-glass.webp') 13px center / 16px no-repeat,
+		#16110c;
+	border: 1px solid #8a6a3a;
+	border-radius: 6px;
+}
+.crumbs {
+	align-items: baseline;
+}
+
+/* tier sets: the set's name, then its eight pieces at a size a finger can hit */
+.tier-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+	gap: 14px;
+}
+.tier-list > li {
+	margin: 0;
+	padding: 14px;
+	background: rgb(0 0 0 / 0.35);
+	border: 1px solid #3a2c18;
+	border-radius: 6px;
+}
+.tier-list h2 {
+	margin: 0 0 8px;
+	font: 20px var(--friz);
+}
+.tier-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 7px;
+	margin: 0 0 12px;
+}
+.tier-row em {
+	flex: 1;
+	color: #c7bda8;
+	font: 14px var(--friz);
+}
+.tier-row .pieces {
+	flex: 1 1 100%;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.tier-row a {
+	position: relative;
+	width: 40px;
+	height: 40px;
+}
+
+/* the pages before and after */
+.prev-next {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 16px;
+}
+.prev-next a {
+	flex: 0 1 auto;
+	padding: 10px 18px;
+	color: var(--gold);
+	font: 17px var(--friz);
+	background: #16110c;
+	border: 1px solid #5a4424;
+	border-radius: 6px;
+}
+.prev-next a:hover {
+	border-color: var(--gold);
+}
+.prev-next .next {
+	margin-left: auto;
+	text-align: right;
+}
+.prev-next small {
+	display: block;
+	color: #c7bda8;
+	font-size: 13px;
+}
+/* reputations are cards to read, not buttons: what is a link looks like one */
+.renown li {
+	background: rgb(0 0 0 / 0.35);
+	border: 1px solid #3a2c18;
+	border-radius: 6px;
+}
+.renown a {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.renown small {
+	font-size: 14px;
+}
+.page-head .copy .redbtn {
+	height: 36px;
+	font-size: 14px;
+}
+.boss-row .badge {
+	font-size: 12px;
+}
+.site-foot .legal {
+	font-size: 12px;
+	color: #9c8f78;
+}
+.site-nav .to-site {
+	margin-left: auto;
+}
+.site-nav .to-site a {
+	color: #c79be8;
+}
+/* the current section is underlined, not told by colour alone */
+.site-nav [aria-current] {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 7px;
+}
+
+@media (max-width: 900px) {
+	/* two short rows (brand and language, search and addon), then the whole menu as buttons: nothing to swipe */
+	.site-top .brand {
+		font-size: 18px;
+	}
+	.site-top .searchbox {
+		order: 3;
+		flex: 1 1 150px;
+	}
+	.site-top .searchbox,
+	.site-top .searchbox input,
+	.site-top .btn-dl {
+		height: 40px;
+	}
+	.site-top .btn-dl {
+		order: 4;
+	}
+	.site-nav {
+		flex-wrap: wrap;
+		gap: 6px;
+		overflow: visible;
+	}
+	.site-nav a {
+		padding: 10px 11px;
+		letter-spacing: 0.02em;
+		text-transform: none;
+		font-size: 14px;
+		background: #1c1610;
+		border: 1px solid #3a2c18;
+	}
+	.site-nav [aria-current] {
+		border-color: var(--gold);
+	}
+	.site-nav .to-site {
+		margin: 0;
+	}
+	.tabs {
+		flex-wrap: wrap;
+	}
+	.tabs button {
+		flex: 1 0 auto;
+		height: 42px;
+	}
+	.crumbs a,
+	.site-foot li a {
+		display: inline-block;
+		padding: 7px 0;
+	}
+	/* a dungeon or event is its list; only a quest's own page opens on the sheet */
+	.split:not(.sheet-first) > .parchment {
+		display: none;
+	}
+	/* the plain parchment of the quest sheet: the burnt edges of the wide one would stretch over the text */
+	.tutorial {
+		min-height: 0;
+		margin: 0 8px 14px;
+		padding: 16px;
+		background:
+			linear-gradient(rgb(236 218 176 / 0.5), rgb(226 204 158 / 0.5)),
+			url('/atlas/ui/ej-book.webp') right center / 205% 112% no-repeat,
+			#d8bd8c;
+		border-radius: 4px;
+	}
+	/* the bosses, a row to swipe: the next one peeks in and the row fades at the edge */
+	.bosses > .boss-list {
+		grid-auto-columns: min(340px, max(66vw, 232px));
+		overflow-y: hidden;
+		padding-inline-end: 40px;
+		scrollbar-width: none;
+		mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent);
+	}
+	/* rows a fingertip can hit */
+	.crumbs a,
+	.chain-exp a,
+	.renown a {
+		min-height: 36px;
+		display: flex;
+		align-items: center;
+	}
+	.crumbs a {
+		display: inline-flex;
+	}
+	.chain-exp summary {
+		padding-block: 11px;
+	}
+	.chain-links a,
+	.chain-links span {
+		height: 36px;
+		line-height: 36px;
+	}
+	.site-foot .cols {
+		grid-template-columns: 1fr 1fr;
+	}
+	.site-foot .cols > :first-child {
+		grid-column: 1 / -1;
+	}
+}
+@media (max-width: 480px) {
+	/* the menu right above already has these */
+	.hero .actions {
+		display: none;
+	}
+	.hero {
+		min-height: 200px;
+		padding-block: 28px 10px;
+	}
+	.site-top .brand {
+		gap: 7px;
+		font-size: clamp(14px, 4.6vw, 18px);
+	}
+	.boss-list .boss-row .label {
+		font-size: clamp(12px, 3.8vw, 14px);
+	}
+	.site-top .btn-icon {
+		display: none;
+	}
+	.site-top > .dropdown > summary {
+		padding-left: 7px;
+	}
+	.card .name {
+		font-size: clamp(17px, 5.6vw, 21px) !important;
+	}
+	.round,
+	.toggle button {
+		height: 40px;
+		padding-right: 12px;
+		font-size: 14px;
+	}
+	.round img {
+		width: 28px;
+		height: 28px;
+	}
+	.filters .sep {
+		display: none;
+	}
+	.panel-pad {
+		padding-inline: 8px;
+	}
+	.boss-stage {
+		height: 300px;
+	}
+	.site-top .searchbox {
+		flex-basis: 110px;
+		min-width: 0;
+	}
+	.site-top .btn-dl {
+		padding: 0 9px;
+		font-size: 13px;
+	}
+	.tier-row .pieces {
+		display: grid;
+		grid-template-columns: repeat(4, 44px);
+	}
+	.tier-row a {
+		width: 44px;
+		height: 44px;
+	}
 }

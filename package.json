@@ -15,7 +15,14 @@
     "atlas:maps": "python3 -I scripts/atlas/maps.py",
     "atlas:check": "node --experimental-strip-types scripts/atlas/check.ts",
     "atlas:ui": "python3 -I scripts/atlas/ui.py",
-    "atlas:models": "python3 -I scripts/atlas/models.py"
+    "atlas:models": "python3 -I scripts/atlas/models.py",
+    "world:maps": "python3 -I scripts/world/maps.py",
+    "world:data": "python3 -I scripts/world/world.py",
+    "world:gather": "python3 -I scripts/world/gather.py",
+    "world:talents": "python3 -I scripts/world/talents.py",
+    "rotations:extract": "node scripts/rotations/extract.mjs",
+    "rotations:check": "node --experimental-strip-types scripts/rotations/check.ts",
+    "ttt:check": "node --experimental-strip-types scripts/tictactoe/check.ts"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",

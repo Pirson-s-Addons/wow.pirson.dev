@@ -1,4 +1,5 @@
 @import '@fontsource/marcellus/400.css';
+@import '@fontsource-variable/manrope/wght.css';
 /* Goodmountain by Hermann S Designs (display type inspired by Warcraft): served unmodified, its
    licence sits next to the file (public/fonts/goodmountain/LICENSE.md). Marcellus stays as fallback. */
 @font-face {
@@ -6,7 +7,6 @@
 	src: url('/fonts/goodmountain/Goodmountain-Regular.woff2') format('woff2');
 	font-display: swap;
 }
-@import '@fontsource-variable/manrope/wght.css';
 
 /* ---------- tokens ----------
    obsidian: page · glass: translucent panels over art · line: hairlines
@@ -37,13 +37,14 @@
 	--sl-color-gray-1: #e4e3ec;
 	--sl-color-gray-2: #c4c3d2;
 	--sl-color-gray-3: var(--muted);
-	--sl-color-gray-4: #5d5c72;
+	--sl-color-gray-4: #8a89a3;
 	--sl-color-gray-5: #2e2d3e;
 	--sl-color-gray-6: #17161f;
 	--sl-color-black: var(--obsidian);
 	--sl-color-bg-nav: rgb(7 8 12 / 0.7);
 }
-html[data-has-hero] {
+/* :root too: Starlight's own width for pages without a sidebar is a stronger selector than html[…] */
+html:root[data-has-hero] {
 	--sl-content-width: 78rem;
 }
 html,
@@ -151,24 +152,13 @@ h2,
 	opacity: 1;
 }
 
-/* ---------- home: shared chapter pieces ---------- */
+/* ---------- shared words ---------- */
 .mono {
 	font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 	font-size: 0.8rem;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 	color: var(--muted);
-}
-.eyebrow {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.5rem;
-	margin: 0;
-	font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-	font-size: 0.8rem;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	color: var(--gold);
 }
 /* Icons drawn inside Goodmountain (it maps them to emoji code points): forced to the font's
    monochrome glyph, never the system's colour emoji. */
@@ -178,11 +168,6 @@ h2,
 	font-variant-emoji: text;
 	line-height: 1;
 	color: var(--gold);
-}
-.eyebrow .glyph {
-	margin-right: 0.15rem;
-	font-size: 1.35rem;
-	text-shadow: 0 0 12px rgb(242 196 103 / 0.45);
 }
 .cta-title {
 	display: flex;
@@ -194,19 +179,16 @@ h2,
 	font-size: clamp(3rem, 8vw, 5.5rem);
 	filter: drop-shadow(0 0.05em 0 #4a2c08) drop-shadow(0 0 18px rgb(242 196 103 / 0.35));
 }
-.eyebrow span {
-	color: #fff;
-}
-/* ---------- home hero: loading screen ---------- */
+/* ---------- /addons/: header over in-game footage ---------- */
 .hx {
 	position: relative;
 	isolation: isolate;
 	margin-inline: calc(50% - 50vw);
 	margin-top: calc(-1 * var(--sl-content-pad-y, 2rem));
-	padding-top: clamp(4rem, 14vh, 9rem);
-	min-height: min(56rem, calc(100svh - var(--sl-nav-height)));
+	padding-block: clamp(2.5rem, 7vh, 5rem) 3.5rem;
+	min-height: min(38rem, 72svh);
 	display: grid;
-	grid-template-rows: 1fr auto;
+	align-content: center;
 	text-align: center;
 	overflow: clip;
 }
@@ -249,27 +231,6 @@ h2,
 	border-bottom: 0;
 	mask: linear-gradient(#000 40%, transparent 85%);
 }
-.hx-embers span {
-	position: absolute;
-	bottom: -1rem;
-	left: calc(var(--i) * 7.3% + 2%);
-	width: 4px;
-	height: 4px;
-	border-radius: 50%;
-	background: #ffb54a;
-	box-shadow: 0 0 10px 2px rgb(255 140 40 / 0.7);
-	opacity: 0;
-	animation: ember calc(7s + var(--i) * 0.45s) linear calc(var(--i) * -0.9s) infinite;
-}
-@keyframes ember {
-	10% {
-		opacity: 0.9;
-	}
-	to {
-		opacity: 0;
-		transform: translate(calc(sin(var(--i)) * 4rem), -70vh);
-	}
-}
 .hx-copy {
 	display: flex;
 	flex-direction: column;
@@ -277,18 +238,13 @@ h2,
 	align-self: center;
 }
 .hx-title {
-	margin: 1.1rem 0 0;
-	max-width: 15ch;
-	font-size: clamp(3rem, 8vw, 7rem);
+	margin: 0;
+	max-width: 18ch;
+	font-size: clamp(2.7rem, 6vw, 5rem);
 	line-height: 0.95;
 	letter-spacing: -0.01em;
 	text-wrap: balance;
 	animation: rise 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both;
-}
-.hx-title em {
-	font-style: normal;
-	--bevel: linear-gradient(180deg, #fff7d6 0%, #ffd77a 47%, #a8741f 50%, #e2a947 100%);
-	--bevel-edge: #4a2c08;
 }
 @keyframes rise {
 	from {
@@ -307,7 +263,7 @@ h2,
 }
 .hx-tagline {
 	max-width: 36rem;
-	margin: 1.5rem 0 0;
+	margin: 1rem 0 0;
 	font-size: clamp(1.05rem, 1.6vw, 1.22rem);
 	line-height: 1.6;
 	color: #dcdae8;
@@ -320,37 +276,12 @@ h2,
 	margin-top: 2.2rem;
 }
 .hx-meta {
-	margin: 1.2rem 0 0;
+	margin: 1.1rem 0 0;
+	color: #cfcde0;
 }
-.hx-meta + .hx-meta {
-	margin-top: 0.4rem;
-	color: rgb(156 155 176 / 0.75);
-}
-.hx-stats {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	width: min(44rem, 100%);
-	margin: 3.5rem auto 2rem;
-	border-radius: 18px;
-	overflow: hidden;
-}
-.hx-stats div {
-	display: flex;
-	flex-direction: column-reverse;
-	padding: 1.1rem 1.4rem;
-}
-.hx-stats div + div {
-	border-left: 1px solid var(--glass-line);
-}
-.hx-stats dd {
-	margin: 0;
-	font-family: var(--display);
-	font-size: clamp(1.5rem, 3vw, 2.2rem);
+.hx-meta strong {
+	font-variant-numeric: tabular-nums;
 	color: var(--gold);
-}
-.hx-stats dt {
-	font-size: 0.85rem;
-	color: var(--muted);
 }
 
 /* zone name in the corner, like a loading screen's tip */
@@ -359,10 +290,9 @@ h2,
 	left: calc(max(1.25rem, calc(50vw - 39rem)) + var(--rail-half));
 	bottom: 1.6rem;
 	margin: 0;
+	font-family: var(--display);
+	font-size: 1.1rem;
 	color: rgb(242 196 103 / 0.85);
-}
-.hx-zone::before {
-	content: '◆ ';
 }
 /* floating sound switch + volume */
 .sound {
@@ -402,6 +332,22 @@ h2,
 	border: 0;
 	border-radius: 999px;
 	cursor: pointer;
+}
+/* narrow screens: the bars alone, so the switch does not cover the page */
+@media (max-width: 50rem) {
+	.sound-btn {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		justify-content: center;
+		padding: 0;
+	}
+	.sound-btn span:last-child {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
 }
 /* the slider shows while the sound is on */
 .sound-vol {
@@ -450,14 +396,14 @@ h2,
 	}
 }
 
-/* ---------- home chapters ---------- */
-.home {
+/* ---------- /addons/: chapters ---------- */
+.ax {
 	display: flex;
 	flex-direction: column;
 	gap: clamp(5rem, 10vw, 8rem);
 	padding-top: 3rem;
 }
-.home h2 {
+.ax h2 {
 	margin: 0;
 	font-size: clamp(2.2rem, 5vw, 3.8rem);
 	line-height: 1.02;
@@ -465,13 +411,13 @@ h2,
 }
 /* Chiselled lettering, like the Goodmountain specimen: lit upper half, shaded lower half split in
    the middle of every line (the gradient tiles once per line height), a thin dark edge and a short
-   extrusion below. --bevel / --bevel-edge recolour it (gold on the hero's <em>). */
+   extrusion below. */
 .hx-title,
-.hx-title em,
-.home h2,
+.hub-title,
+.ax h2,
 .ah h1 {
 	color: transparent;
-	background: var(--bevel, linear-gradient(180deg, #ffffff 0%, #efe6ff 47%, #9f88bd 50%, #d3c3e8 100%));
+	background: linear-gradient(180deg, #ffffff 0%, #efe6ff 47%, #9f88bd 50%, #d3c3e8 100%);
 	background-size: 100% 1lh;
 	/* room above the line for accents (Ú, É...): the tiles start at the content box and repeat
 	   upwards into the padding, so the gradient still splits every line in its middle */
@@ -479,13 +425,10 @@ h2,
 	background-origin: content-box;
 	-webkit-background-clip: text;
 	background-clip: text;
-	-webkit-text-stroke: 0.018em var(--bevel-edge, #2a1838);
+	-webkit-text-stroke: 0.018em #2a1838;
 	text-shadow: none;
-	filter: drop-shadow(0 0.035em 0 var(--bevel-edge, #2a1838)) drop-shadow(0 0.07em 0 rgb(0 0 0 / 0.55))
+	filter: drop-shadow(0 0.035em 0 #2a1838) drop-shadow(0 0.07em 0 rgb(0 0 0 / 0.55))
 		drop-shadow(0 6px 24px rgb(0 0 0 / 0.5));
-}
-.hx-title em {
-	filter: drop-shadow(0 0 22px rgb(242 196 103 / 0.3));
 }
 .sec-head {
 	display: flex;
@@ -519,7 +462,34 @@ h2,
 	color: #cfcde0;
 }
 
-/* 01 · action bar */
+/* action bar over the footage: a bonus for the mouse (names on hover); without one, the catalog names them all */
+@media not ((hover: hover) and (min-width: 64rem)) {
+	.hx .actionbar {
+		display: none;
+	}
+}
+.ab-slot::before {
+	content: attr(data-name);
+	position: absolute;
+	z-index: 2;
+	bottom: calc(100% + 8px);
+	left: 50%;
+	translate: -50% 0;
+	padding: 0.3rem 0.7rem;
+	font-size: 0.85rem;
+	font-weight: 700;
+	white-space: nowrap;
+	color: #fff;
+	background: #1b1830;
+	border: 1px solid var(--q);
+	border-radius: 8px;
+	opacity: 0;
+	pointer-events: none;
+}
+.ab-slot:hover::before,
+.ab-slot:focus-visible::before {
+	opacity: 1;
+}
 .actionbar {
 	/* 12 buttons a row, like a real action bar */
 	display: grid;
@@ -527,6 +497,7 @@ h2,
 	gap: 0.5rem;
 	width: max-content;
 	max-width: 100%;
+	margin: 2.5rem auto 0;
 	padding: 0.7rem;
 	background: linear-gradient(#1b1913, #0c0b08);
 	border: 1px solid #5b4a26;
@@ -582,7 +553,7 @@ h2,
 	position: absolute;
 	top: 1px;
 	right: 4px;
-	font-size: 0.72rem;
+	font-size: 0.75rem;
 	font-weight: 800;
 	color: #fff;
 	text-shadow:
@@ -590,7 +561,35 @@ h2,
 		0 0 2px #000;
 }
 
-/* 02 · game version filter: one card per version, with its expansion logo */
+/* search box */
+.find {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.6rem 1rem;
+	margin: 0 0 1rem;
+	font-weight: 700;
+	color: var(--gold);
+}
+.find[hidden] {
+	display: none;
+}
+.find input {
+	flex: 0 1 26rem;
+	min-width: 0;
+	height: 3rem;
+	padding: 0 1.1rem;
+	font: inherit;
+	font-weight: 500;
+	color: #fff;
+	background: rgb(255 255 255 / 0.05);
+	border: 1px solid rgb(242 196 103 / 0.45);
+	border-radius: 12px;
+}
+.find input::placeholder {
+	color: #a9a7bd;
+}
+/* game version filter: one card per version, with its expansion logo */
 .eras {
 	/* "All" first, then every expansion in release order */
 	display: grid;
@@ -646,7 +645,7 @@ h2,
 	color: var(--gold);
 }
 .era-year {
-	font-size: 0.68rem;
+	font-size: 0.75rem;
 	color: var(--gold);
 }
 .era-name {
@@ -655,8 +654,29 @@ h2,
 	line-height: 1.25;
 }
 .era-n {
-	font-size: 0.72rem;
+	font-size: 0.75rem;
 	color: var(--muted);
+}
+/* narrow screens: one row to swipe, only the versions with addons */
+@media (max-width: 50rem) {
+	.eras {
+		display: flex;
+		margin-inline: -1rem;
+		padding-inline: 1rem 3rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+		mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
+	}
+	.era {
+		flex: 0 0 7.2rem;
+	}
+	.era.is-off {
+		display: none;
+	}
+	.era-art,
+	.eras .era-art img {
+		height: 3.4rem;
+	}
 }
 .era:hover {
 	border-color: rgb(242 196 103 / 0.4);
@@ -686,10 +706,10 @@ h2,
 	transform: none;
 }
 
-/* 02 · lineup: every addon as an item tooltip */
+/* lineup: every addon as an item tooltip */
 .lineup {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
 	gap: 1.4rem;
 	margin: 0;
 	padding: 0;
@@ -744,18 +764,6 @@ h2,
 	inset: 0;
 	background: linear-gradient(transparent 55%, #0c0f24);
 }
-.loot-num {
-	position: absolute;
-	top: 0.4rem;
-	right: 0.8rem;
-	z-index: 1;
-	font-family: var(--display);
-	font-size: 2.6rem;
-	line-height: 1;
-	color: transparent;
-	-webkit-text-stroke: 1px rgb(255 255 255 / 0.75);
-	text-shadow: 0 2px 20px rgb(0 0 0 / 0.6);
-}
 .loot-tip {
 	position: relative;
 	display: flex;
@@ -809,7 +817,31 @@ h2,
 	color: #ffd100;
 }
 
-/* 03 · videos and marquee */
+/* phones: a compact row per addon (logo, name, what it does), so the whole list is a short scroll */
+@media (max-width: 36rem) {
+	.lineup {
+		gap: 0.7rem;
+	}
+	.loot-art,
+	.loot .loot-row,
+	.loot-req,
+	.loot-go {
+		display: none;
+	}
+	.loot-tip {
+		display: grid;
+		grid-template-columns: 52px 1fr;
+		column-gap: 0.9rem;
+		align-content: start;
+		padding: 0.9rem 1rem;
+	}
+	.loot-logo {
+		grid-row: span 3;
+		margin: 0.2rem 0 0;
+	}
+}
+
+/* videos and marquee */
 .videos {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
@@ -924,7 +956,7 @@ h2,
 	}
 }
 
-/* 04 · principles */
+/* principles */
 .principles {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
@@ -932,20 +964,12 @@ h2,
 	margin: 0;
 	padding: 0;
 	list-style: none;
-	counter-reset: p;
 	border-top: 1px solid var(--line);
 }
 .principles li {
-	counter-increment: p;
 	margin: 0;
 	padding: 1.6rem 1.6rem 1.8rem 0;
 	border-bottom: 1px solid var(--line);
-}
-.principles li::before {
-	content: counter(p, decimal-leading-zero);
-	font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-	font-size: 0.8rem;
-	color: var(--gold);
 }
 .principles h3 {
 	margin: 0.6rem 0 0.4rem;
@@ -1231,7 +1255,7 @@ h2,
 /* ---------- site footer ---------- */
 .site-foot {
 	display: grid;
-	grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+	grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
 	gap: 2rem;
 	margin-top: 5rem;
 	padding-top: 2.2rem;
@@ -1258,9 +1282,11 @@ h2,
 	list-style: none;
 }
 .site-foot li {
-	margin: 0.35rem 0;
+	margin: 0;
 }
 .site-foot a {
+	display: inline-block;
+	padding: 0.35rem 0;
 	color: var(--sl-color-gray-2);
 	text-decoration: none;
 }
@@ -1301,22 +1327,16 @@ h2,
 /* ---------- small screens ---------- */
 @media (max-width: 60rem) {
 	.site-foot {
-		grid-template-columns: minmax(0, 1fr);
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+	}
+	.site-foot-brand {
+		grid-column: 1 / -1;
+	}
+	.site-foot a {
+		padding: 0.6rem 0;
 	}
 }
 @media (max-width: 36rem) {
-	.actionbar {
-		grid-template-columns: repeat(6, minmax(0, 3.5rem));
-	}
-	.hx-stats div {
-		padding: 0.9rem 0.8rem;
-	}
-	.hx-stats dd {
-		font-size: 1.35rem;
-	}
-	.hx-stats dt {
-		font-size: 0.72rem;
-	}
 	.addon-hero-body {
 		flex-direction: column;
 	}
@@ -1325,9 +1345,7 @@ h2,
 @media (prefers-reduced-motion: reduce) {
 	.hx-title {
 		animation: none;
-		background-position: 0 0;
 	}
-	.hx-embers,
 	.marquee-row {
 		animation: none !important;
 	}
@@ -1509,6 +1527,16 @@ h2,
 	list-style: none;
 	overflow-x: auto;
 	scrollbar-width: none;
+}
+/* the row fades where it goes on past the edge */
+@media (max-width: 50rem) {
+	.ah-nav ul {
+		padding-inline-end: 3rem;
+		mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
+	}
+	.ah-nav a {
+		padding-block: 0.65rem;
+	}
 }
 .ah-nav li {
 	flex-shrink: 0;
@@ -1792,6 +1820,13 @@ main:has(.sl-blog-posts) h1::after {
 	-webkit-text-stroke: 0;
 	background: none;
 }
+@media (max-width: 36rem) {
+	main:has(.sl-blog-posts) h1::after {
+		font-size: 0.78rem;
+		line-height: 1.5;
+		letter-spacing: 0.04em;
+	}
+}
 html[lang='es'] main:has(.sl-blog-posts) h1::after {
 	content: 'Guías, novedades y trucos de WoW Forever y Classic';
 }
@@ -1900,7 +1935,12 @@ main .sl-blog-posts {
 	gap: 0.5rem;
 	margin: 0 !important;
 }
+.sl-blog-metadata-items {
+	flex-wrap: wrap;
+	gap: 0.1rem 0.5rem !important;
+}
 .sl-blog-metadata time {
+	white-space: nowrap;
 	font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
@@ -1910,6 +1950,11 @@ main .sl-blog-posts {
 	font-size: 0.8rem !important;
 	font-weight: 600;
 	color: #d8d6e6;
+}
+
+/* clear of the scroll glyph in the card's corner */
+.sl-blog-preview .sl-blog-metadata {
+	padding-right: 2.4rem;
 }
 
 /* tags as chips, no "Tags:" label */

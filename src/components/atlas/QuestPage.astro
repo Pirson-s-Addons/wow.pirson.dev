@@ -21,7 +21,7 @@ const q = addon.Quests[id] ?? {};
 	<h1>{questName(lang, id)}</h1>
 	{q.level && <span class="lv"><b>{wow(L(lang, 'LEVEL'))}</b>{q.level}</span>}
 </header>
-<div class="split">
+<div class="split sheet-first">
 	<div class="panel-box list-col">
 		<h2 class="panel-title">{listHref ? <a href={listHref}>{listTitle}</a> : listTitle}</h2>
 		<div class="panel-pad">

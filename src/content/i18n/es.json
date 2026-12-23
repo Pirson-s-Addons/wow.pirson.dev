@@ -1,0 +1,18 @@
+{
+	"starlightBlog.authors.count_one": "{{count}} entrada de {{author}}",
+	"starlightBlog.authors.count_other": "{{count}} entradas de {{author}}",
+	"starlightBlog.metrics.readingTime.minutes": " - {{count}} min de lectura",
+	"starlightBlog.metrics.words_one": " - {{count}} palabra",
+	"starlightBlog.metrics.words_other": " - {{count}} palabras",
+	"starlightBlog.pagination.prev": "Entradas más nuevas",
+	"starlightBlog.pagination.next": "Entradas más antiguas",
+	"starlightBlog.post.lastUpdate": " - Actualizado: <time datetime=\"{{isoDate}}\">{{date, datetime(dateStyle: medium)}}</time>",
+	"starlightBlog.post.draft": "Borrador",
+	"starlightBlog.post.featured": "Destacada",
+	"starlightBlog.post.tags": "Etiquetas:",
+	"starlightBlog.sidebar.all": "Todas las entradas",
+	"starlightBlog.sidebar.featured": "Entradas destacadas",
+	"starlightBlog.sidebar.recent": "Entradas recientes",
+	"starlightBlog.sidebar.tags": "Etiquetas",
+	"starlightBlog.sidebar.authors": "Autores"
+}

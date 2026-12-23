@@ -3,7 +3,7 @@
 // hole), the name in parchment gold, "Level: N · Rare · N items", the level badge. A tab of BossTabs,
 // or a link.
 import { wow, type Lang } from '../../lib/atlas/i18n';
-import { L, name, type Boss } from '../../lib/atlas/data';
+import { L, bossLevel, name, type Boss } from '../../lib/atlas/data';
 import { creature, portrait, humanoid } from '../../lib/atlas/view';
 
 interface Props {
@@ -19,7 +19,7 @@ const label = boss.kind === 'trash' ? L(lang, 'TRASH') : boss.kind === 'recipes'
 // the Journal's 128x64 creature art spills out of the round frame; the model's portrait fits it, so it wins
 const pic = boss.display ? undefined : creature(boss);
 const items = (boss.loot ?? []).length;
-const info = meta ?? [boss.level && `${wow(L(lang, 'LEVEL'))} ${boss.level}`, boss.kind === 'rare' && L(lang, 'RARE'), items && wow(L(lang, 'ITEMS'), items)].filter(Boolean).join('  ·  ');
+const info = meta ?? [boss.level && `${wow(L(lang, 'LEVEL'))} ${bossLevel(boss)}`, boss.kind === 'rare' && L(lang, 'RARE'), items && wow(L(lang, 'ITEMS'), items)].filter(Boolean).join('  ·  ');
 const Tag = href ? 'a' : 'button';
 const attrs = href ? { href } : { type: 'button', id: `boss-tab-${index}`, 'data-tab': String(index), 'aria-selected': String(tab === 'selected'), focusgroupstart: tab === 'selected' ? '' : undefined };
 ---
@@ -29,5 +29,5 @@ const attrs = href ? { href } : { type: 'button', id: `boss-tab-${index}`, 'data
 	<span class="label">{boss.kind === 'rare' ? <span class="rare">{label}</span> : label}</span>
 	<span class="meta">{info}</span>
 	{boss.kind === 'rare' && <span class="dragon" aria-hidden="true" />}
-	{(!boss.kind || boss.kind === 'rare') && <span class="badge">{boss.level ?? '??'}</span>}
+	{(!boss.kind || boss.kind === 'rare') && <span class="badge">{bossLevel(boss)?.split('-').at(-1) ?? '??'}</span>}
 </Tag>

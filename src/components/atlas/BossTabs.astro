@@ -3,7 +3,7 @@
 // the chosen boss on the right with its model picture and its loot. Every boss's panel is in the page
 // (hidden="until-found"), so its loot is indexed and found by the browser's find; #boss-N opens it.
 import { wow, type Lang } from '../../lib/atlas/i18n';
-import { L, name, lootId, lootChance, type Boss } from '../../lib/atlas/data';
+import { L, bossLevel, name, lootId, lootChance, type Boss } from '../../lib/atlas/data';
 import { portrait, model3d, camera3d } from '../../lib/atlas/view';
 import BossRow from './BossRow.astro';
 import LootRow from './LootRow.astro';
@@ -20,7 +20,7 @@ interface Props {
 const { lang, bosses, label, bg, meta, solo, pages = [] } = Astro.props;
 const bossName = (b: Boss) => (b.kind === 'trash' ? L(lang, 'TRASH') : b.kind === 'recipes' ? L(lang, 'RECIPES') : b.npcID ? name(lang, `npc:${b.npcID}`, b.name) : b.name);
 const info = (b: Boss, i: number) =>
-	meta?.(i) ?? [b.level && `${wow(L(lang, 'LEVEL'))} ${b.level}`, b.kind === 'rare' && L(lang, 'RARE'), b.loot?.length && wow(L(lang, 'ITEMS'), b.loot.length)].filter(Boolean).join('  ·  ');
+	meta?.(i) ?? [b.level && `${wow(L(lang, 'LEVEL'))} ${bossLevel(b)}`, b.kind === 'rare' && L(lang, 'RARE'), b.loot?.length && wow(L(lang, 'ITEMS'), b.loot.length)].filter(Boolean).join('  ·  ');
 ---
 
 {/* the 3D viewer only where a boss has a model; panels load theirs when shown (loading="lazy") */}

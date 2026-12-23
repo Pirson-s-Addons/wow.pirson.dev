@@ -1,0 +1,16 @@
+---
+title: Tools for WoW Forever
+description: "Free WoW Forever tools in your browser: dungeon atlas, resource map, rotations, talent calculator, Azeroth AI, chat translator and tic-tac-toe."
+template: splash
+prev: false
+next: false
+lastUpdated: false
+hero:
+  title: Tools
+  tagline: Everything the addons do inside the game, here in the browser.
+---
+
+import ToolList from '../../../components/ToolList.astro';
+import { tools } from '../../../lib/tools';
+
+<div class="not-content"><ToolList items={tools('en')} /></div>

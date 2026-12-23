@@ -1,6 +1,6 @@
 ---
-// Starlight's footer, then the site footer (top addons, help, disclaimer), the reading-progress
-// experience bar, and the gentle reveal of home sections as they scroll in.
+// Starlight's footer, then the site footer (tools, top addons, help, disclaimer), the reading-progress
+// experience bar, and the gentle reveal of the addons page's sections as they scroll in.
 import Default from '@astrojs/starlight/components/Footer.astro';
 import SideNav from './SideNav.astro';
 import Tracker from './Tracker.astro';
@@ -9,6 +9,7 @@ import Feedback from './Feedback.astro';
 import addons from '../data/addons.json';
 import { covers } from '../lib/covers';
 import { t, href } from '../lib/i18n';
+import { tools } from '../lib/tools';
 
 const { lang, entry } = Astro.locals.starlightRoute;
 const es = lang === 'es';
@@ -63,23 +64,28 @@ const more = current
 		<p>
 			{
 				es
-					? 'Addons hechos por un fan. Sin relación ni respaldo de Blizzard Entertainment. World of Warcraft y Warcraft son marcas de Blizzard Entertainment, Inc.'
-					: 'Fan-made addons. Not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft and Warcraft are trademarks of Blizzard Entertainment, Inc.'
+					? 'Web y addons hechos por un fan. Sin relación ni respaldo de Blizzard Entertainment. World of Warcraft y Warcraft son marcas de Blizzard Entertainment, Inc.'
+					: 'Fan-made site and addons. Not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft and Warcraft are trademarks of Blizzard Entertainment, Inc.'
 			}
 		</p>
 	</div>
+	<nav aria-label={es ? 'Herramientas' : 'Tools'}>
+		<p class="site-foot-head">{es ? 'Herramientas' : 'Tools'}</p>
+		<ul>{tools(lang).map((k) => <li><a href={k.url}>{k.name}</a></li>)}</ul>
+	</nav>
 	<nav aria-label={es ? 'Addons más usados' : 'Most used addons'}>
-		<p class="site-foot-head">Addons</p>
+		<p class="site-foot-head">{es ? 'Addons más usados' : 'Most used addons'}</p>
 		<ul>
 			{addons.slice(0, 6).map((a) => <li><a href={href(lang, `addons/${a.slug}`)}>{a.name}</a></li>)}
+			<li><a href={href(lang, 'addons')}>{es ? 'Ver todos' : 'See all'}</a></li>
 		</ul>
 	</nav>
 	<nav aria-label={es ? 'Ayuda' : 'Help'}>
 		<p class="site-foot-head">{es ? 'Ayuda' : 'Help'}</p>
 		<ul>
+			<li><a href={href(lang, 'install')}>{es ? 'Cómo instalar un addon' : 'How to install an addon'}</a></li>
+			<li><a href={href(lang, 'blog')}>Blog</a></li>
 			<li><a href="https://discord.gg/BM3hXNZXTh" rel="noopener">{es ? 'Discord: bugs e ideas' : 'Discord: bugs and ideas'}</a></li>
-			<li><a href={href(lang, 'install')}>{es ? 'Cómo instalar addons' : 'How to install addons'}</a></li>
-			<li><a href={es ? '/es/blog/' : '/blog/'}>Blog</a></li>
 			<li><a href="https://www.curseforge.com/members/pirson/projects" rel="noopener">CurseForge</a></li>
 			<li><a href="https://github.com/Pirson-s-Addons" rel="noopener">GitHub</a></li>
 			<li><a href={es ? '/es/privacy/' : '/privacy/'}>{es ? 'Privacidad' : 'Privacy'}</a></li>
@@ -154,7 +160,7 @@ const more = current
 		nums.forEach((n) => count.observe(n));
 	}
 
-	// Home sections rise in once as they enter the screen (nothing to do with reduced motion).
+	// Sections rise in once as they enter the screen (nothing to do with reduced motion).
 	const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
 	if (items.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
 		const io = new IntersectionObserver(
