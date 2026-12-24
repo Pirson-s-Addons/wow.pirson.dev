@@ -1,11 +1,13 @@
 ---
-// Header of /addons/, like a WoW screen: in-game footage of several zones cross-fades behind the title, with
-// every addon on an action bar at the bottom (mouse only: the catalog right below names them all). Each clip
-// names its zone's music (data-music), which AddonsSections.astro plays when the visitor turns sound on.
+// Header of /addons/: the frame of every page (PageHead) with in-game footage of several zones as its picture, and every
+// addon on an action bar (mouse only: the catalog right below names them all). Each clip names its zone's music
+// (data-music), which AddonsSections.astro plays when the visitor turns sound on.
 import addons from '../data/addons.json';
+import type { Lang } from '../lib/atlas/i18n';
 import { href, totalDownloads } from '../lib/i18n';
+import Crumbs from './Crumbs.astro';
+import PageHead from './PageHead.astro';
 
-const PAGE_TITLE_ID = '_top'; // Starlight's page title id (not exported)
 const { entry, lang } = Astro.locals.starlightRoute;
 const { title = entry.data.title, tagline } = entry.data.hero ?? {};
 const es = lang === 'es';
@@ -19,45 +21,44 @@ const clips = [
 const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='];
 ---
 
-<section class="hx not-content" data-zone-src data-music={clips[0][1]}>
-	<div class="hx-bg" aria-hidden="true" data-hx-bg>
-		{
-			clips.map(([clip, music, zone], i) => (
-				<video
-					src={`/media/bg/${clip}.mp4`}
-					poster={i === 0 ? `/media/bg/${clip}.webp` : undefined}
-					data-music={music}
-					data-zone={zone}
-					class:list={[i === 0 && 'is-on']}
-					muted
-					playsinline
-					preload={i === 0 ? 'auto' : 'none'}
-				/>
-			))
-		}
-	</div>
-	<p class="hx-zone" aria-hidden="true" data-hx-zone>{clips[0][2]}</p>
-
-	<div class="hx-copy">
-		<h1 id={PAGE_TITLE_ID} data-page-title class="hx-title">{title}</h1>
-		{tagline && <p class="hx-tagline">{tagline}</p>}
-		<p class="hx-meta">
-			<strong>{addons.length}</strong> {es ? 'addons para' : 'addons for'} <strong>{versions}</strong> {es ? 'versiones del juego, con' : 'game versions, with'}{' '}
-			<strong data-dl="total" data-count={totalDownloads}>{totalDownloads.toLocaleString(lang)}</strong> {es ? 'descargas' : 'downloads'}
-		</p>
-	</div>
-
-	<nav class="actionbar" aria-label="Addons">
-		{
-			addons.map((a, i) => (
-				<a class="ab-slot" href={href(lang, `addons/${a.slug}`)} style={`--q:${a.color}`} data-name={a.name}>
-					<img src={`/logos/${a.id}.webp`} alt={a.name} width="56" height="56" />
-					{i < keys.length && <span class="ab-key" aria-hidden="true">{keys[i]}</span>}
-				</a>
-			))
-		}
-	</nav>
-</section>
+<Crumbs label={es ? 'Estás en' : 'Breadcrumbs'} steps={[{ label: es ? 'Inicio' : 'Home', href: es ? '/es/' : '/' }, { label: 'Addons', href: Astro.url.pathname }]} />
+<div class="hx" data-zone-src data-music={clips[0][1]}>
+	<PageHead lang={lang as Lang} title={title} text={tagline}>
+		<div class="film" slot="art" aria-hidden="true" data-hx-bg>
+			{
+				clips.map(([clip, music, zone], i) => (
+					<video
+						src={`/media/bg/${clip}.mp4`}
+						poster={i === 0 ? `/media/bg/${clip}.webp` : undefined}
+						data-music={music}
+						data-zone={zone}
+						class:list={[i === 0 && 'is-on']}
+						muted
+						playsinline
+						preload={i === 0 ? 'auto' : 'none'}
+					/>
+				))
+			}
+			<p class="hx-zone" data-hx-zone>{clips[0][2]}</p>
+		</div>
+		<div slot="actions">
+			<p class="hx-meta">
+				<strong>{addons.length}</strong> {es ? 'addons para' : 'addons for'} <strong>{versions}</strong> {es ? 'versiones del juego, con' : 'game versions, with'}{' '}
+				<strong data-dl="total">{totalDownloads.toLocaleString(lang)}</strong> {es ? 'descargas' : 'downloads'}
+			</p>
+			<nav class="actionbar" aria-label="Addons">
+				{
+					addons.map((a, i) => (
+						<a class="ab-slot" href={href(lang, `addons/${a.slug}`)} style={`--q:${a.color}`} data-name={a.name}>
+							<img src={`/logos/${a.id}.webp`} alt={a.name} width="56" height="56" />
+							{i < keys.length && <span class="ab-key" aria-hidden="true">{keys[i]}</span>}
+						</a>
+					))
+				}
+			</nav>
+		</div>
+	</PageHead>
+</div>
 
 <script>
 	// Plays the zone clips one after another, cross-fading a second before each ends.

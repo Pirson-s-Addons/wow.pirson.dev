@@ -1,0 +1,30 @@
+---
+// A list of quests as the addon draws it: one row per chain, with every step under it, and the loose quests between
+// them. A chain's row is its last quest of the list, or the one being read.
+import { type Lang } from '../../lib/atlas/i18n';
+import { addon } from '../../lib/atlas/data';
+import QuestRow from './QuestRow.astro';
+
+interface Props {
+	lang: Lang;
+	ids: number[];
+	current?: number;
+	wide?: boolean; // alone on the page: in columns
+}
+const { lang, ids, current, wide } = Astro.props;
+const groups = new Map<string, number[]>();
+for (const id of ids) {
+	const c = addon.Quests[id]?.chain;
+	const key = Array.isArray(c) && c.length > 1 ? c.join() : String(id);
+	groups.set(key, [...(groups.get(key) ?? []), id]);
+}
+const rows = [...groups.values()].map((mates) => {
+	const c = addon.Quests[mates[0]]?.chain;
+	const order = Array.isArray(c) ? [...mates].sort((a, b) => c.indexOf(a) - c.indexOf(b)) : mates;
+	return { id: current && mates.includes(current) ? current : order.at(-1)!, mates };
+});
+---
+
+<ul class:list={['quest-list', wide && 'wide']}>
+	{rows.map(({ id, mates }) => <QuestRow lang={lang} id={id} mates={mates} current={id === current} />)}
+</ul>

@@ -1,7 +1,7 @@
 # The bosses in 3D: each creature model of the WoW Forever client (M2 + its first skin + its textures) as a
 # glTF binary (public/atlas/models/npc-<display id>.glb) with a single animation, the Stand loop, so it stays light.
-# Humanoid bosses (a character model dressed by CreatureDisplayInfoExtra) wait for the dressing room's
-# character pipeline. The page shows the .glb with <model-viewer>.
+# A humanoid is a character model dressed by CreatureDisplayInfoExtra (class Characters). The page shows the .glb with <model-viewer>.
+# It also writes cameras.json: where the game's own portrait camera is in each model, for portraits.mjs.
 # Usage: npm run atlas:models            (only what is missing)
 #        npm run atlas:models -- 7125    (these display ids, rebuilt)
 import io
@@ -54,6 +54,19 @@ class M2:
         sfid = c.get("SFID", b"")
         self.skins = list(struct.unpack_from(f"<{len(sfid) // 4}I", sfid))
 
+    def portrait(self) -> list[float] | None:
+        """The model's portrait camera (type 0), the one of the game's unit frames: its place and what it looks at,
+        in glTF axes."""
+        d = self.d
+        n, o = arr(d, 272)
+        for i in range(n):
+            at = o + 116 * i
+            if struct.unpack_from("<I", d, at)[0] == 0:
+                x, y, z = struct.unpack_from("<3f", d, at + 32)
+                a, b, c = struct.unpack_from("<3f", d, at + 64)
+                return [round(v, 3) for v in (y, z, x, b, c, a)]
+        return None
+
     def skin(self):
         """The first (most detailed) skin: local vertex list, triangles, submeshes and batches."""
         s = file(self.skins[0])
@@ -65,7 +78,7 @@ class M2:
         n, o = arr(s, 28)
         subs = [struct.unpack_from("<6H", s, o + 48 * i) for i in range(n)]  # id, level, vstart, vcount, istart, icount
         n, o = arr(s, 36)
-        batches = [struct.unpack_from("<BbH11H", s, o + 24 * i) for i in range(n)]
+        batches = [struct.unpack_from("<BbH10H", s, o + 24 * i) for i in range(n)]
         return local, tris, subs, batches
 
     def bones(self):
@@ -390,7 +403,8 @@ class Characters:
             group, value = divmod(g, 100)
             if group == 0:
                 return value == 0 or value == chosen.get(0)  # the body, and the chosen hair style
-            return value == chosen.get(group, 1)
+            # 1 is the plain piece of most groups, but of the head (32) it is only a stub, and of the eyes' glow (17) a glow
+            return value == chosen.get(group, {17: 0, 32: 2}.get(group, 1))
 
         return fid, typed, show
 
@@ -419,19 +433,17 @@ def main() -> None:
     geo: dict[int, dict[int, int]] = {}
     for r in table("CreatureDisplayInfoGeosetData"):
         geo.setdefault(int(r["CreatureDisplayInfoID"]), {})[int(r["GeosetIndex"]) + 1] = int(r["GeosetValue"])
-    # which boss models are humanoids (a character model): the page crops their portrait to head and shoulders
-    kinds = {d: ("humanoid" if cdi[d]["ExtendedDisplayInfoID"] != "0" else "creature") for d in sorted(boss_displays()) if d in cdi}
-    (ROOT / "src" / "data" / "atlas" / "models.json").write_text(json.dumps(kinds, indent=1) + "\n")
     # each model's framing in the pose the page shows, so every boss fills the stage alike
     frames_file = ROOT / "src" / "data" / "atlas" / "frames.json"
     frames = json.loads(frames_file.read_text()) if frames_file.exists() else {}
     asked = [int(a) for a in sys.argv[1:]]
+    cameras: dict[str, list[float]] = {}
     done = 0
     chars = None  # the humanoid tables, loaded when the first humanoid comes
     for d in sorted(asked or boss_displays()):
         out = OUT / f"npc-{d}.glb"
         info = cdi.get(d)
-        if not info or (out.exists() and not asked):
+        if not info:
             continue
         try:
             if info["ExtendedDisplayInfoID"] != "0":
@@ -443,12 +455,19 @@ def main() -> None:
                 typed = {11 + i: int(info[f"TextureVariationFileDataID_{i}"]) for i in range(3)}
                 wanted = geo.get(d, {})
                 show = lambda g, wanted=wanted: shown(g, wanted)
-            glb, frames[str(d)] = to_gltf(M2(fid), typed, show)
+            m2 = M2(fid)
+            if camera := m2.portrait():
+                cameras[str(d)] = camera
+            if out.exists() and not asked:
+                continue
+            glb, frames[str(d)] = to_gltf(m2, typed, show)
             out.write_bytes(glb)
             done += 1
         except (AssertionError, KeyError, RuntimeError, OSError, struct.error) as e:
             print(f"display {d}: {e}")
     frames_file.write_text(json.dumps(dict(sorted(frames.items(), key=lambda kv: int(kv[0]))), indent=1) + "\n")
+    if not asked:
+        (frames_file.parent / "cameras.json").write_text(json.dumps(cameras) + "\n")
     print(f"{done} models written to {OUT}")
 
 

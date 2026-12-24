@@ -21,7 +21,7 @@ const todo = [
 	...all.filter((t) => t.key !== 'import'),
 	{
 		key: 'addons', icon: ADDONS_ICON, url: href(lang, 'addons'), task: w('Get the addons', 'Descarga los addons'),
-		text: w(`${addons.length} free addons, each one with its guide`, `${addons.length} addons gratis, cada uno con su guía`),
+		text: w(`${addons.length} free addons with their guides, on CurseForge, Wago or straight from here`, `${addons.length} addons gratis con su guía, en CurseForge, en Wago o desde aquí mismo`),
 	},
 ];
 // these two pages may not exist yet (tools.ts, soon): without them, no import band and no links on the zones
@@ -246,22 +246,30 @@ const posts = (await getCollection('docs', (p) => (l ? /^es\/blog\/[^/]+$/ : /^b
 </script>
 
 <style>
-	/* room for the map on big screens */
-	:global(html:root[data-has-hero]:has(.hub)) {
-		--sl-content-width: 94rem;
-	}
 	.hub {
 		display: grid;
-		grid-template-columns: minmax(0, 34rem) minmax(0, 1fr);
-		gap: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 4vw, 4rem);
+		grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+		gap: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 3vw, 3rem);
 		align-items: start;
 		padding-top: clamp(0.5rem, 3vh, 2rem);
 	}
+	/* The site's one chiselled title, like the Goodmountain specimen: lit upper half, shaded lower half split in the
+	   middle of every line (the gradient tiles once per line height), a thin dark edge and a short extrusion below. */
 	.hub-title {
 		margin: 0;
+		/* room above the line for accents (Ú, É...): the tiles start at the content box and repeat upwards into the
+		   padding, so the gradient still splits every line in its middle */
+		padding-top: 0.2em;
 		font-size: clamp(2.4rem, 4.6vw, 3.9rem);
 		line-height: 1;
 		text-wrap: balance;
+		color: transparent;
+		background: linear-gradient(180deg, #ffffff 0%, #efe6ff 47%, #9f88bd 50%, #d3c3e8 100%);
+		background-size: 100% 1lh;
+		background-origin: content-box;
+		background-clip: text;
+		-webkit-text-stroke: 0.018em #2a1838;
+		filter: drop-shadow(0 0.035em 0 #2a1838) drop-shadow(0 0.07em 0 rgb(0 0 0 / 0.55)) drop-shadow(0 6px 24px rgb(0 0 0 / 0.5));
 	}
 	.hub-lead {
 		max-width: 34rem;
@@ -280,12 +288,9 @@ const posts = (await getCollection('docs', (p) => (l ? /^es\/blog\/[^/]+$/ : /^b
 	/* level */
 	.hub-level {
 		display: grid;
-		grid-template-columns: auto minmax(0, 1fr) 2.6ch;
+		grid-template-columns: auto minmax(0, 1fr) 2.5rem;
 		gap: 1rem;
 		align-items: center;
-	}
-	.hub-level[hidden] {
-		display: none;
 	}
 	.hub-level label {
 		font-family: var(--display);
@@ -430,9 +435,6 @@ const posts = (await getCollection('docs', (p) => (l ? /^es\/blog\/[^/]+$/ : /^b
 	.hub-tip.is-left {
 		translate: calc(-100% - 12px) 14px;
 	}
-	.hub-tip[hidden] {
-		display: none;
-	}
 	.hub-tip :global(b) {
 		margin-inline-end: 0.5rem;
 		color: #fff;
@@ -513,7 +515,7 @@ const posts = (await getCollection('docs', (p) => (l ? /^es\/blog\/[^/]+$/ : /^b
 	.hub-bring h2,
 	.hub-news h2 {
 		margin: 0;
-		font-size: 1.75rem;
+		font-size: var(--sl-text-h2);
 		line-height: 1.15;
 		color: #fff;
 	}

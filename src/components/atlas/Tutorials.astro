@@ -1,8 +1,9 @@
 ---
-// Tutorials (Tutorials.lua): the addon's six pages, art on the left and text on the parchment, one under the other.
-import { wow, type Lang } from '../../lib/atlas/i18n';
+// Tutorials (Tutorials.lua): the addon's pages, art on the left and text on the right, one under the other.
+import { TODO, wow, type Lang } from '../../lib/atlas/i18n';
 import { L } from '../../lib/atlas/data';
-import { art } from '../../lib/atlas/view';
+import { art, sectionIcon } from '../../lib/atlas/view';
+import PageHead from '../PageHead.astro';
 
 interface Props {
 	lang: Lang;
@@ -13,23 +14,30 @@ const pages = [
 	['MARK', 'WC'],
 	['MAP', 'SFK'],
 	['BOSSES', 'BRD'],
+	['LOOT', 'SCHOLO'],
+	['RAIDS', 'HYJAL'],
+	['REPUTATIONS', 'THANES'],
+	['COLLECT', 'MARA'],
+	['WARDROBE', 'STRAT_LIVE'],
+	['JOURNEYS', 'ZF'],
+	['PROGRESS', 'RFC'],
+	['RUNS', 'STOCKS'],
 	['WORLDMAP', 'ST'],
 	['COMMANDS', null],
 ] as const;
 const paras = (s: string) => wow(s).split(/\n+/).filter(Boolean);
 ---
 
-<div class="panel-box">
-	<h1 class="panel-title">{L(lang, 'TAB_TUTORIALS')}</h1>
+<PageHead lang={lang} title={L(lang, 'TAB_TUTORIALS')} text={TODO[lang].tutorials} icon={sectionIcon('tutorials')} addon="dq" />
+<div class="grid">
 	{
 		pages.map(([k, key], i) => (
 			<section class="tutorial">
 				<div class="art">
-					<img src={key ? art(key, 'lore') : '/atlas/art/logo_dqa.webp'} alt="" width="304" height="201" loading={i ? 'lazy' : undefined} />
+					<img src={key ? art(key) : '/atlas/art/logo_dqa.webp'} alt="" width="304" height="201" loading={i ? 'lazy' : undefined} />
 				</div>
 				<div class="txt">
 					<h2>{wow(L(lang, `TUT_${k}_TITLE`))}</h2>
-					<hr />
 					{paras(L(lang, `TUT_${k}_TEXT`)).map((p) => (
 						<p>{p}</p>
 					))}

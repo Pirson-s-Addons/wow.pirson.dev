@@ -3,15 +3,18 @@
 // Quests (the list and the first quest's sheet), Bosses (each Journal boss button with its loot), Loot
 // (the whole dungeon) and Map (every floor with the bosses pinned). Tabs are a tablist over panels
 // hidden with hidden="until-found", so their text stays in the page for search engines.
-import { T, wow, type Lang } from '../../lib/atlas/i18n';
+import { type Lang } from '../../lib/atlas/i18n';
 import { addon, isBoss, dungeonName, name, href, questName, itemName, L, lootId, lootChance, type Boss } from '../../lib/atlas/data';
-import { intro, portrait, quality, art } from '../../lib/atlas/view';
+import { art, intro, levelWord, quality } from '../../lib/atlas/view';
+import Floors from './Floors.astro';
 import CopyMenu from './CopyMenu.astro';
 import BossTabs from './BossTabs.astro';
 import LootRow from './LootRow.astro';
 import PrevNext from './PrevNext.astro';
-import QuestRow from './QuestRow.astro';
+import QuestList from './QuestList.astro';
 import QuestSheet from './QuestSheet.astro';
+import Tabs from './Tabs.astro';
+import PageHead from '../PageHead.astro';
 
 interface Props {
 	lang: Lang;
@@ -38,13 +41,14 @@ const tabs = [
 ];
 ---
 
-<header class="page-head">
-	<h1>{title}</h1>
-	<span class="lv"><b>{wow(L(lang, 'LEVEL'))}</b>{d.minLevel}-{d.maxLevel}</span>
-	{d.faction !== 'Both' && <span class:list={['fac', d.faction.toLowerCase()]} title={L(lang, `FACTION_${d.faction.toUpperCase()}`)} />}
-	{d.entrance && <CopyMenu lang={lang} id={`way-entrance-${d.key}`} point={{ label: title, ...d.entrance }} button={L(lang, 'MAP_ENTRANCE')} icon="https://wow.zamimg.com/images/wow/icons/small/spell_arcane_teleportironforge.jpg" />}
-</header>
-<p class="intro">
+<PageHead lang={lang} title={title} art={art(d.key, '-wide')}>
+	<p slot="meta" class="facts">
+		<span>{levelWord(lang)} <b>{d.minLevel}–{d.maxLevel}</b></span>
+		{d.faction !== 'Both' && <span><i class:list={['fac', d.faction.toLowerCase()]} /> {L(lang, `FACTION_${d.faction.toUpperCase()}`)}</span>}
+	</p>
+	{d.entrance && <CopyMenu slot="side" lang={lang} id={`way-entrance-${d.key}`} point={{ label: title, ...d.entrance }} button={L(lang, 'MAP_ENTRANCE')} icon="https://wow.zamimg.com/images/wow/icons/small/spell_arcane_teleportironforge.jpg" />}
+</PageHead>
+<p class="lead">
 	{text.lead}
 	{
 		text.best && (
@@ -58,33 +62,24 @@ const tabs = [
 	{text.chains}
 </p>
 
-<div class="tabs" data-tabs="dungeon" focusgroup="tablist nomemory" aria-label={title}>
-	{tabs.map((t, i) => <button type="button" class="redbtn" id={`tab-${t.key}`} data-tab={t.key} aria-selected={i === 0 ? 'true' : 'false'} focusgroupstart={i === 0 ? '' : undefined}>{t.label}</button>)}
-</div>
+<Tabs of="dungeon" label={title} tabs={tabs} />
 
 <section class="tab-panel" data-tab-of="dungeon" data-tab="quests" role="tabpanel" aria-labelledby="tab-quests">
 	<div class="split">
-		<div class="panel-box list-col">
-			<h2 class="panel-title">{L(lang, 'TAB_QUESTS')}</h2>
-			<div class="panel-pad">
-				<ul class="quest-list">
-					{quests.map((id, i) => <QuestRow lang={lang} id={id} current={i === 0} />)}
-				</ul>
-			</div>
-		</div>
-		<div class="parchment">{quests[0] && <QuestSheet lang={lang} id={quests[0]} />}</div>
+		<QuestList lang={lang} ids={quests} current={quests[0]} />
+		<div class="stay">{quests[0] && <QuestSheet lang={lang} id={quests[0]} />}</div>
 	</div>
 </section>
 
 <section class="tab-panel" data-tab-of="dungeon" data-tab="bosses" role="tabpanel" aria-labelledby="tab-bosses" hidden="until-found">
-	<div class="panel-box panel-pad">
-		<BossTabs lang={lang} bosses={bosses} label={L(lang, 'TAB_BOSSES')} bg={art(d.key, 'lore')} pages={bosses.map((b) => (isBoss(b) ? href(lang, { kind: 'boss', d, b }) : undefined))} />
+	<div>
+		<BossTabs lang={lang} bosses={bosses} label={L(lang, 'TAB_BOSSES')} bg={art(d.key, '-wide')} pages={bosses.map((b) => (isBoss(b) ? href(lang, { kind: 'boss', d, b }) : undefined))} />
 	</div>
 </section>
 
 <section class="tab-panel" data-tab-of="dungeon" data-tab="loot" role="tabpanel" aria-labelledby="tab-loot" hidden="until-found">
-	<div class="panel-box panel-pad">
-		<ul class="loot loot-grid">
+	<div>
+		<ul class="at-loot">
 			{loot.map((l) => <li><LootRow lang={lang} id={l.id} right={l.chance ? `${l.chance}%` : undefined} from={l.from} src={L(lang, 'DROPS_FROM').replace('%s', l.from)} /></li>)}
 		</ul>
 	</div>
@@ -93,24 +88,9 @@ const tabs = [
 {
 	floors.length > 0 && (
 		<section class="tab-panel" data-tab-of="dungeon" data-tab="map" role="tabpanel" aria-labelledby="tab-map" hidden="until-found">
-			<div class="panel-box panel-pad maps">
-				{floors.map((f, n) => (
-					<figure class="floor">
-						<img src={`/atlas/maps/${f.id}.webp`} alt={`${title}: ${wow(L(lang, 'MAP_FLOOR_SHORT'), n + 1)}`} width="1002" height="668" loading="lazy" />
-						{floors.length > 1 && <figcaption class="darkbox">{wow(L(lang, 'MAP_FLOOR_SHORT'), n + 1)}</figcaption>}
-						{(f.pins ?? []).map(([i, x, y]) =>
-							bosses[i - 1] ? (
-								<a class="pin" href={`#boss-${i}`} data-goto-tab="bosses" style={`left:${x * 100}%;top:${y * 100}%`} title={bossName(bosses[i - 1])}>
-									<img src={portrait(bosses[i - 1])} alt={bossName(bosses[i - 1])} width="34" height="34" loading="lazy" />
-								</a>
-							) : null,
-						)}
-					</figure>
-				))}
-			</div>
+			<Floors lang={lang} of={d.key} title={title} bosses={bosses} />
 		</section>
 	)
 }
 
 <PrevNext lang={lang} prev={link(byLevel[at - 1])} next={link(byLevel[at + 1])} />
-<p class="sr-only">{T[lang].ctaText}</p>

@@ -1,68 +1,109 @@
 ---
-// Starlight's header with our right side: the site's main places, social menu, language, then the account
-// control. Below 72rem the links do not fit: a menu button opens the side menu (SideNav.astro), which has them all.
-import config from 'virtual:starlight/user-config';
-import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
-import Search from 'virtual:starlight/components/Search';
-import SiteTitle from 'virtual:starlight/components/SiteTitle';
-import SocialIcons from 'virtual:starlight/components/SocialIcons';
+// The header of every page: the site's name, search (GoTo.astro), the main places, social menu, language and the
+// account control. Starlight renders it with no props; the atlas, outside Starlight, passes its own.
+// Below 72rem the links do not fit: a menu button opens the side menu (SideNav.astro), which has them all.
+import logo from '../assets/logo.webp';
 import AccountMenu from './AccountMenu.astro';
-import { siteNav } from '../lib/i18n';
+import GoTo from './GoTo.astro';
+import LangMenu from './LangMenu.astro';
+import SocialIcons from './SocialIcons.astro';
+import type { Lang } from '../lib/atlas/i18n';
+import { T3 } from '../lib/atlas/i18n';
+import { atlasPlaces, elsewhere, otherLang, placeOf, siteNav, type Place, type Translation } from '../lib/i18n';
+import { tools } from '../lib/tools';
+import { WORDS } from '../lib/words';
 
-const shouldRenderSearch = config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
-const { lang } = Astro.locals.starlightRoute;
-const es = lang === 'es';
-const path = Astro.url.pathname;
+interface Props {
+	lang?: Lang;
+	at?: string; // the place of siteNav() this page belongs to
+	atlas?: Place[]; // the atlas's sections in the page's language
+	langs?: Translation[]; // this page in every language it has
+}
+const lang = Astro.props.lang ?? (Astro.locals.starlightRoute.lang as Lang);
+const { at = placeOf(Astro.url.pathname, lang), atlas = atlasPlaces(lang), langs = otherLang(Astro.url.pathname, lang) } = Astro.props;
+const groups = [
+	{ title: 'WoW Forever', places: atlas },
+	{ title: T3[lang].tools, places: tools(lang).map((k) => ({ label: k.name, url: k.url })) },
+	{ title: "Pirson's Addons", places: elsewhere(lang) },
+];
 ---
 
-<div class="header">
-	<div class="title-wrapper sl-flex"><SiteTitle /></div>
-	<div class="sl-flex print:hidden">{shouldRenderSearch && <Search />}</div>
-	<div class="sl-flex print:hidden right-group">
-		<nav class="links wide" aria-label={es ? 'Sitio' : 'Site'}>
-			{siteNav(lang).map((k) => <a href={k.url} aria-current={path.startsWith(k.url) ? 'page' : undefined}>{k.label}</a>)}
-			<SocialIcons />
-		</nav>
-		<div class="lang wide"><LanguageSelect /></div>
-		<AccountMenu lang={lang} />
-		<button class="menu" type="button" aria-controls="sidenav" aria-expanded="false" data-sn-open>
-			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-			<span>{es ? 'Menú' : 'Menu'}</span>
-		</button>
-	</div>
+<div class="bar">
+	<a class="brand" href={lang === 'es' ? '/es/' : '/'}>
+		<img src={logo.src} alt="" width="40" height="40" />
+		<span translate="no">Pirson's Addons</span>
+	</a>
+	<GoTo lang={lang} groups={groups} />
+	<nav class="wide" aria-label={WORDS[lang].site}>
+		{siteNav(lang).map((k) => <a href={k.url} aria-current={k.at === at ? 'page' : undefined}>{k.label}</a>)}
+		<SocialIcons lang={lang} />
+	</nav>
+	<div class="wide"><LangMenu lang={lang} langs={langs} /></div>
+	<AccountMenu lang={lang} />
+	<button class="menu" type="button" aria-controls="sidenav" aria-expanded="false" data-sn-open>
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+		<span>{T3[lang].menu}</span>
+	</button>
 </div>
 
+<script>
+	// the header's dropdowns (<details>) close from outside and with Escape
+	for (const d of document.querySelectorAll<HTMLDetailsElement>('details.drop')) {
+		document.addEventListener('click', (e) => d.open && !d.contains(e.target as Node) && (d.open = false));
+		d.addEventListener('keydown', (e) => e.key === 'Escape' && ((d.open = false), d.querySelector('summary')!.focus()));
+	}
+</script>
+
 <style>
-	.header {
+	/* as wide as the content under it, so the name and the account sit on its two edges on every page */
+	.bar {
 		display: flex;
-		gap: var(--sl-nav-gap);
-		justify-content: space-between;
+		gap: 1.25rem;
 		align-items: center;
+		width: min(100%, 78rem);
 		height: 100%;
+		margin-inline: auto;
 	}
-	.title-wrapper {
-		overflow: clip;
-		padding: 0.25rem;
-		margin: -0.25rem;
+	.brand {
+		display: flex;
+		gap: 0.7rem;
+		align-items: center;
 		min-width: 0;
+		margin-right: auto;
+		font-family: var(--display);
+		font-size: 1.45rem;
+		line-height: 1;
+		color: var(--sl-color-text-accent);
+		text-decoration: none;
+		white-space: nowrap;
 	}
-	.right-group,
-	.links {
+	.brand:hover {
+		color: #fff;
+	}
+	.brand img {
+		flex: none;
+	}
+	.bar > :global(.goto-open) {
+		flex: 1 1 8rem;
+		max-width: 20rem;
+		margin-right: auto;
+	}
+	.wide {
 		display: flex;
 		gap: 1.25rem;
 		align-items: center;
 	}
-	.links a {
+	.wide > a {
 		font-family: var(--display);
 		font-size: 1.05rem;
 		color: var(--text);
 		text-decoration: none;
 		white-space: nowrap;
 	}
-	.links a:hover {
+	.wide > a:hover {
 		color: var(--arcane);
 	}
-	.links a[aria-current] {
+	.wide > a[aria-current] {
 		color: var(--gold);
 		text-decoration: underline;
 		text-underline-offset: 0.45em;
@@ -92,19 +133,23 @@ const path = Astro.url.pathname;
 		stroke-linecap: round;
 	}
 	@media (max-width: 72rem) {
+		.bar {
+			gap: 0.6rem;
+		}
 		.wide {
 			display: none;
 		}
 		.menu {
 			display: flex;
 		}
-		.right-group {
-			gap: 0.6rem;
-		}
 	}
 	@media (max-width: 36rem) {
-		.header {
+		.bar {
 			gap: 0.4rem;
+		}
+		.bar > :global(.goto-open) {
+			flex: none;
+			margin: 0;
 		}
 		.menu {
 			padding: 0;
@@ -116,42 +161,13 @@ const path = Astro.url.pathname;
 			overflow: hidden;
 			clip-path: inset(50%);
 		}
-		.title-wrapper :global(.site-title) {
-			gap: 0.5rem;
+		.brand {
+			gap: 0.45rem;
 			font-size: clamp(0.8rem, calc(8vw - 0.8rem), 1.25rem);
 		}
-	}
-	@media (max-width: 22rem) {
-		.title-wrapper :global(.site-title) {
-			gap: 0.3rem;
-		}
-		.title-wrapper :global(.site-title img) {
-			width: 1.5rem;
-		}
-	}
-	.lang {
-		align-items: center;
-		padding-inline-start: 1.25rem;
-		border-inline-start: 1px solid var(--glass-line);
-	}
-	@media (min-width: 50rem) {
-		:global(:root[data-has-sidebar]) {
-			--__sidebar-pad: calc(2 * var(--sl-nav-pad-x));
-		}
-		:global(:root:not([data-has-toc])) {
-			--__toc-width: 0rem;
-		}
-		.header {
-			--__sidebar-width: max(0rem, var(--sl-content-inline-start, 0rem) - var(--sl-nav-pad-x));
-			--__main-column-fr: calc(
-				(
-						100% + var(--__sidebar-pad, 0rem) - var(--__toc-width, var(--sl-sidebar-width)) - (2 * var(--__toc-width, var(--sl-nav-pad-x))) -
-							var(--sl-content-inline-start, 0rem) - var(--sl-content-width)
-					) / 2
-			);
-			display: grid;
-			grid-template-columns: minmax(calc(var(--__sidebar-width) + max(0rem, var(--__main-column-fr) - var(--sl-nav-gap))), auto) 1fr auto;
-			align-content: center;
+		.brand img {
+			width: 1.9rem;
+			height: 1.9rem;
 		}
 	}
 </style>

@@ -1,13 +1,12 @@
 ---
-// Body of /addons/: the catalog (each addon as a WoW item tooltip, found by name or game version), install
-// steps, videos (silent preview on hover) and a screenshot marquee, principles and the closing band over in-game
-// footage. Without JavaScript the search box and the version filter stay hidden.
-// Sound: a floating button plays the music of the zone on screen (the hero's current clip, or a band's
-// data-music), cross-fading between zones. Off until the visitor turns it on; the choice is remembered.
+// Body of /addons/: the catalog (each addon as a WoW item tooltip, found by name or game version), the three ways to get
+// them, videos (silent preview on hover), principles and the closing band with in-game footage. Without JavaScript the search box and the version filter stay hidden.
+// Sound: a floating button plays the music of the zone on screen (the header's current clip, or the closing
+// band's data-music), cross-fading between zones. Off until the visitor turns it on; the choice is remembered.
 import { readdirSync } from 'node:fs';
 import addons from '../data/addons.json';
 import { covers } from '../lib/covers';
-import { href } from '../lib/i18n';
+import { CURSEFORGE, WAGO, href } from '../lib/i18n';
 
 interface Props {
 	lang: 'en' | 'es';
@@ -45,16 +44,7 @@ const quality: Record<string, [string, string]> = {
 	'#1eff00': ['Uncommon', 'Poco común'],
 };
 
-// Two screenshots of each addon for the marquee, read from public/ at build time.
 const dir = 'public/images/addons';
-const shots = readdirSync(dir).flatMap((d) =>
-	readdirSync(`${dir}/${d}`)
-		.filter((f) => !f.startsWith('maxresdefault'))
-		.slice(0, 2)
-		.map((f) => `/images/addons/${d}/${f}`),
-);
-const rows = [shots.filter((_, i) => i % 2 === 0), shots.filter((_, i) => i % 2 === 1)];
-
 const videos = [
 	['dungeon-quest-atlas', 'AYYhYFyfzfY'],
 	['wow-translator', 'DmyrbF9iDdQ'],
@@ -78,6 +68,11 @@ const principles = [
 	[w('Looks like the game', 'Parece del juego'), w('Option panels built with the game’s own templates, so nothing feels bolted on.', 'Paneles de opciones hechos con las plantillas del propio juego: nada parece un pegote.')],
 	[w('Tested before release', 'Probado antes de publicar'), w('Automated tests run every addon against the real game API before it ships.', 'Tests automáticos prueban cada addon contra la API real del juego antes de publicarlo.')],
 	[w('Every command explained', 'Cada comando explicado'), w('A full guide per addon, in English and Spanish: what it does, how to set it up, every command.', 'Una guía completa por addon, en inglés y español: qué hace, cómo configurarlo y todos sus comandos.')],
+];
+const ways = [
+	['CurseForge', w('Search the addon in its app and click Install. The app keeps it updated.', 'Busca el addon en su app y pulsa Instalar. La app lo mantiene al día.'), w('All of them on CurseForge', 'Todos en CurseForge'), CURSEFORGE],
+	['Wago', w('The same with Wago App, for Windows, macOS and Linux.', 'Lo mismo con Wago App, para Windows, macOS y Linux.'), w('All of them on Wago', 'Todos en Wago'), WAGO],
+	[w('This site', 'Esta web'), w('Each guide has the zip of the latest version. Copy its folder into AddOns and play.', 'Cada guía tiene el zip de la última versión. Copia su carpeta en AddOns y a jugar.'), w('Pick an addon', 'Elige un addon'), '#catalog'],
 ];
 ---
 
@@ -104,7 +99,7 @@ const principles = [
 							<span class="era-art">
 								<img src={`/media/eras/${file}.webp`} alt="" loading="lazy" />
 							</span>
-							<span class="era-year mono">{year}</span>
+							<span class="era-year">{year}</span>
 							<span class="era-name">{name}</span>
 							<span class="era-n">
 								{v ? `${count(v)} addons` : w('No addons yet', 'Aún sin addons')}
@@ -112,7 +107,7 @@ const principles = [
 						</>
 					);
 					return v ? (
-						<button type="button" class="era" aria-pressed="false" data-v={v} title={`${name} · ${clientName(v)}`}>
+						<button type="button" class="era" aria-pressed="false" data-v={v} title={`${name} (${clientName(v)})`}>
 							{body}
 						</button>
 					) : (
@@ -124,7 +119,7 @@ const principles = [
 		<ol class="lineup">
 			{
 				addons.map((a) => (
-					<li data-versions={a.clients.map((c) => c[0]).join('|')} data-text={`${a.name} ${a.cat[l]} ${a[lang]}`} data-reveal>
+					<li data-versions={a.clients.map((c) => c[0]).join('|')} data-text={`${a.name} ${a.cat[l]} ${a[lang]}`}>
 						<a class="loot" href={href(lang, `addons/${a.slug}`)} style={`--q:${a.color}`} data-tilt>
 							<span class="loot-art">
 								{covers[a.slug] ? <img src={covers[a.slug]} alt="" loading="lazy" /> : <span class="slot-blank" />}
@@ -132,7 +127,7 @@ const principles = [
 							<span class="loot-tip">
 								<img class="loot-logo" src={`/logos/${a.id}.webp`} alt="" width="52" height="52" loading="lazy" />
 								<span class="loot-name">{a.name}</span>
-								<span class="loot-q">{(quality[a.color] ?? quality['#1eff00'])[l]} · {a.cat[l]}</span>
+								<span class="loot-q">{(quality[a.color] ?? quality['#1eff00'])[l]}, {a.cat[l]}</span>
 								<span class="loot-row">
 									<span>{w('Downloads', 'Descargas')}</span>
 									<span data-dl={a.cf}>{a.downloads.toLocaleString(lang)}</span>
@@ -154,28 +149,27 @@ const principles = [
 	</section>
 
 	<!-- install -->
-	<section class="chapter" data-reveal>
+	<section class="chapter">
 		<header class="sec-head">
-			<h2>{w('Ready in three steps', 'Listo en tres pasos')}</h2>
+			<h2>{w('Three ways to get them', 'Tres formas de conseguirlos')}</h2>
+			<p class="lead">{w('All free. Pick the one you like, the addon is the same.', 'Todas gratis. Elige la que prefieras, el addon es el mismo.')}</p>
 		</header>
-		<ol class="steps">
-			<li>
-				<strong>{w('Get the CurseForge app', 'Instala la app de CurseForge')}</strong>{' '}
-				{w('and pick World of Warcraft and your game version.', 'y elige World of Warcraft y tu versión del juego.')}
-			</li>
-			<li>
-				<strong>{w('Search the addon', 'Busca el addon')}</strong> {w('by name and click Install.', 'por su nombre y pulsa Instalar.')}
-			</li>
-			<li>
-				<strong>{w('Log in to the game.', 'Entra al juego.')}</strong>{' '}
-				{w('The app keeps the addon updated from then on.', 'La app mantiene el addon actualizado a partir de ahí.')}
-			</li>
-		</ol>
-		<a class="btn btn-glass" href={href(lang, 'install')}>{w('Install by hand and fix common problems', 'Instalar a mano y resolver problemas')}</a>
+		<ul class="get-ways">
+			{
+				ways.map(([name, text, link, url]) => (
+					<li>
+						<h3>{name}</h3>
+						<p>{text}</p>
+						<a href={url} rel="noopener">{link}</a>
+					</li>
+				))
+			}
+		</ul>
+		<a class="btn btn-glass" href={href(lang, 'install')}>{w('How to install, step by step', 'Cómo se instalan, paso a paso')}</a>
 	</section>
 
 	<!-- videos and screenshots -->
-	<section class="chapter" data-reveal>
+	<section class="chapter">
 		<header class="sec-head">
 			<h2>{w('See them in the game', 'Míralos en el juego')}</h2>
 		</header>
@@ -197,21 +191,9 @@ const principles = [
 			}
 		</div>
 	</section>
-	<div class="marquee" aria-hidden="true">
-		{
-			rows.map((row, r) => (
-				<div class:list={['marquee-row', r === 1 && 'is-rev']}>
-					{[...row, ...row].map((src) => (
-						<img src={src} alt="" loading="lazy" />
-					))}
-				</div>
-			))
-		}
-	</div>
 
-	<!-- principles, over moonlit Ashenvale -->
-	<section class="chapter vband" data-zone-src data-music="ashenvale">
-		<video class="vband-bg" src="/media/bg/vallefresno-4.mp4" poster="/media/bg/vallefresno-4.webp" muted loop playsinline preload="none" aria-hidden="true" />
+	<!-- principles -->
+	<section class="chapter">
 		<header class="sec-head">
 			<h2>{w('How they are made', 'Cómo están hechos')}</h2>
 		</header>
@@ -229,17 +211,16 @@ const principles = [
 	</section>
 
 	<!-- closing band -->
-	<section class="cta-band vband" data-zone-src data-music="orgrimmar">
-		<video class="vband-bg" src="/media/bg/orgrimmar-2.mp4" poster="/media/bg/orgrimmar-2.webp" muted loop playsinline preload="none" aria-hidden="true" />
-		<div class="cta-title">
-			<i class="glyph" aria-hidden="true">&#x2694;</i>
-			<h2>{w('Join the raid', 'Únete a la banda')}</h2>
-			<i class="glyph" aria-hidden="true">&#x2694;</i>
+	<section class="cta-band" data-zone-src data-music="orgrimmar">
+		<div class="film" aria-hidden="true">
+			<video src="/media/bg/orgrimmar-2.mp4" poster="/media/bg/orgrimmar-2.webp" muted loop playsinline preload="none"></video>
 		</div>
+		<h2>{w('Join the raid', 'Únete a la banda')}</h2>
 		<p>{w('Report a bug, ask for a feature or just say hi.', 'Avisa de un fallo, pide una función o simplemente saluda.')}</p>
-		<div class="hx-actions">
+		<div class="cta-links">
 			<a class="btn btn-gold" href="https://discord.gg/BM3hXNZXTh" rel="noopener">Discord</a>
-			<a class="btn btn-glass" href="https://www.curseforge.com/members/pirson/projects" rel="noopener">CurseForge</a>
+			<a class="btn btn-glass" href={CURSEFORGE} rel="noopener">CurseForge</a>
+			<a class="btn btn-glass" href={WAGO} rel="noopener">Wago</a>
 			<a class="btn btn-glass" href="https://github.com/Pirson-s-Addons" rel="noopener">GitHub</a>
 		</div>
 	</section>
@@ -293,16 +274,14 @@ const principles = [
 		b.addEventListener('blur', off);
 	}
 
-	// background clips of the bands play only while on screen
-	const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-	const bands = new IntersectionObserver((entries) => {
-		for (const e of entries) {
-			const v = e.target.querySelector('video')!;
-			if (e.isIntersecting && !still) v.play().catch(() => {});
+	// the clip of the closing band plays only while on screen
+	const band = document.querySelector<HTMLElement>('.cta-band')!;
+	if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+		new IntersectionObserver(([e]) => {
+			const v = band.querySelector('video')!;
+			if (e.isIntersecting) v.play().catch(() => {});
 			else v.pause();
-		}
-	});
-	document.querySelectorAll('.vband').forEach((b) => bands.observe(b));
+		}).observe(band);
 
 	// zone music: two players cross-fade whenever the zone on screen changes
 	const btn = document.querySelector<HTMLButtonElement>('[data-sound]')!;

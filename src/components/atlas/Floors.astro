@@ -1,0 +1,75 @@
+---
+// The maps of a dungeon or raid, floor by floor, with everything the addon marks on them: its bosses, the entrance, the
+// stairs (they lead to their floor), where its quests start, end or happen, and its secrets.
+import { wow, type Lang } from '../../lib/atlas/i18n';
+import { addon, bossName, hasPage, href, itemName, L, questName, type Boss } from '../../lib/atlas/data';
+import { icon, itemIcon, portrait } from '../../lib/atlas/view';
+
+interface Props {
+	lang: Lang;
+	of: string;
+	title: string;
+	bosses: Boss[];
+}
+const { lang, of, title, bosses } = Astro.props;
+const floors = addon.Maps[of] ?? [];
+const at = (x: number, y: number) => `left:${x * 100}%;top:${y * 100}%`;
+// a floor's list, whether the addon keeps them in order or by number
+const pick = <T,>(all: unknown, n: number) => (((all as Record<string, T[]> | undefined)?.[Array.isArray(all) ? n : n + 1] as T[]) ?? []) as T[];
+type Mark = [kind: string, x: number, y: number, a?: number, note?: string];
+type Spot = [x: number, y: number, name: string, ...quests: (([id: number, ...what: string[]] | Record<string, number | string>))[]];
+const SIGN: Record<string, string> = { entrance: '⌂', up: '▲', down: '▼', floor: '⇅' };
+const marks = (n: number) =>
+	pick<Mark>(addon.MapMarks[of], n).map(([kind, x, y, a, note]) => {
+		const boss = (kind === 'spawn' || kind === 'note') && a ? bosses[a - 1] : undefined;
+		const floor = kind === 'up' || kind === 'down' || kind === 'floor' ? a : undefined;
+		const word = kind === 'up' ? 'MAP_UP' : kind === 'down' ? 'MAP_DOWN' : 'MAP_ENTRANCE';
+		const label =
+			kind === 'statue' ? `${wow(L(lang, 'MAP_STATUE'), a!, L(lang, note!))}. ${L(lang, 'MAP_STATUE_HINT')}`
+			: kind === 'item' ? `${itemName(lang, a!)}: ${L(lang, note!)}`
+			: boss ? wow(L(lang, note!), bossName(lang, boss))
+			: floor ? `${kind === 'floor' ? '' : `${L(lang, word)}: `}${wow(L(lang, 'MAP_FLOOR_SHORT'), floor)}`
+			: L(lang, word);
+		const img = kind === 'item' ? icon(itemIcon(a!), 'medium') : boss && portrait(boss);
+		const to = floor ? `#floor-${floor}` : kind === 'item' && hasPage(a!) ? href(lang, { kind: 'item', id: a! }) : boss ? `#boss-${a}` : undefined;
+		return { kind, style: at(x, y), label, img, to, sign: kind === 'statue' ? String(a) : SIGN[kind] };
+	});
+const quests = (n: number) =>
+	pick<Spot>(addon.MapQuests[of], n).map(([x, y, who, ...list]) => {
+		const each = list.map((q) => {
+			const [id, ...what] = Array.isArray(q) ? q : [q[1] as number, String(q[2])];
+			const item = Array.isArray(q) ? undefined : (q.item as number);
+			return { id, starts: what.includes('start'), text: `${questName(lang, id)}: ${what.map((w) => (w === 'loot' ? wow(L(lang, 'MAP_QUEST_LOOT'), item ? itemName(lang, item) : who) : L(lang, `MAP_QUEST_${w.toUpperCase()}`))).join(', ')}` };
+		}).filter((q) => addon.Quests[q.id]);
+		return { style: at(x, y), who, each, starts: each.some((q) => q.starts) };
+	}).filter((s) => s.each.length);
+---
+
+<div class="panel-box panel-pad maps">
+	{floors.map((f, n) => (
+		<figure class="floor" id={`floor-${n + 1}`}>
+			<img src={`/atlas/maps/${f.id}.webp`} alt={`${title}: ${wow(L(lang, 'MAP_FLOOR_SHORT'), n + 1)}`} width="1002" height="668" loading="lazy" />
+			{floors.length > 1 && <figcaption class="darkbox">{wow(L(lang, 'MAP_FLOOR_SHORT'), n + 1)}</figcaption>}
+			{marks(n).map((m) => {
+				const Tag = m.to ? 'a' : 'span';
+				return (
+					<Tag class:list={['mark', m.kind]} href={m.to} role={m.to ? undefined : 'img'} style={m.style} title={m.label} aria-label={m.label}>
+						{m.img ? <img src={m.img} alt="" width="24" height="24" loading="lazy" /> : m.sign}
+					</Tag>
+				);
+			})}
+			{quests(n).map((s) => (
+				<a class="mark quest" href={href(lang, { kind: 'quest', id: s.each[0].id })} style={s.style} title={`${s.who}\n${s.each.map((q) => q.text).join('\n')}`} aria-label={`${s.who}. ${s.each.map((q) => q.text).join('. ')}`}>
+					<img src={`/atlas/ui/quest-${s.starts ? 'available' : 'active'}.webp`} alt="" width="20" height="20" loading="lazy" />
+				</a>
+			))}
+			{(f.pins ?? []).map(([i, x, y]) =>
+				bosses[i - 1] ? (
+					<a class="pin" href={`#boss-${i}`} style={at(x, y)} title={bossName(lang, bosses[i - 1])}>
+						<img src={portrait(bosses[i - 1])} alt={bossName(lang, bosses[i - 1])} width="34" height="34" loading="lazy" />
+					</a>
+				) : null,
+			)}
+		</figure>
+	))}
+</div>

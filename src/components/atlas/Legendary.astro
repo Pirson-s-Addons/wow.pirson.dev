@@ -1,0 +1,36 @@
+---
+// A legendary item and what is known of how to get it, step by step.
+import { className, wow, type Lang } from '../../lib/atlas/i18n';
+import { addon, bossName, href, itemName, L, mapName, raidName, type Legendary } from '../../lib/atlas/data';
+import CopyMenu from './CopyMenu.astro';
+import Fill from './Fill.astro';
+import LootRow from './LootRow.astro';
+
+interface Props {
+	lang: Lang;
+	l: Legendary;
+}
+const { lang, l } = Astro.props;
+const steps = l.steps.map((s) => {
+	const raid = addon.Raids.find((r) => r.key === s.raid);
+	const boss = raid?.bosses?.find((b) => b.name === s.boss);
+	const args = [
+		s.item && { t: itemName(lang, s.item), href: href(lang, { kind: 'item', id: s.item }) },
+		boss && { t: bossName(lang, boss), href: href(lang, { kind: 'boss', r: raid, b: boss }) },
+		!boss && raid && { t: raidName(lang, raid), href: href(lang, { kind: 'raid', r: raid }) },
+		s.zoneName && s.zone && { t: mapName(lang, s.zone) },
+	].filter((x) => !!x);
+	return { text: L(lang, s[1]), args, point: s.place && { label: s.item ? itemName(lang, s.item) : l.name, ...s.place } };
+});
+---
+
+<div class="legendary">
+	<ul class="at-loot"><li><LootRow lang={lang} id={l.id} /></li></ul>
+	<p>{wow(L(lang, l.text))}</p>
+	<p class="gold">{wow(L(lang, 'LEGEND_CLASSES'), l.classes.map((c) => className(lang, c)).join(', '))}</p>
+	<h3 class="at-h">{L(lang, 'LEGEND_HOWTO')}</h3>
+	<ol>
+		{steps.map((s, i) => <li><Fill text={s.text} args={s.args} />{s.point && <CopyMenu lang={lang} id={`way-legend-${l.id}-${i}`} point={s.point} />}</li>)}
+	</ol>
+	<p class="dim">{L(lang, 'LEGEND_MORE')} {L(lang, 'LEGEND_KNOWN')}</p>
+</div>

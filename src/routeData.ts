@@ -1,5 +1,6 @@
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import addons from './data/addons.json';
+import { CURSEFORGE, WAGO } from './lib/i18n';
 
 // Share banner (og/twitter image): each addon guide has its own in public/og/<slug>-<lang>.jpg,
 // every other page uses the site's home banner in its language.
@@ -24,7 +25,8 @@ const ORG = {
 	url: 'https://wow.pirson.dev/',
 	logo: 'https://wow.pirson.dev/favicon.png',
 	sameAs: [
-		'https://www.curseforge.com/members/pirson/projects',
+		CURSEFORGE,
+		WAGO,
 		'https://github.com/Pirson-s-Addons',
 		'https://discord.gg/BM3hXNZXTh',
 		'https://www.youtube.com/@SrPirson-Dev',
@@ -37,8 +39,7 @@ function jsonLd(route: { head: { tag: string; attrs?: Record<string, string | bo
 	route.head.push({ tag: 'script', attrs: { type: 'application/ld+json' }, content: JSON.stringify({ '@context': 'https://schema.org', ...data }) });
 }
 
-// Addon guides become full-width product pages: no sidebar or table of contents (the page hero
-// brings its own section nav), and a `hero` so Starlight renders our Hero override for them.
+// Addon guides get a `hero` so Starlight renders our Hero override for them.
 // Done here rather than in frontmatter because Keystatic rewrites the guides' frontmatter.
 export const onRequest = defineRouteMiddleware((context) => {
 	const route = context.locals.starlightRoute;
@@ -63,7 +64,7 @@ export const onRequest = defineRouteMiddleware((context) => {
 			operatingSystem: 'Windows, macOS',
 			gamePlatform: addon.clients.map((c) => `World of Warcraft ${c[0]}`),
 			...(addon.version && { softwareVersion: addon.version }),
-			downloadUrl: addon.url,
+			downloadUrl: addon.repo ? new URL(`/download/${addon.slug}/`, context.site).href : addon.url,
 			inLanguage: lang,
 			author: ORG,
 			interactionStatistic: { '@type': 'InteractionCounter', interactionType: 'https://schema.org/DownloadAction', userInteractionCount: addon.downloads },
@@ -71,6 +72,6 @@ export const onRequest = defineRouteMiddleware((context) => {
 	else if (/^\/(es\/)?$/.test(context.url.pathname))
 		jsonLd(route, { '@type': 'WebSite', name: "Pirson's Addons", url: page, inLanguage: lang, publisher: ORG });
 	if (!route.entry.data.addon) return;
-	route.toc = undefined;
 	route.entry.data.hero = { title: route.entry.data.title, actions: [] };
+	route.pagination = { prev: undefined, next: undefined }; // the page ends with addons like this one (Footer.astro)
 });

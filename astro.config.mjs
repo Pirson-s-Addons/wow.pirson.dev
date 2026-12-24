@@ -36,6 +36,7 @@ export default defineConfig({
 			routeMiddleware: './src/routeData.ts',
 			components: {
 				Hero: './src/components/Hero.astro',
+				PageTitle: './src/components/PageTitle.astro',
 				Footer: './src/components/Footer.astro',
 				Header: './src/components/Header.astro',
 				ThemeProvider: './src/components/ThemeProvider.astro',

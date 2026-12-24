@@ -3,50 +3,60 @@
 // a filter) that expands over the page into a full panel. The header's menu button opens it too: on phones, as a
 // drawer. It replaces Starlight's sidebar (turned off in src/routeData.ts).
 import addons from '../data/addons.json';
-import { href, siteNav } from '../lib/i18n';
+import { T3, type Lang } from '../lib/atlas/i18n';
+import { CURSEFORGE, DISCORD, WAGO, href, otherLang, placeOf, siteNav, type Translation } from '../lib/i18n';
 import { tools } from '../lib/tools';
+import { WORDS } from '../lib/words';
 
-const { lang, entry, id } = Astro.locals.starlightRoute;
+// The atlas, outside Starlight, passes these; everywhere else they come from the page
+interface Props {
+	lang?: Lang;
+	at?: string;
+	langs?: Translation[];
+}
+const route = Astro.props.lang ? undefined : Astro.locals.starlightRoute;
+const lang = Astro.props.lang ?? (route!.lang as Lang);
+const { at = placeOf(Astro.url.pathname, lang), langs = otherLang(Astro.url.pathname, lang) } = Astro.props;
 const es = lang === 'es';
 const l = es ? 1 : 0;
-const path = id.replace(/^es\/?/, '');
+const path = route?.id.replace(/^es\/?/, '');
 const home = es ? '/es/' : '/';
 
 const ICON = {
 	home: 'M3 11 12 4l9 7v9h-6v-6H9v6H3Z',
 	atlas: 'M5 21V10a7 7 0 0 1 14 0v11ZM9 21v-9m3 9v-9m3 9v-9M5 15h14',
+	'tools/map': 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2Zm0 0v14m6-12v14',
 	tools: 'M4 4h7v7H4Zm9 0h7v7h-7ZM4 13h7v7H4Zm9 3.5h7M16.5 13v7',
 	addons: 'M9 4h6v3h5v5h-3v5h3v3H4v-5h3v-4H4V7h5Z',
 	blog: 'M5 4h10l4 4v12H5Zm10 0v4h4M8 12h8M8 16h6',
 	github: 'M9 19c-4 1.5-4-2-6-2.5m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.8 2.8 5.8 3.1 5.8 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4.4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21',
 	forge: 'M4 15h16l-2 5H6Zm3-4h10l1 4H6Zm2-6h6v6H9Z',
+	wago: 'M3 7h18v8H3Zm5 0v8m8-8v8M7 15a2.5 2.5 0 1 0 .1 0ZM17 15a2.5 2.5 0 1 0 .1 0Z',
 	globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-9 9h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z',
 	discord: 'M5 5h14v10H10l-5 4Z',
 	youtube: 'M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Zm7 1v6l5-3Z',
 };
-// The same page in the other language (docs share their slug across locales).
-const other = es ? Astro.url.pathname.replace(/^\/es(?=\/|$)/, '') || '/' : `/es${Astro.url.pathname}`;
 // Below 72rem: the header hides its language picker and social menu.
 const phone = [
-	{ label: es ? 'English' : 'Español', url: other, icon: 'globe', lang: es ? 'en' : 'es' },
-	{ label: 'Discord', url: 'https://discord.gg/BM3hXNZXTh', icon: 'discord' },
+	{ label: 'Discord', url: DISCORD, icon: 'discord' },
 	{ label: 'YouTube', url: 'https://www.youtube.com/@SrPirson-Dev', icon: 'youtube' },
 ];
 const links = [
-	{ at: 'home', label: es ? 'Inicio' : 'Home', url: home, on: path === '' || path === 'index' },
-	...siteNav(lang).map((k) => ({ ...k, on: path === k.at || path.startsWith(`${k.at}/`) })),
+	{ at: 'home', label: T3[lang].home, url: home, on: path === '' || path === 'index' },
+	...siteNav(lang).map((k) => ({ ...k, on: k.at === at })),
 ];
 // the list below: on the addons' pages every addon, anywhere else every tool
-const list = path.startsWith('addons')
-	? addons.map((a) => ({ name: a.name, text: a.cat[l], img: `/logos/${a.id}.webp`, url: href(lang, `addons/${a.slug}`), q: a.color, on: entry.data.addon === a.id }))
-	: tools(lang).map((t) => ({ name: t.name, text: t.task, img: t.icon, url: t.url, q: undefined, on: path === `tools/${t.key}` }));
-const heading = path.startsWith('addons') ? 'Addons' : es ? 'Herramientas' : 'Tools';
+const inAddons = path?.startsWith('addons');
+const list = inAddons
+	? addons.map((a) => ({ name: a.name, text: a.cat[l], img: `/logos/${a.id}.webp`, url: href(lang, `addons/${a.slug}`), q: a.color, on: route!.entry.data.addon === a.id }))
+	: tools(lang).map((t) => ({ name: t.name, text: t.task, img: t.icon, url: t.url, q: undefined, on: t.key === at || `${path}/`.startsWith(`tools/${t.key}/`) }));
+const heading = inAddons ? 'Addons' : T3[lang].tools;
 ---
 
 <div class="sn-veil" data-sn-veil hidden></div>
 <div class="sn-tip" aria-hidden="true" data-sn-tip></div>
 
-<nav class="sn" id="sidenav" aria-label={es ? 'Navegación del sitio' : 'Site navigation'} data-sn>
+<nav class="sn" id="sidenav" aria-label={T3[lang].menu} data-sn>
 	<div class="sn-top">
 		<button class="sn-toggle" type="button" aria-controls="sidenav" aria-expanded="false" data-sn-toggle>
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path class="sn-burger" d="M4 7h16M4 12h16M4 17h10" /><path class="sn-chev" d="m15 6-6 6 6 6" /></svg>
@@ -95,10 +105,14 @@ const heading = path.startsWith('addons') ? 'Addons' : es ? 'Herramientas' : 'To
 	</ul>
 
 	<ul class="sn-foot">
+		<li class="sn-phone sn-langs">
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.globe} /></svg>
+			{langs.map((k) => <a class="sn-label" href={k.url} lang={k.html} hreflang={k.html} aria-current={k.lang === lang ? 'true' : undefined}>{k.name}</a>)}
+		</li>
 		{
 			phone.map((k) => (
 				<li class="sn-phone">
-					<a href={k.url} hreflang={k.lang} rel={k.lang ? 'alternate' : 'noopener'}>
+					<a href={k.url} rel="noopener">
 						<svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON[k.icon as keyof typeof ICON]} /></svg>
 						<span class="sn-label">{k.label}</span>
 					</a>
@@ -106,9 +120,15 @@ const heading = path.startsWith('addons') ? 'Addons' : es ? 'Herramientas' : 'To
 			))
 		}
 		<li>
-			<a href="https://www.curseforge.com/members/pirson/projects" rel="noopener" data-tip="CurseForge">
+			<a href={CURSEFORGE} rel="noopener" data-tip="CurseForge">
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.forge} /></svg>
 				<span class="sn-label">CurseForge</span>
+			</a>
+		</li>
+		<li>
+			<a href={WAGO} rel="noopener" data-tip="Wago">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.wago} /></svg>
+				<span class="sn-label">Wago</span>
 			</a>
 		</li>
 		<li>
@@ -186,6 +206,7 @@ const heading = path.startsWith('addons') ? 'Addons' : es ? 'Herramientas' : 'To
 		position: fixed;
 		z-index: 40;
 		top: var(--sl-nav-height);
+		margin: 0 !important; /* Starlight spaces the content's children, and this is one of them */
 		bottom: 0;
 		left: 0;
 		width: var(--rail);
@@ -324,9 +345,8 @@ const heading = path.startsWith('addons') ? 'Addons' : es ? 'Herramientas' : 'To
 		margin: 0.6rem 0 0;
 		padding: 0.6rem 0.55rem 0;
 		border-top: 1px solid var(--glass-line);
-		font-size: 0.75rem;
-		font-weight: 800;
-		letter-spacing: 0.06em;
+		font-size: 0.8rem;
+		font-weight: 700;
 		color: var(--sl-color-gray-4);
 	}
 	.sn-filter {
@@ -335,7 +355,6 @@ const heading = path.startsWith('addons') ? 'Addons' : es ? 'Herramientas' : 'To
 		font: inherit;
 		font-size: 0.88rem;
 		font-weight: 500;
-		letter-spacing: normal;
 		color: #fff;
 		background: rgb(255 255 255 / 0.05);
 		border: 1px solid var(--line);
@@ -414,6 +433,31 @@ const heading = path.startsWith('addons') ? 'Addons' : es ? 'Herramientas' : 'To
 		padding-top: 0.5rem !important;
 		border-top: 1px solid var(--glass-line);
 	}
+	/* the languages side by side: one or two in most pages, ten in the atlas */
+	.sn-langs {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		width: calc(var(--open) - 1.3rem);
+		max-height: 2.75rem;
+		overflow: hidden;
+		padding-left: 2.35rem;
+	}
+	:global(html[data-sn-open]) .sn-langs {
+		max-height: none;
+	}
+	.sn-langs svg {
+		position: absolute;
+		top: 0.7rem;
+		left: 0.55rem;
+		color: var(--muted);
+	}
+	.sn .sn-langs a {
+		min-height: 2.75rem;
+	}
+	.sn .sn-langs [aria-current] {
+		color: var(--gold);
+	}
 	@media (min-width: 72.0625rem) {
 		.sn-phone {
 			display: none;
@@ -476,6 +520,9 @@ const heading = path.startsWith('addons') ? 'Addons' : es ? 'Herramientas' : 'To
 			width: min(var(--open), 86vw);
 			visibility: visible;
 			translate: 0 0;
+		}
+		.sn-langs {
+			width: auto;
 		}
 		.sn-toggle svg {
 			rotate: 180deg;

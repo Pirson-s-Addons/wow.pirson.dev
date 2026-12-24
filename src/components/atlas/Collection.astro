@@ -1,0 +1,98 @@
+---
+// The collection (Collectibles.lua): mounts, pets, toys and useful items, each with how to get it and, when it has a
+// model, its look in 3D. Filters: what it is, its faction, its name.
+import { T2, T3, TODO, wow, type Lang } from '../../lib/atlas/i18n';
+import { addon, hasPage, href, itemName, L } from '../../lib/atlas/data';
+import { camera3d, icon, itemIcon, model3d, portrait, quality, QUALITY, sectionIcon, ways } from '../../lib/atlas/view';
+import CopyMenu from './CopyMenu.astro';
+import Factions from './Factions.astro';
+import Fill from './Fill.astro';
+import PageHead from '../PageHead.astro';
+
+const { lang } = Astro.props as { lang: Lang };
+const CATS = [
+	['mount', 'ability_mount_ridinghorse'],
+	['pet', 'inv_box_petcarrier_01'],
+	['toy', 'inv_misc_toy_07'],
+	['useful', 'inv_misc_bag_10'],
+] as const;
+const list = CATS.flatMap(([cat]) => addon.Collectibles.filter((c) => c.cat === cat && hasPage(c.id)).sort((a, b) => quality(lang, b.id) - quality(lang, a.id) || itemName(lang, a.id).localeCompare(itemName(lang, b.id))));
+const count = (cat: string) => list.filter((c) => c.cat === cat).length;
+---
+
+<PageHead lang={lang} title={L(lang, 'TAB_COLLECT')} text={TODO[lang].collection} icon={sectionIcon('collection')} addon="dq" />
+<div class="grid" data-grid>
+	<div class="filters">
+		<button type="button" class="round" data-filter="kind:all" aria-pressed="true"><img src="/atlas/art/logo_dqa.webp" alt="" width="32" height="32" />{L(lang, 'KIND_ALL')}</button>
+		{CATS.map(([cat, pic]) => <button type="button" class="round" data-filter={`kind:${cat}`} aria-pressed="false"><img src={icon(pic, 'large')} alt="" width="32" height="32" />{L(lang, `COL_CAT_${cat.toUpperCase()}`)} <small>{count(cat)}</small></button>)}
+		<span class="sep"></span>
+		<Factions lang={lang} />
+		<input type="search" class="at-find" data-find placeholder={T3[lang].filter} aria-label={T3[lang].filter} />
+	</div>
+	<ul class="collect">
+		{
+			list.map((c) => {
+				const n = itemName(lang, c.id);
+				const model = model3d(c);
+				return (
+					<li data-faction={c.faction ?? 'Both'} data-tags={c.cat} data-name={n} style={`--qc:${QUALITY[quality(lang, c.id)]}`}>
+						{model ? (
+							<button type="button" class="look" data-model={model} data-name={n} data-camera={JSON.stringify(camera3d(c)).replace('"0deg ', '"35deg ') /* a mount is long: three quarters */} aria-label={`${T3[lang].in3d}: ${n}`}>
+								<img src={portrait({ name: n, display: c.display })} alt="" width="120" height="120" loading="lazy" />
+								<span>{T3[lang].in3d}</span>
+							</button>
+						) : (
+							<span class="look flat-icon"><img src={icon(itemIcon(c.id), 'large')} alt="" width="56" height="56" loading="lazy" /></span>
+						)}
+						<div>
+							<h2>
+								<a href={href(lang, { kind: 'item', id: c.id })}>{n}</a>
+								{c.faction && <span class:list={['fac', c.faction.toLowerCase()]} title={L(lang, `FACTION_${c.faction.toUpperCase()}`)} />}
+							</h2>
+							<p class="kind">{[L(lang, `COL_CAT_${c.cat.toUpperCase()}`), c.level && wow(L(lang, 'COL_LEVEL'), c.level)].filter(Boolean).join(', ')}</p>
+							<ul class="ways">
+								{ways(lang, c).map((w, i) => (
+									<li>
+										<Fill text={w.text} args={w.args} />
+										{w.points[0] && <CopyMenu lang={lang} id={`way-${c.id}-${i}`} point={w.points[0]} all={w.points} />}
+									</li>
+								))}
+							</ul>
+						</div>
+					</li>
+				);
+			})
+		}
+	</ul>
+	<p class="empty" data-none hidden>{T2[lang].searchNone}</p>
+</div>
+<dialog id="look3d" class="look3d" closedby="any" aria-labelledby="look3d-name">
+	<h2 id="look3d-name"></h2>
+	<div class="boss-stage"></div>
+	<form method="dialog"><button class="abtn" autofocus>{T3[lang].close}</button></form>
+</dialog>
+
+<script>
+	const box = document.querySelector<HTMLDialogElement>('#look3d')!;
+	const stage = box.querySelector('.boss-stage')!;
+	for (const b of document.querySelectorAll<HTMLButtonElement>('[data-model]')) {
+		b.addEventListener('click', () => {
+			// the viewer comes with the first model asked for
+			if (!customElements.get('model-viewer') && !document.querySelector('[data-viewer]')) document.head.append(viewer());
+			const m = document.createElement('model-viewer');
+			const set = { src: b.dataset.model!, alt: b.dataset.name!, autoplay: '', 'camera-controls': '', 'touch-action': 'pan-y', 'interaction-prompt': 'none', 'shadow-intensity': '1', exposure: '1.1', ...JSON.parse(b.dataset.camera!) };
+			for (const [k, v] of Object.entries(set)) m.setAttribute(k, v as string);
+			stage.replaceChildren(m);
+			box.querySelector('h2')!.textContent = b.dataset.name!;
+			box.showModal();
+		});
+	}
+	box.addEventListener('close', () => stage.replaceChildren());
+	function viewer() {
+		const s = document.createElement('script');
+		s.type = 'module';
+		s.src = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js';
+		s.dataset.viewer = '';
+		return s;
+	}
+</script>

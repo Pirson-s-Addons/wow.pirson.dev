@@ -1,0 +1,13 @@
+---
+// The faction toggle of a [data-grid] (Layout.astro filters).
+import type { Lang } from '../../lib/atlas/i18n';
+import { L } from '../../lib/atlas/data';
+
+const { lang } = Astro.props as { lang: Lang };
+---
+
+<div class="toggle" role="group" aria-label={L(lang, 'FACTION_ALL')}>
+	<button type="button" class="both" data-filter="faction:Both" aria-pressed="true"><span><i /><i /></span>{L(lang, 'FACTION_ALL')}</button>
+	<button type="button" class="alliance" data-filter="faction:Alliance" aria-pressed="false"><span><i /></span>{L(lang, 'FACTION_ALLIANCE')}</button>
+	<button type="button" class="horde" data-filter="faction:Horde" aria-pressed="false"><span><i /></span>{L(lang, 'FACTION_HORDE')}</button>
+</div>

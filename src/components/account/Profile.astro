@@ -38,15 +38,14 @@ const methods = [
 ] as const;
 ---
 
-<Shell title={t('Your profile', 'Tu perfil')} wide>
+<Shell title={t('Your account', 'Tu cuenta')} subtitle={t('Your picture, your name and the ways you sign in.', 'Tu foto, tu nombre y las formas de entrar.')} wide>
 	{q.has('verified') && user.emailVerified && <p class="ok">{t('Email confirmed.', 'Correo confirmado.')}</p>}
 	{q.has('error') && <p class="auth-alert">{t('That did not work. The account may already be linked to another user.', 'No se pudo completar. Puede que esa cuenta ya esté vinculada a otro usuario.')}</p>}
 
 	<header class="hero">
 		<span class="avatar xl">{image ? <img src={image} alt="" /> : initial}</span>
 		<div class="hero-text">
-			<p class="eyebrow">{t('Your profile', 'Tu perfil')}</p>
-			<h1>{user.name}</h1>
+			<h2>{user.name}</h2>
 			<p class="muted">{realEmail ? user.email : t('No email linked yet', 'Aún sin correo vinculado')}</p>
 			<ul class="badges">
 				{user.role === 'admin' && <li class="badge gold">Admin</li>}
@@ -110,7 +109,7 @@ const methods = [
 					<input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif" data-file />
 					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg>
 					<span class="drop-main" data-drop-text>{t('Drag a picture here or click to choose one', 'Arrastra una imagen aquí o haz clic para elegirla')}</span>
-					<span class="muted">PNG, JPG, WebP {t('or', 'o')} GIF · {t('up to 5 MB', 'máx. 5 MB')}</span>
+					<span class="muted">PNG, JPG, WebP {t('or', 'o')} GIF, {t('up to 5 MB', 'máx. 5 MB')}</span>
 				</label>
 			</section>
 
@@ -268,14 +267,10 @@ const methods = [
 		flex-wrap: wrap;
 		gap: 1.5rem;
 		align-items: center;
-		padding: 1.75rem;
-		border: 1px solid rgb(242 196 103 / 0.18);
-		border-radius: 20px;
-		background:
-			radial-gradient(40rem 14rem at 0% 0%, rgb(196 127 243 / 0.18), transparent 70%),
-			radial-gradient(30rem 12rem at 100% 100%, rgb(242 196 103 / 0.1), transparent 70%),
-			linear-gradient(180deg, rgb(24 22 38 / 0.8), rgb(12 11 20 / 0.8));
-		box-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.9);
+		padding: 1.5rem;
+		border: 1px solid var(--line);
+		border-radius: 14px;
+		background: var(--panel);
 	}
 	.hero-text {
 		flex: 1;
@@ -283,15 +278,8 @@ const methods = [
 		display: grid;
 		gap: 0.3rem;
 	}
-	.eyebrow {
-		color: var(--gold);
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-	}
-	.hero h1 {
-		font-size: clamp(2rem, 4vw, 2.6rem);
+	.hero h2 {
+		font-size: var(--sl-text-h2);
 	}
 	.hero-actions {
 		display: flex;

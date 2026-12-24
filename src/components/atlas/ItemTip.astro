@@ -15,7 +15,7 @@ const { lang, id, src } = Astro.props;
 const seen: Set<number> = ((Astro.locals as { tips?: Set<number> }).tips ??= new Set());
 const first = !seen.has(id);
 seen.add(id);
-const html = tooltipHtml(lang, `item:${id}`);
+const html = tooltipHtml(lang, id);
 ---
 
 {

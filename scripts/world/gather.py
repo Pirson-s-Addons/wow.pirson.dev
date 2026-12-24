@@ -1,8 +1,8 @@
-# Where every resource of WoW Forever can appear, for the resource map (src/components/tools/ResourceMap.tsx):
+# Where every resource of WoW Forever can appear, for the world map (src/components/tools/WorldMap.tsx):
 #   public/world/nodes/<uiMapID>.json  {node id: [x, y, x, y...]}, in tenths of a percent of the zone's map
 #   src/data/gather.json               zones, nodes (names, skill, what they give) and items (names, icon)
 #   public/icons/<file id>.webp        the icons of those items
-# Sources: GatherRadar/Data (points from GatherMate2_Data/Wowhead and AzerothCore), its node catalogue, the loot of
+# Sources: GatherRadar/GatherRadar_Data/Forever (points from GatherMate2_Data/Wowhead and AzerothCore), its node catalogue, the loot of
 # ProfessionReagents/Data/Forever, the entrances and levels of HandyNotes_DungeonRaidLocations-Forever, and names and
 # icons from the client on this PC (scripts/atlas/db2.py).
 # Usage: npm run world:gather
@@ -24,11 +24,12 @@ read = lambda p: p.read_text(encoding="utf-8")
 
 # --- the addon's catalogue ---
 nodes = {}
-core = read(GR / "Core" / "Nodes.lua")
-for kind, body in re.findall(r'\nAdd\("(\w+)", \{(.*?)\n\}\)', core, re.S):
+core = read(GR / "Core" / "Nodes.lua") + read(GR / "Data" / "NodesForever.lua")
+for kind, body in re.findall(r'\n(?:ns\.AddNodes|Add)\("(\w+)", \{(.*?)\n\}\)', core, re.S):
     for i, name, item, skill in re.findall(r'\{ (\d+), "([^"]+)"(?:, (\d+|nil))?(?:, (\d+))? \}', body):
         nodes[int(i)] = {"kind": kind, "en": name, "item": int(item) if item.isdigit() else 0, "skill": int(skill or 0)}
 spanish = dict(re.findall(r'\[(\d+)\] = "([^"]+)"', re.search(r"\n    esES = \{(.*?)\n    \}", read(GR / "Data" / "NodeNames.lua"), re.S)[1]))
+spanish.setdefault("90207", "Trozo de ámbar")  # not in that list, and its first loot (copper ore) would name it
 loot = {}
 for f in ("Mining", "Herbalism", "Treasure"):
     for name, body in re.findall(r'nodes\["([^"]+)"\] = \{(.*)\}', read(ADDONS / "ProfessionReagents" / "Data" / "Forever" / f"{f}.lua")):
@@ -40,7 +41,7 @@ points: dict[int, dict[int, list]] = {}
 raw = 0
 for f in ("Ore", "Herb", "Treasure", "Fish", "Learned"):
     zone = 0
-    for line in read(GR / "Data" / f"Import{f}.lua").splitlines():
+    for line in read(GR / "GatherRadar_Data" / "Forever" / f"{f}.lua").splitlines():
         if m := re.fullmatch(r"\s*\[(\d{3,4})\] = \{", line):
             zone = int(m[1])
         elif (m := re.fullmatch(r"\s*\[(\d+)\] = (\d+),", line)) and int(m[2]) in nodes:

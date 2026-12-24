@@ -1,0 +1,76 @@
+---
+// One reputation: whose it is and where, its quartermaster, what it gives at each standing and the quests that raise it.
+import { fmt, T2, T3, wow, type Lang } from '../../lib/atlas/i18n';
+import { addon, dungeonName, factionName, hasPage, href, L, raidName, repZone, standing, type Reputation } from '../../lib/atlas/data';
+import { icon } from '../../lib/atlas/view';
+import CopyMenu from './CopyMenu.astro';
+import LootRow from './LootRow.astro';
+import PrevNext from './PrevNext.astro';
+import QuestList from './QuestList.astro';
+import PageHead from '../PageHead.astro';
+
+interface Props {
+	lang: Lang;
+	r: Reputation;
+}
+const { lang, r } = Astro.props;
+const n = factionName(lang, r);
+const zone = repZone(lang, r);
+const d = addon.Dungeons.find((x) => x.key === r.dungeon);
+const raid = addon.Raids.find((x) => x.key === r.raid);
+const levels = Object.entries(r.items ?? {}).map(([s, ids]) => ({ s, ids: ids.filter(hasPage) })).filter((x) => x.ids.length);
+const quests = [...new Set((r.quests ?? []).map(([id]) => id))].filter((id) => addon.Quests[id]);
+const more = (r.quests?.length ?? 0) - quests.length;
+const mates = addon.Reputations.filter((x) => x.group === r.group);
+const at = mates.indexOf(r);
+const link = (x?: Reputation) => x && { name: factionName(lang, x), href: href(lang, { kind: 'reputation', r: x }) };
+---
+
+<PageHead lang={lang} title={n} icon={icon(r.icons?.[0] ?? 'achievement_reputation_01', 'large')}>
+	<p slot="meta" class="facts">
+		<span>{L(lang, `REP_GROUP_${r.group.toUpperCase()}`)}</span>
+		{r.side && <span><i class:list={['fac', r.side.toLowerCase()]} /> {L(lang, `FACTION_${r.side.toUpperCase()}`)}</span>}
+	</p>
+	{fmt(T3[lang].repDesc, n)}
+	{zone && <> {wow(L(lang, 'JOURNEY_ZONE'), zone)}.</>}
+	{d && <> <a href={href(lang, { kind: 'dungeon', d })}>{wow(L(lang, 'JOURNEY_LINKED_DUNGEON'), dungeonName(lang, d))}</a>.</>}
+	{raid && <> <a href={href(lang, { kind: 'raid', r: raid })}>{wow(L(lang, 'JOURNEY_LINKED_RAID'), raidName(lang, raid))}</a>.</>}
+	{r.pvp && <> <a href={href(lang, { kind: 'pvp' })}>{L(lang, 'TAB_PVP')}</a>.</>}
+	{r.vendor && <CopyMenu slot="side" lang={lang} id="way-vendor" point={{ label: r.vendor.name, mapID: r.vendor.mapID, x: r.vendor.x, y: r.vendor.y }} button={`${L(lang, 'PVP_VENDOR')}: ${r.vendor.name}`} />}
+</PageHead>
+<div class:list={['grid', levels.length > 0 && quests.length > 0 && 'halves']}>
+	{
+		levels.length > 0 && (
+			<div class="panel-box">
+				<h2 class="panel-title">{L(lang, 'REWARDS')}</h2>
+				<div class="panel-pad">
+					{levels.map(({ s, ids }) => (
+						<>
+							<h3 class="at-h">{standing(lang, s)}</h3>
+							<ul class="at-loot">
+								{ids.map((id) => (
+									<li>
+										<LootRow lang={lang} id={id} src={`${n}: ${standing(lang, s)}`} />
+									</li>
+								))}
+							</ul>
+						</>
+					))}
+				</div>
+			</div>
+		)
+	}
+	{
+		(quests.length > 0 || more > 0) && (
+			<div class="panel-box">
+				<h2 class="panel-title">{L(lang, 'TAB_QUESTS')}</h2>
+				<div class="panel-pad">
+					<QuestList lang={lang} ids={quests} />
+					{more > 0 && <p class="dim">{fmt(T3[lang].otherQuests, more)}</p>}
+				</div>
+			</div>
+		)
+	}
+	{!levels.length && !r.quests?.length && <p class="dim">{T2[lang].searchNone}</p>}
+</div>
+<PrevNext lang={lang} prev={link(mates[at - 1])} next={link(mates[at + 1])} />

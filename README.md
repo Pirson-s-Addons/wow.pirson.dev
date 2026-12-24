@@ -10,7 +10,7 @@ npm run dev        # http://127.0.0.1:4321
 npm run build
 ```
 
-The variables below go in a `.env` file (gitignored). Addon guides and blog posts live in the database, so without `DATABASE_URL` the site has only the home and the install page (and a production build fails on purpose). Locally, reach the server's database through the SSH tunnel in the server docs (`DATABASE_URL` at `127.0.0.1:55432`).
+The variables below go in a `.env` file (gitignored). Addon guides and blog posts live in the database, so without `DATABASE_URL` the site has everything but the guides, the blog and the accounts (and a production build fails on purpose). Locally, reach the server's database through the SSH tunnel in the server docs (`DATABASE_URL` at `127.0.0.1:55432`).
 
 ## Content
 
@@ -19,7 +19,7 @@ The variables below go in a `.env` file (gitignored). Addon guides and blog post
 | Addon guides, blog posts | Table `page` in the database, edited at `/admin/content/` (id `addons/<slug>`, `es/addons/<slug>`, `blog/<slug>`, `es/blog/<slug>`); loaded at build time by `src/content.config.ts` |
 | Home, addons page, tools, install page | `src/content/docs/index.mdx`, `addons/index.mdx`, `tools/*.mdx`, `install.mdx` (+ `es/`), built from components |
 | List of tools (home, `/tools/`, side menu, footer) | `src/lib/tools.ts` |
-| World map, resources, rotations, talents | `src/data/{world,gather}.json`, `src/data/{rotations,talents}/`, `public/{world,icons}/`; commands in [docs/REDISENO.md](docs/REDISENO.md) |
+| World map, resources, rotations, talents | `src/data/{world,gather}.json`, `src/data/{rotations,talents}/`, `public/{world,icons}/`, `src/data/world-map.json`; commands in [docs/REDISENO.md](docs/REDISENO.md) |
 | Addon data (downloads, clients, texts, quality colour) | `src/data/addons.json`, refreshed with `npm run sync` from the org profile |
 | Images | Uploaded from the editor: table `media`, served at `/media/<id>.webp`. Older ones: `public/images/<addons|blog>/<page slug>/` |
 
@@ -33,17 +33,20 @@ The variables below go in a `.env` file (gitignored). Addon guides and blog post
 | Piece | File |
 | --- | --- |
 | Route tweaks: no Starlight sidebar anywhere; addon guides become full-width pages with a hero | `src/routeData.ts` |
-| Hero dispatcher: home, addons page, addon store-page header, or `PageHero.astro` (tools and other pages) | `src/components/Hero.astro` |
+| Frame of every page: header, the page's head (picture, name and one line saying what to do there), footer, languages | `Header.astro`, `PageHead.astro`, `SiteFoot.astro`, `LangMenu.astro` |
+| What fills that head: home, addons page, an addon's guide, `PageHero.astro` (tools and other pages) or `PageTitle.astro` (blog, privacy, account) | `src/components/Hero.astro` |
 | Home: what you can do (`ToolList.astro`) and the map of Azeroth lit by level | `Home.astro` |
-| Addons page header: in-game zone clips cross-fading, with every addon on an action bar | `AddonsHero.astro` |
-| Addons page: catalog as item tooltips with search and version filter, install steps, videos (silent preview on hover, YouTube on click) + screenshot marquee, principles and closing band over footage; zone music switch | `AddonsSections.astro` |
+| Tools page: a door a tool, with the game's loading screens | `ToolCards.astro` |
+| Addons page header: in-game zone clips, with every addon on an action bar | `AddonsHero.astro` |
+| Addons page: catalog as item tooltips with search and version filter, the three ways to get them, videos (silent preview on hover, YouTube on click), principles and closing band over footage; zone music switch | `AddonsSections.astro` |
 | Addons page media: zone clips (`bg/`, 1600 px H.264, no audio), video previews, zone music (`music/`, AAC 96k, off until the visitor turns it on), WoW icons, expansion logos for the game version filter (`eras/`) | `public/media/` |
-| Addon guide header, sticky section nav, screenshot galleries + viewer | `AddonHero.astro` |
+| Addon guide header with the three downloads (CurseForge, Wago, the zip), screenshot galleries + viewer | `AddonHero.astro` |
+| `/download/<slug>/`: sends the browser to the zip of the addon's last GitHub release | `src/pages/download/[slug].ts` |
 | Install page (method tabs, steps, folder finder, troubleshooting) | `InstallGuide.astro` |
 | Site navigation rail / drawer | `SideNav.astro` |
-| Footer: more-addons rail, site footer, XP reading bar, tilt / count-up / reveal effects | `Footer.astro` |
+| Footer of Starlight's pages: live download counts and the tilt of the cards, over `SiteFoot.astro` | `Footer.astro` |
 | Dark only | `ThemeProvider.astro` |
-| Tokens, fonts (Marcellus + Manrope), shared styles | `src/styles/custom.css` |
+| Tokens, sizes, fonts (Goodmountain + Manrope), shared styles; the atlas uses the same tokens (`atlas.css`) | `src/styles/custom.css` |
 
 Full-bleed sections use `margin-inline: calc(50% - 50vw)` plus `var(--rail-half)` in their padding so their content clears the navigation rail.
 
@@ -54,16 +57,20 @@ A database of the addon's data in 10 languages (en, es, de, fr, it, pt, ru, ko, 
 | Step | Command | Output |
 | --- | --- | --- |
 | Addon data (runs the addon's Lua in wasmoon; `DQA_DIR`, default `../DungeonQuestAtlas`) | `npm run atlas:extract` | `src/data/atlas/addon.json`, `locales.json` |
-| Names and tooltips from Wowhead (Forever, Classic as fallback), cached and retried | `npm run atlas:names` | `src/data/atlas/wowhead/<lang>.json` |
-| Maps (client tiles stitched) and the addon's art | `npm run atlas:maps` | `public/atlas/maps/`, `public/atlas/art/` |
+| Names and tooltips from Wowhead (Forever, Classic as fallback), cached and retried. Wowhead is only asked from Chrome: open the address it prints and leave the tab open until it says it is done | `npm run atlas:names` | `src/data/atlas/wowhead/<lang>.json` |
+| Names of factions, zones, sets and standings in the ten languages, from the client's tables | `npm run atlas:gamenames` | `src/data/atlas/gamenames.json` |
+| Maps (client tiles stitched), the addon's logo and the sleeping bag's picture | `npm run atlas:maps` | `public/atlas/maps/`, `public/atlas/art/*_*.webp` |
+| Pictures of dungeons, raids and battlegrounds: the game's own loading screens, without frame or logo, in three sizes | `npm run atlas:art` | `public/atlas/art/<instance id>{,-wide,-icon}.webp` |
 | Game UI pieces from the client (list: `scripts/atlas/ui-assets.json`) | `npm run atlas:ui` | `public/atlas/ui/` |
-| Boss models: M2 + skin + textures + the Stand loop as `.glb`, and each model's framing | `npm run atlas:models` (`-- <display ids>` to rebuild some) | `public/atlas/models/`, `src/data/atlas/frames.json`, `models.json` |
+| Boss models: M2 + skin + textures + the Stand loop as `.glb`, each model's framing and its portrait camera | `npm run atlas:models` (`-- <display ids>` to rebuild some) | `public/atlas/models/`, `src/data/atlas/frames.json`, `cameras.json` |
+| The face of each of those models, drawn in Chrome (open the address it prints) | `npm run atlas:portraits` (`-- <display ids>` to redraw some) | `public/atlas/portraits/` |
 | Self-check of slugs and formats | `npm run atlas:check` | |
 
 - Client files come from wago.tools for the WoW Forever build in `scripts/atlas/wago.py` (`BUILD`); downloads are cached in `.cache/wago/`.
-- 3D: creature bosses only (179). Humanoid bosses show their picture until the character pipeline (race model + baked texture + hair + item geosets, `Characters` in `models.py`) also handles `.skel` skeletons, attachments (helms, shoulders, weapons) and drops unused geosets; the tier-set dressing room builds on it.
+- 3D: every boss with a known model, and the collection (447 models).
+- Tooltips the client has only in English are put into the page's language phrase by phrase, learnt from the items that do have both (`src/lib/atlas/phrases.ts`).
 - Item tooltips are one popover per item and page; the page script moves them out of hidden tabs so every link shows them.
-- Fonts: Marcellus (Friz Quadrata look-alike) and Goodmountain (Morpheus), Forum for Cyrillic and digits, Noto Serif KR/SC/TC for Korean and Chinese.
+- Fonts: Goodmountain (Morpheus) for titles, then Marcellus, Forum for Cyrillic and digits, Noto Serif KR/SC/TC for Korean and Chinese.
 
 ## Admin panel
 

@@ -25,15 +25,14 @@ for floor, tiles in sorted(floors.items()):
         sheet.paste(Image.open(f).convert("RGB"), (((n - 1) % 4) * 256, ((n - 1) // 4) * 256))
     sheet.crop((0, 0, 1002, 668)).save(OUT / f"{floor}.webp", quality=82, method=6)
 
-# Card and lore art of the Forever dungeons and raids (Art/UI/card_*.tga, lore_*.tga, 512x256)
+# The addon's own picture of the sleeping bag, which the game has none for (512x256); the others are art.py's
 ART = ROOT / "public" / "atlas" / "art"
 ART.mkdir(parents=True, exist_ok=True)
-art = sorted((SRC.parent / "UI").glob("[cl][ao][r]*_*.tga"))
-for f in art:
+for f in (SRC.parent / "UI").glob("card_BEDROLL.*"):
     Image.open(f).convert("RGB").save(ART / f"{f.stem}.webp", quality=82, method=6)
 
 # the addon's logo and map pin
 for f in sorted((SRC.parent.parent / "img").glob("*.tga")):
     Image.open(f).save(ART / f"{f.stem}.webp", quality=90, method=6)
 
-print(f"{len(floors)} floors -> {OUT}, {len(art)} cards -> {ART}")
+print(f"{len(floors)} floors -> {OUT}")

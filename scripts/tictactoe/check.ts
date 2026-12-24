@@ -1,5 +1,5 @@
 // Self-check of the web Tic-Tac-Toe. Usage: npm run ttt:check (TTT_DIR, default ../Addons/AzerothTicTacToe)
-// 1) the TS rival picks the same set of best moves as the addon's Core/AI.lua on random positions;
+// 1) the TS rival picks the same set of best moves as the addon's Games/TicTacToe.lua on random positions;
 // 2) the ATT1 history import parses, rejects bad input and merges without duplicates.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,18 +9,16 @@ import { merge, parse } from '../../src/lib/tictactoe/history.ts';
 
 const dir = process.env.TTT_DIR ?? '../Addons/AzerothTicTacToe';
 const lua = await new LuaFactory().createEngine();
-await lua.doString(`__ns = {}; assert(load(${JSON.stringify(readFileSync(`${dir}/Core/AI.lua`, 'utf8'))}, "@AI.lua"))("AzerothTicTacToe", __ns)
-ADJ = { {2,4,5}, {1,3,5}, {2,5,6}, {1,5,7}, {1,2,3,4,6,7,8,9}, {3,5,9}, {4,5,8}, {5,7,9}, {5,6,8} }
-for i, l in ipairs(ADJ) do local s = {} for _, j in ipairs(l) do s[j] = true end ADJ[i] = s end
+await lua.doString(`__ns = {}; assert(load(${JSON.stringify(readFileSync(`${dir}/Games/TicTacToe.lua`, 'utf8'))}, "@TicTacToe.lua"))("AzerothTicTacToe", __ns)
 -- every move tied for best, no slip, as "from>to" (from 0 when placing), 0-based, sorted
 function bestSet(cells, me, rival)
   local b = {} for i = 1, 9 do local c = cells:sub(i, i) b[i] = c == "H" and "Horde" or c == "A" and "Alliance" or "" end
   local n, out = nil, {}
   local probe = function(k) if k then n = k return 1 end return 0.99 end
-  __ns.AIMove(b, me, rival, ADJ, 3, probe)
+  __ns.GAMES[1].AI(b, me, rival, probe)
   for k = 1, n do
-    local f, t = __ns.AIMove(b, me, rival, ADJ, 3, function(x) if x then return k end return 0.99 end)
-    out[#out + 1] = (f and f - 1 or -1) .. ">" .. (t - 1)
+    local m = __ns.GAMES[1].AI(b, me, rival, function(x) if x then return k end return 0.99 end)
+    out[#out + 1] = (m[2] and m[1] - 1 or -1) .. ">" .. (m[#m] - 1)
   end
   table.sort(out)
   return table.concat(out, " ")

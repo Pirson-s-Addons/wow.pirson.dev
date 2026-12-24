@@ -17,7 +17,7 @@ const { lang, id, right, from, src } = Astro.props;
 const q = quality(lang, id);
 ---
 
-<a class:list={['loot-row', from && 'with-boss']} href={href(lang, { kind: 'item', id })} interestfor={`tt-${id}`} aria-describedby={`tt-${id}`} style={`--qc:${QUALITY[q]}`}>
+<a class:list={['at-row', from && 'with-boss']} href={href(lang, { kind: 'item', id })} interestfor={`tt-${id}`} aria-describedby={`tt-${id}`} style={`--qc:${QUALITY[q]}`}>
 	<span class="icon40"><img src={icon(itemIcon(id), 'large')} alt="" width="40" height="40" loading="lazy" /></span>
 	<span class:list={['nm', `q${q}`]}>{itemName(lang, id)}</span>
 	<span class="ty">{itemType(lang, id)}</span>

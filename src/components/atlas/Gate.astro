@@ -1,0 +1,42 @@
+---
+// The bosses behind a raid's gate and the steps to open it (the addon's "Locked bosses" tab, UI/RaidExtras.lua).
+import { type Lang } from '../../lib/atlas/i18n';
+import { addon, bossName, factionName, href, L, questName, standing, type Raid } from '../../lib/atlas/data';
+import Fill from './Fill.astro';
+import Piece from './Piece.astro';
+
+interface Props {
+	lang: Lang;
+	r: Raid;
+}
+const { lang, r } = Astro.props;
+const g = r.gate!;
+const rep = addon.Reputations.find((x) => x.id === g.faction)!;
+const faction = { t: factionName(lang, rep), href: href(lang, { kind: 'reputation', r: rep }) };
+const names = g.bosses.map((i) => bossName(lang, r.bosses![i - 1])).join(', ');
+const steps = [
+	{ args: [standing(lang, g.friendly), faction] },
+	{ args: [g.shards.length, g.shards.length], items: g.shards },
+	{ args: [], items: [g.statuette], quest: g.quest },
+	{ args: [standing(lang, g.standing), faction] },
+	{ args: [], items: [g.brooch], quest: g.broochQuest },
+	{ args: [] },
+];
+---
+
+<div class="sheet">
+	<h2>{L(lang, 'GATE_TITLE')}</h2>
+	<p><Fill text={L(lang, 'GATE_DESC')} args={[names, standing(lang, g.standing), faction]} /></p>
+	<ol class="at-steps">
+		{
+			steps.map((s, i) => (
+				<li>
+					<Fill text={L(lang, `GATE_STEP${i + 1}`)} args={s.args} />
+					{s.items && <span class="pieces">{s.items.map((id) => <Piece lang={lang} id={id} />)}</span>}
+					{s.quest && addon.Quests[s.quest] && <a class="abtn" href={href(lang, { kind: 'quest', id: s.quest })}>{questName(lang, s.quest)}</a>}
+				</li>
+			))
+		}
+	</ol>
+	<p><em>{L(lang, 'GATE_NOTE')}</em></p>
+</div>

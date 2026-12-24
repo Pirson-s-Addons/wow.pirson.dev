@@ -2,16 +2,18 @@
 // "Copy" menu of a map point, as Wowhead offers it: the coordinates, the game's own map pin (a /run line
 // for the client, no addon needed), TomTom's /way, and Dungeon Quest Atlas's own pin (/dqa way, with the
 // guide the player chose). "Copy all" gives the same for every point of the page, one per line.
+// Above it all, the same point on our own world map.
 // Menu pattern: a command invoker toggles a popover="auto" holding a focusgroup="menu".
 import type { Lang } from '../../lib/atlas/i18n';
+import { T3 } from '../../lib/atlas/i18n';
+import { onMap, percent as f, tomtom, type Point } from '../../lib/waypoint';
 
-export type Point = { label: string; mapID: number; x: number; y: number };
 interface Props {
 	lang: Lang;
 	id: string;
 	point: Point;
 	all?: Point[]; // every point of the page, for "Copy all"
-	button?: string; // a red button with this text (and icon) instead of the small one
+	button?: string; // a button with this text (and icon) instead of the small one
 	icon?: string;
 }
 const { lang, id, point, all = [], button, icon } = Astro.props;
@@ -28,11 +30,10 @@ const COPY: Record<Lang, [copy: string, all: string, coords: string, pin: string
 	tw: ['複製', '全部複製', '座標', '遊戲地圖標記', 'TomTom 指令', 'Dungeon Quest Atlas 標記'],
 };
 const t = COPY[lang];
-const f = (n: number) => n.toFixed(1);
 const formats = [
 	[t[2], (p: Point) => `${f(p.x)}, ${f(p.y)}`],
 	[t[3], (p: Point) => `/run C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(${p.mapID}, ${(p.x / 100).toFixed(4)}, ${(p.y / 100).toFixed(4)})) C_SuperTrack.SetSuperTrackedUserWaypoint(true)`],
-	[t[4], (p: Point) => `/way #${p.mapID} ${f(p.x)} ${f(p.y)} ${p.label}`],
+	[t[4], tomtom],
 	[t[5], (p: Point) => `/dqa way ${p.mapID} ${f(p.x)} ${f(p.y)} ${p.label}`],
 ] as const;
 const many = all.length > 1;
@@ -41,9 +42,10 @@ const many = all.length > 1;
 <span class="copy">
 	{
 		button ? (
-			<button type="button" class="redbtn" id={`${id}-t`} commandfor={id} command="toggle-popover" aria-haspopup="menu" aria-expanded="false">
+			<button type="button" class="abtn" id={`${id}-t`} commandfor={id} command="toggle-popover" aria-haspopup="menu" aria-expanded="false">
 				{icon && <img src={icon} alt="" width="16" height="16" />}
-				{button} ▾
+				{button}
+				<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
 			</button>
 		) : (
 			<button type="button" class="copy-button" id={`${id}-t`} commandfor={id} command="toggle-popover" aria-haspopup="menu" aria-expanded="false" aria-label={`${t[0]}: ${point.label}`}>
@@ -53,6 +55,10 @@ const many = all.length > 1;
 	}
 	<!-- spans, not divs: the menu also sits inside a paragraph (the "Where" lines) -->
 	<span id={id} popover="auto" class="copy-menu">
+		<a class="menu-map" href={onMap(point, lang)}>
+			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5Z" /></svg>
+			{T3[lang].onMap}
+		</a>
 		<span focusgroup="menu nomemory" aria-labelledby={`${id}-t`}>
 			<span role="group" aria-label={t[0]}>
 				<span class="menu-head" aria-hidden="true">{t[0]}</span>

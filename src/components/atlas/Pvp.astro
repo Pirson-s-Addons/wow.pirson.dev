@@ -1,0 +1,108 @@
+---
+// PvP (PvP.lua): the battlegrounds with each faction's quartermaster and rewards, the Premier sets, and what each
+// honor rank gives.
+import { className, CLASS_COLOR, CLASS_KEYS, TODO, wow, type Lang } from '../../lib/atlas/i18n';
+import { addon, factionName, gameWord, hasPage, href, itemName, L, mapName, pvpRows, standing, type Battleground } from '../../lib/atlas/data';
+import { art, levelWord, sectionIcon } from '../../lib/atlas/view';
+import ClassSets from './ClassSets.astro';
+import CopyMenu from './CopyMenu.astro';
+import Factions from './Factions.astro';
+import Piece from './Piece.astro';
+import Tabs from './Tabs.astro';
+import PageHead from '../PageHead.astro';
+
+const { lang } = Astro.props as { lang: Lang };
+const SIDES = ['Alliance', 'Horde'] as const;
+const { battlegrounds, honor } = addon.PvP;
+const title = (b: Battleground) => (b.uiMap && mapName(lang, b.uiMap)) || b.name;
+const rep = (id: number) => addon.Reputations.find((r) => r.id === id);
+const point = (v: Battleground['Alliance']['vendor']) => ({ label: v.name, mapID: v.mapID, x: v.x * 100, y: v.y * 100 }); // this list has them from 0 to 1
+// a row is one piece at several levels: the best one is shown, with the levels it comes in
+const best = (row: number[]) => {
+	const levels = row.filter((_, i) => i % 2 && row[i]);
+	return { id: row.at(-2)!, note: levels.length > 1 ? `${levels[0]}–${levels.at(-1)}` : levels.length ? String(levels[0]) : undefined };
+};
+const cost = ([, points, mark, n]: [number, number?, number?, number?]) => (points ? wow(L(lang, 'PVP_COST'), `${points} ${gameWord(lang, 'honor')}${mark ? ` + ${n} ${itemName(lang, mark)}` : ''}`) : undefined);
+const classes = [...CLASS_KEYS].sort((a, b) => className(lang, a).localeCompare(className(lang, b)));
+---
+
+<PageHead lang={lang} title={L(lang, 'TAB_PVP')} text={TODO[lang].pvp} icon={sectionIcon('pvp')} addon="dq" />
+<Tabs of="pvp" label={L(lang, 'TAB_PVP')} tabs={[{ key: 'grounds', label: L(lang, 'REP_GROUP_PVP') }, { key: 'sets', label: L(lang, 'PVP_SETS') }, { key: 'ranks', label: L(lang, 'PVP_HONOR') }]} />
+
+<section class="tab-panel" data-tab-of="pvp" data-tab="grounds" role="tabpanel" aria-labelledby="tab-grounds">
+	<div data-grid>
+		<div class="filters"><Factions lang={lang} /></div>
+		{
+			battlegrounds.map((b) => (
+				<div class="panel-box">
+					<h2 class="panel-title ground" style={`--bg:url('${art(b.key, '-wide')}')`}>
+						{title(b)} <small>{b.size}, {levelWord(lang)} {b.levels}</small>
+					</h2>
+					<div class="panel-pad halves">
+						{SIDES.map((side) => {
+							const s = b[side];
+							const r = rep(s.faction);
+							return (
+								<div data-faction={side}>
+									<h3 class="at-h">
+										<span class:list={['fac', side.toLowerCase()]} /> {r ? <a href={href(lang, { kind: 'reputation', r })}>{factionName(lang, r)}</a> : L(lang, `FACTION_${side.toUpperCase()}`)}
+									</h3>
+									<p>{L(lang, 'PVP_VENDOR')}: {s.vendor.name} ({mapName(lang, s.vendor.mapID)}) <CopyMenu lang={lang} id={`way-${b.key}-${side}`} point={point(s.vendor)} /></p>
+									{pvpRows(s).map(([n, rows]) => (
+										<div class="stand">
+											<span>{standing(lang, n)}</span>
+											<span class="pieces">{rows.map(best).map((p) => <Piece lang={lang} id={p.id} note={p.note} src={r && `${factionName(lang, r)}: ${standing(lang, n)}`} />)}</span>
+										</div>
+									))}
+									<div class="stand">
+										<span>{L(lang, 'PVP_SUPPLIES')}</span>
+										<span class="pieces">{s.supplies.filter(([id]) => hasPage(id)).map(([id, lv]) => <Piece lang={lang} id={id} note={lv ? String(lv) : undefined} />)}</span>
+									</div>
+								</div>
+							);
+						})}
+					</div>
+				</div>
+			))
+		}
+	</div>
+</section>
+<section class="tab-panel" data-tab-of="pvp" data-tab="sets" role="tabpanel" aria-labelledby="tab-sets" hidden="until-found">
+	<div data-grid>
+		<div class="filters"><Factions lang={lang} /></div>
+		<ul class="tier-list">
+			{
+				classes.map((cls) => (
+					<li>
+						<h2><a href={`${href(lang, { kind: 'class', cls })}#pvp`} style={`color:${CLASS_COLOR[cls]}`}>{className(lang, cls)}</a></h2>
+						<ClassSets lang={lang} cls={cls} pvp />
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>
+<section class="tab-panel" data-tab-of="pvp" data-tab="ranks" role="tabpanel" aria-labelledby="tab-ranks" hidden="until-found">
+	<div data-grid>
+		<div class="filters"><Factions lang={lang} /></div>
+		<div class="halves">
+			{
+				SIDES.map((side) => (
+					<div class="panel-box panel-pad" data-faction={side}>
+						<h2 class="at-h"><span class:list={['fac', side.toLowerCase()]} /> {L(lang, `FACTION_${side.toUpperCase()}`)}</h2>
+						<p>{L(lang, 'PVP_VENDOR')}: {honor.vendors[side].name} ({mapName(lang, honor.vendors[side].mapID)}) <CopyMenu lang={lang} id={`way-honor-${side}`} point={point(honor.vendors[side])} /></p>
+						<h3 class="at-h">{L(lang, 'PVP_RANK_REWARDS')}</h3>
+						{Object.entries(honor.ranks[side]).map(([n, list]) => (
+							<div class="stand">
+								<span>{gameWord(lang, 'rank')} {n}</span>
+								<span class="pieces">{list.map((p) => <Piece lang={lang} id={p[0]} src={cost(p)} />)}</span>
+							</div>
+						))}
+						<h3 class="at-h">{L(lang, 'PVP_WEAPONS')}</h3>
+						<span class="pieces">{honor.weapons[side].map((p) => <Piece lang={lang} id={p[0]} src={cost(p)} />)}</span>
+					</div>
+				))
+			}
+		</div>
+	</div>
+</section>

@@ -22,6 +22,9 @@ try {
 	for (const f of files) {
 		const src = readFileSync(`${DIR}/${f}`, 'utf8');
 		await lua.doString(`assert(load(${JSON.stringify(src)}, "@${f}"))("DungeonQuestAtlas", __ns)`);
+		// the addon keeps only the player's language: here, every one
+		if (f === 'Locales/enUS.lua')
+			await lua.doString('__ns.NewLocale = function(...) local t = {} for _, c in ipairs({ ... }) do __ns.LOCALES[c] = t end return t end');
 	}
 	// Lua tables -> JSON in Lua itself: wasmoon's own conversion can't tell arrays from maps or keep integer keys.
 	await lua.doString(`
@@ -54,6 +57,12 @@ try {
 	for (const k of ['Dungeons', 'Quests', 'Bosses', 'Places', 'Maps', 'Raids', 'EventList', 'Reputations', 'TierSets']) {
 		assert.ok(ns[k], `ns.${k} missing`);
 	}
+	// bosses the addon has no model for yet: their display ids, read from each one's Wowhead page (2026-12-24)
+	const DISPLAYS = {
+		9499: 8652, 16042: 14308, 16059: 15981, 16080: 15997, 16097: 16000, 16101: 16018, 250034: 2424, 255391: 7914, 261974: 143035, 262297: 143122,
+		262716: 17273, 264172: 144022, 269151: 6829,
+	};
+	for (const b of [...Object.values(ns.Bosses).flat(), ...ns.Raids.flatMap((r) => r.bosses ?? [])]) b.display ??= DISPLAYS[b.npcID ?? b.members?.[0].npcID];
 	// the site's languages (src/lib/atlas/i18n.ts) by addon locale; English is the base the others fill
 	const { L, LOCALES, ...data } = ns;
 	const codes = { en: 'enUS', es: 'esES', de: 'deDE', fr: 'frFR', it: 'itIT', pt: 'ptBR', ru: 'ruRU', ko: 'koKR', zh: 'zhCN', tw: 'zhTW' };

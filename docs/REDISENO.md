@@ -1,6 +1,22 @@
 # Rediseño de la web: estado y siguiente paso
 
-Última sesión: 2026-12-23. **Todo está en la rama `feat/redesign`, sin publicar.** `main` despliega producción, así que no se fusiona sin el sí de Pirson.
+Última sesión: 2026-12-24, en el PC de Linux. **Todo está en la rama `feat/redesign`, sin publicar.** `main` despliega producción, así que no se fusiona sin el sí de Pirson.
+
+## Por dónde seguir
+
+En otro PC: `git fetch`, `git switch feat/redesign`, `git pull` y `npm install`. Cómo arrancarla sin base de datos: al final, en «Entorno de pruebas local».
+
+A medias: **repaso de todas las vistas en Chrome**, para que la web entera parezca una sola y cada página diga qué es y qué se puede hacer en ella. El marco común está hecho (ver «Una sola web»). Falta, en este orden:
+
+1. **Mirar lo último que se cambió.** Se vio en móvil y falta a 820, 1130 y 1700 px:
+   - Fichas de `/es/eventos/` y de la portada del atlas, con el icono del calendario y su próxima fecha (`.card.plain`, en `atlas.css`).
+   - Fila de las nueve clases a partir de 737 px (`.icon-bar`, en `custom.css`). Por debajo es una rejilla de cinco.
+2. **Vistas sin repasar:** diálogo de sugerencias, páginas en inglés, atlas en alemán, ruso, coreano y chino, menú lateral abierto, y menús de redes, idioma y copiar. A 360, 390, 820, 1130, 1700 y 3440 px, sin desbordes y con la consola limpia.
+3. **Repetir la medida de márgenes.** A 1440 px, logotipo y migas empiezan en x = 123, el pie va de 123 a 1371 y el título mide 48 px. Excepciones a propósito: portada (62 px) y mapa (27 px).
+4. **Ilustraciones de los 9 eventos**, lo único sin arte grande en el juego (sus dibujos miden 91 × 91 px). Pirson pidió los textos para una IA de imágenes y él adjunta el resultado: están sin escribir. Encargo: el estilo de las pantallas de carga de Forever (tinta y aguada, un solo tono por evento), 2,5:1, 1600 × 640 px como mínimo, la esquina inferior izquierda oscura para el título y sin letras. Irían en `public/atlas/art/<CLAVE>.webp` (640 px) y `<CLAVE>-wide.webp` (1600 px), y hay que enseñárselas a `Cards.astro` y `EventPage.astro`, que ahora usan el icono.
+5. **Limpieza, con el sí de Pirson:** 118 piezas de `public/atlas/ui` (418 KB) eran del marco antiguo y no las usa nadie. En uso: `boss-*`, `icon-*`, `event-icon-*`, `quest-available`, `quest-active`, `status-repeat`, `crest-*`, `faction-*`, `lfg-raid` y `pet-lock`.
+
+Después, «Falta, en este orden».
 
 ## Qué se pidió
 
@@ -10,6 +26,10 @@
 - Importar los datos de cada addon desde el perfil o desde la propia herramienta.
 - Regla de oro: quien entra sabe de un vistazo qué puede ver y qué puede hacer.
 - Todas las pruebas se hacen en Chrome (también las de lógica, cargando los módulos en la página), no con scripts aparte.
+- Toda la web en armonía: mismo marco, mismos márgenes y mismos tamaños en todas las vistas, cuidando cada detalle.
+- Los addons se ofrecen siempre por los tres sitios: CurseForge, Wago y descarga directa desde la web.
+- Mazmorras, bandas y campos de batalla llevan las ilustraciones originales del juego, no las hechas por nosotros.
+- Todos los hechizos con su retrato, y la barra de nivel de los talentos siempre del mismo tamaño.
 
 ## Hecho
 
@@ -18,26 +38,76 @@
 | --- | --- |
 | Portada: lista de cosas que hacer y mapa de Azeroth que ilumina zonas y mazmorras del nivel elegido (se recuerda en `localStorage['pa-level']`), con las mismas mazmorras y zonas en listas; debajo, el blog | `src/components/Home.astro` |
 | Registro único de herramientas: portada, `/tools/`, menú lateral y pie salen de aquí. `soon: true` oculta en todos los sitios una herramienta sin página | `src/lib/tools.ts` |
-| Lista de herramientas (portada y `/tools/`) | `src/components/ToolList.astro` |
-| `/addons/` y `/es/addons/`: vídeo del juego con barra de acción, catálogo con buscador y filtro por versión, instalar, vídeos, principios | `AddonsHero.astro`, `AddonsSections.astro` (antes `HomeHero` y `HomeSections`), `src/content/docs/{,es/}addons/index.mdx` |
-| Cabecera baja de las herramientas, con el enlace a su addon, y cabecera de las demás páginas | `src/components/PageHero.astro` |
-| Navegación: Mazmorras, Herramientas, Addons, Blog. «Cómo instalar» pasa a la vista de addons y al pie. El menú lateral enseña herramientas, y los addons solo dentro de `/addons/` | `src/lib/i18n.ts` (`siteNav`), `Header.astro`, `SideNav.astro`, `Footer.astro` |
+| Lista de herramientas de la portada, y página `/tools/` con una puerta por herramienta (pantallas de carga del juego, campo `art` del registro) | `ToolList.astro`, `ToolCards.astro` |
+| `/addons/` y `/es/addons/`: vídeo del juego con barra de acción, catálogo con buscador y filtro por versión, las tres formas de conseguirlos, vídeos, principios | `AddonsHero.astro`, `AddonsSections.astro` (antes `HomeHero` y `HomeSections`), `src/content/docs/{,es/}addons/index.mdx` |
+| Navegación: Mazmorras, Mapa, Herramientas, Addons, Blog. «Cómo instalar» pasa a la vista de addons y al pie. El menú lateral enseña herramientas, y los addons solo dentro de `/addons/` | `src/lib/i18n.ts` (`siteNav`), `Header.astro`, `SideNav.astro`, `Footer.astro` |
 | Ancho real de 78rem en las páginas con cabecera: la regla anterior no se aplicaba, porque la de Starlight era más específica (se veían a 67,5rem) | `src/styles/custom.css` |
 
+### Una sola web: el marco común
+| Pieza | Fichero |
+| --- | --- |
+| Cabecera: nombre, «Ir a…», sitios principales, redes, idioma y cuenta. La misma en el atlas, que está fuera de Starlight | `Header.astro`, `LangMenu.astro`, `SocialIcons.astro` |
+| Cabeza de página: dibujo, título y una línea que dice qué se hace ahí; a la derecha, lo mismo dentro del juego. Con ilustración, esta ocupa todo el ancho | `PageHead.astro`. La usan `PageHero` (herramientas, instalar, 404), `PageTitle` (blog, privacidad, cuenta), `AddonHero`, `AddonsHero` y las vistas del atlas |
+| Pie | `SiteFoot.astro` |
+| Colores, márgenes y tamaños (`--sl-text-h2`, `--sl-text-h3`…). El atlas usa los mismos | `src/styles/custom.css`, `atlas.css` |
+| La línea de cada sección del atlas en 10 idiomas, y las palabras sueltas comunes | `TODO` en `src/lib/atlas/i18n.ts`, `src/lib/words.ts` |
+| Cuenta: entrar, registro, recuperar y perfil, con «Para qué sirve la cuenta» | `src/components/account/` |
+| Descargas: CurseForge, Wago y zip. `/download/<slug>/` lleva al zip de la última versión en GitHub | `AddonHero.astro`, `AddonsSections.astro`, `InstallGuide.astro`, `src/pages/download/[slug].ts` |
+
+- El título biselado es solo de la portada. En móvil, las migas enseñan los tres últimos pasos en una línea.
+- Quitado: la cinta de capturas en movimiento de `/addons/` y las apariciones al bajar.
+
+### Llegar a todo desde cualquier página
+- **«Ir a…»** (`src/components/GoTo.astro`, botón, Ctrl+K o `/`): en todas las páginas. Vacío enseña el mapa del sitio; al escribir busca secciones, herramientas, mazmorras, bandas, jefes, clases, zonas, reputaciones, eventos, addons, misiones y objetos (`/atlas/search-<idioma>.json`, se pide al abrirlo) y, en la web compilada, el texto de las guías (Pagefind). Sustituye al buscador de Starlight. La búsqueda es `src/lib/find.ts` (`node src/lib/find.test.ts`), la misma de la página Buscar.
+- El atlas lleva encima una franja con el resto de la web; el pie de las demás páginas lleva las secciones del atlas. Las listas de sitios salen de `src/lib/i18n.ts`.
+- Migas en herramientas, páginas sueltas y guías de addon (`src/components/Crumbs.astro`).
+- Cada punto con coordenadas del atlas abre el mapa del mundo en ese sitio: `/tools/map/?go=<uiMapID>,x,y&as=<nombre>`.
+- El navegador adelanta la página cuando el puntero se para en su enlace (`speculationrules`, en `GoTo.astro`).
+
+### Atlas al día con Dungeon Quest Atlas 4.19 (10 idiomas)
+| Vista | Fichero (`src/components/atlas/`) |
+| --- | --- |
+| Clases: misiones por cadenas y conjuntos de cada una | `Classes`, `ClassPage`, `ClassSets` |
+| Colección: 158 monturas, mascotas, juguetes y útiles, con filtros, cómo se consiguen y modelo 3D | `Collection` (las fuentes, `ways()` en `lib/atlas/view.ts`) |
+| JcJ: campos de batalla, conjuntos Premier, rangos | `Pvp` |
+| Una página por reputación (55) | `ReputationPage` |
+| Conjuntos: tier 0, 0.5 y 1, los demás conjuntos y el legendario | `Tiers`, `Legendary` |
+| Bandas: misiones, equipo y jefes tras la puerta; las anunciadas para 2027 | `RaidPage`, `Gate`, `Cards` |
+| Planos con entradas, escaleras, misiones, estatuas y objetos | `Floors` |
+| Misiones: avisos del addon («acéptala antes de…») y una fila por cadena | `QuestSheet`, `QuestList` |
+
+- **Ilustraciones:** cada mazmorra, banda y campo de batalla usa la pantalla de carga del juego, sin marco ni logotipo, en tres tamaños: ficha (640 px), cabecera (1600 px) e icono (96 px). Las saca `npm run atlas:art` y las sirve `art()`, en `lib/atlas/view.ts`. Las nuestras se han borrado (siguen en el historial de git); solo queda la del saco de dormir.
+- **Eventos:** ordenados por su próxima fecha (`eventWhen`, en `view.ts`).
+- **Fichas de objeto sin traducir:** unas 1.900 solo existen en inglés. `src/lib/atlas/phrases.ts` aprende las frases de las que sí están en los dos idiomas y traduce con ellas cerca del 90 % del texto. Los nombres de unos 830 objetos siguen en inglés: el juego los recibe del servidor y no hay fuente oficial.
+- **Modelos y retratos:** 447 modelos 3D: todos los jefes con modelo conocido y la colección. Los retratos son nuestros, sacados de esos modelos con la cámara de retrato del juego. Los 13 jefes que el addon trae sin `display` están en `DISPLAYS`, en `scripts/atlas/extract.mjs`.
+- **Wowhead solo se consulta desde Chrome**, nunca con scripts: `atlas:names` abre una página local que hace las peticiones.
+
 ### Herramientas con página
-- **Rotaciones** (`/tools/rotations/`): traída de `feat/tools-rotations`. Datos de Rotation Guide 1.13, iconos propios en vez de los de zamimg y confirmación dentro de la página en vez de `confirm()`.
+- **Talentos** (`/tools/talents/<clase>/`) y **rotaciones** (`/tools/rotations/<clase>/`), con datos de Rotation Guide 1.13. Las portadas enseñan las nueve clases con sus ramas (`ClassCards.astro`); cada clase es una página (`ClassTool.astro`) y las dos herramientas se pasan la build por la dirección: `?s=<rama>&b=<build del addon>` o `?s=<rama>&t=<puntos en el formato de Wowhead>`.
+  - `src/lib/rotations/talents.ts`: reglas del árbol, código `RG:`, texto para el chat y enlace de Wowhead. `engine.ts`: qué hechizo toca y por qué. Las dos hacen lo mismo que el Lua del addon, y `npm run rotations:check` lo compara (en el PC de Linux, con `RG_DIR=../RotationGuide`). `data.ts` junta los datos y solo se usa al compilar.
+  - `Talents.tsx`: tres árboles, builds del addon y propias, regla de niveles, orden de subida, rotación que sale con esos puntos, compartir y abrir. Regla: la barra de nivel mide siempre lo mismo; sus botones se apagan, no desaparecen.
+  - `Rotations.tsx`: cómo se juega, lista con motivos (`Priority.tsx`), muñeco para explorar o ponerse a prueba (`Trainer.tsx`), barras de acción y editor (`RotationEditor.tsx`, `#edit` lo abre). Textos en `rotations.text.ts`, estilos en `rotations.css`.
+  - En el navegador quedan `pa-mine-rg` (`builds`, con la forma de `RotationGuideAccountDB.builds`), `rg-drafts` (rotaciones editadas) y `pa-best:<rotación>` (mejor racha).
 - **Tres en raya** (`/tools/tic-tac-toe/`): traída de `feat/tools-tictactoe`.
+- **Mapa de Azeroth** (`/tools/map/`): el mundo entero en un lienzo por el que te mueves (arrastre con inercia, rueda, pellizco, teclado, vuelos a un sitio).
+  - `src/lib/map/view.ts` mueve, `tiles.ts` pinta la imagen, `scene.ts` pinta lo de encima y sabe qué hay bajo el puntero. `src/components/tools/WorldMap.tsx` lo junta con el panel; textos en `WorldMap.text.ts`.
+  - **Rendimiento, regla de Pirson:** solo se piden y se pintan los recursos, misiones y servicios de la zona que está en el centro. De lejos no se pide nada: con un recurso elegido, cada zona se tiñe según cuántos tiene (`gather.json`). Las teselas se piden cuando el zoom se para, y los recursos van en una capa ya pintada que se desplaza.
+  - Capas: misiones de mazmorra y de clase, mazmorras, vuelos con sus destinos, barcos y zepelines, posadas, bancos, subastas, establos, instructores y ángeles. Buscador, ruta de hasta 60 paradas (`src/lib/route.ts`), copia para TomTom (`src/lib/waypoint.ts`).
+  - Dirección: `?at=x,y,zoom&node=…` (enlace a la vista) y `?zone=<uiMapID>`. En el navegador quedan `pa-map` (vista y filtros), `pa-pins` (marcas propias) y `pa-level` (el de la portada).
+  - Comprobación de la ruta, en la consola de Chrome con el servidor de desarrollo: `(await import('/src/lib/route.check.ts')).default`.
 
 ### Datos ya generados
 | Comando | Qué genera |
 | --- | --- |
+| `npm run atlas:art` | `public/atlas/art/<id de la instancia>{,-wide,-icon}.webp`: 37 ilustraciones en tres tamaños. Las descarga de wago.tools (versión del cliente en `BUILD`, `scripts/atlas/wago.py`) |
 | `npm run world:maps` | `public/world/<uiMapID>.webp`: 53 mapas de zona de 1002 × 668 |
 | `npm run world:data` | `public/world/{kalimdor,eastern}.webp` y `src/data/world.json` (48 zonas con contorno y nivel, 38 entradas) |
 | `npm run world:gather` | `public/world/nodes/<uiMapID>.json` (20.836 puntos), `src/data/gather.json` (50 zonas, 82 nodos, 97 objetos) e iconos |
+| `npm run world:tiles` | `public/world/tiles/<z>/<x>_<y>.webp` (306 teselas de 510 px, 10 MB), `public/world/{places,served,towns}.json` y `src/data/world-map.json`. Lee `../Addons_WoW/AzerothMapsGPS` (o `ADDONS_DIR`) y no necesita el cliente. Va después de `world:maps` y `world:data` |
 | `npm run rotations:extract` | `src/data/rotations/addon.json`: 27 rotaciones, 90 builds, árboles y cómo se juega cada rama |
 | `npm run world:talents` | `src/data/talents/<CLASE>.json` (467 talentos) y `src/data/rotations/spells.json` (268 hechizos) |
 
-- Los `world:*` leen el cliente instalado en este PC (`scripts/atlas/casc.py` y `db2.py`; `WOW_DIR`, por defecto `X:/Juegos/World of Warcraft`), sin red. En Windows se ejecutan con `python -I scripts/world/<fichero>.py`, porque `python3` no existe.
+- Los `world:*` leen el cliente instalado en el PC de Windows (`scripts/atlas/casc.py` y `db2.py`; `WOW_DIR`, por defecto `X:/Juegos/World of Warcraft`), sin red. En Windows se ejecutan con `python -I scripts/world/<fichero>.py`, porque `python3` no existe.
 - `rotations:extract` va antes que `world:talents`, que lee su resultado.
 - Los addons se leen de `../Addons_WoW` y no se tocan.
 - **Formato de un talento:** `[hechizo, rangos, fila, columna, icono, nombre en, nombre es, texto en, texto es, índice del talento que exige o -1]`. En los textos, `{10|20|30}` es un valor por rango.
@@ -48,18 +118,7 @@
 
 ## Falta, en este orden
 
-1. **Mapa de recursos** (`tools/map`, clave `map`), componente React `src/components/tools/ResourceMap.tsx`:
-   - Dos desplegables: «Quiero ir a [zona]» y «Busco [recurso]». Al buscar un recurso, lista de zonas con más puntos.
-   - Mapa con un `<path>` SVG por recurso (`M x y h.01`, trazo redondo, `non-scaling-stroke`), nombre al pasar el ratón, zoom y arrastre, entradas de mazmorra como enlaces.
-   - Panel con casillas por mineral, hierba, pez y tesoro, con peces apagados al principio. Con un solo recurso, qué da y qué habilidad pide.
-   - Rutas: juntar puntos cercanos hasta unas 60 paradas, vecino más próximo y 2-opt, con distancia y tiempo. Copiar `/way #mapa x y nombre`; los formatos están en `src/components/atlas/CopyMenu.astro` y conviene compartirlos.
-   - Zoom de 100, 200 y 300 % con desplazamiento nativo. Zona inicial según `pa-level`. Estado en la URL: `?zone=…&node=…`.
-   - Velocidades para el tiempo de la ruta: 7 yd/s a pie y 11,2 con montura del 60 %.
-   - Zonas sin recursos: Paso de la Muerte, Claro de la Luna, Darnassus, Monte Hyjal y Shen'dralas. Hay que decirlo en vez de enseñar un mapa vacío.
-   - Leer `?zone=<uiMapID>`: la portada ya enlaza así cada zona en cuanto se quite `soon`.
-   - Decir que son sitios donde *puede* salir, no en vivo. Créditos: GatherMate2_Data (Wowhead), GatherMate2 (GPL v2: kagaro, xinhuan, nevcairiel), AzerothCore para los peces.
-   - Los nodos propios de Forever (902xx, 904xx) no tienen posiciones publicadas: invitar a importar las propias. A «Chunk of Amber» (90207) le sale en español «Mineral de cobre», que está mal: corregir en `gather.py`.
-2. **Importador** (`tools/import`, clave `import`), también en el perfil y en cada herramienta:
+1. **Importador** (`tools/import`, clave `import`), también en el perfil y en cada herramienta:
    - Soltar uno o varios `.lua`, o la carpeta `WTF`, y ver un resumen antes de guardar. Todo se lee en el navegador.
    - `src/lib/mine.ts`: Gather Radar (`GatherRadarDB.nodes[tipo][mapa][coord]`, solo los que no estén ya en la web), Rotation Guide (`RotationGuideAccountDB.chars` y `builds`), tres en raya (`ATT_Data.history`) y Dungeon Quest Atlas (`DungeonQuestAtlasCharDB.runLog` y `kills`).
    - Ruta que hay que enseñar: `World of Warcraft\_forever_\WTF\Account\TU_CUENTA\SavedVariables\`. Rotation Guide y Dungeon Quest Atlas guardan además un archivo por personaje, en `<cuenta>\<reino>\<personaje>\SavedVariables\`: por eso conviene aceptar la carpeta `WTF` entera (`webkitGetAsEntry`).
@@ -73,43 +132,73 @@
    - Sin cuenta, `localStorage`. Con cuenta, tabla `game_data(user_id, addon, data jsonb, updated_at)` en `src/lib/db.ts` y `/api/data` con GET, PUT y DELETE: sesión obligatoria, lista de addons permitida y unos 512 KB como máximo.
    - Sincronizar al entrar, desde `AccountMenu.astro` y una vez por pestaña (gana lo más reciente, addon por addon). Al cerrar sesión, subir y borrar la copia local; si entra otra cuenta en el mismo navegador, borrar antes los datos de la anterior.
    - Dejar una comprobación pequeña que se pueda ejecutar en Chrome.
-3. **Talentos** (`tools/talents`): calculadora con `src/data/talents/`, las 90 builds paso a paso, enlace de Wowhead y código `RG:<clase>:<rama>:<cuerpo>`. El formato está en `RotationGuide/Core/Builds.lua` (`ToWowhead`, `FromWowhead`). 51 puntos, el primero a nivel 10.
-   - Enlace: `https://www.wowhead.com/forever/talent-calc/<clase>/vgakgd<puntos>_t0/<orden>`. Alfabetos: `abcdefghjkmnpqrstvwzxyilou468-~!` y `ABCDEFGHJKMNPQRSTVWZXYILOU579_^.`.
-   - Texto para el chat, 255 caracteres como máximo: `[RotationGuide: nombre - autor] RG:…`.
-4. **Azeroth AI** (`tools/azeroth-ai`) y **traductor** (`tools/translator`): el Lua de cada addon con wasmoon en el navegador, cargado solo al usarlo (unos 420 KB de JS y 270 KB de wasm). La fase de compilación del `Dockerfile` ya instala las devDependencies.
-5. **Enlazar** cada guía de addon con su herramienta. Estudiar qué más se puede enseñar: reactivos (Profession Reagents), categorías de DR Tracker, emojis.
-6. **Repaso final** en Chrome: EN y ES, varias anchuras, teclado, y la vista de perfil con sesión.
+2. **Azeroth AI** (`tools/azeroth-ai`) y **traductor** (`tools/translator`): el Lua de cada addon con wasmoon en el navegador, cargado solo al usarlo (unos 420 KB de JS y 270 KB de wasm). La fase de compilación del `Dockerfile` ya instala las devDependencies.
+3. **Enlazar** cada guía de addon con su herramienta. Estudiar qué más se puede enseñar: reactivos (Profession Reagents), categorías de DR Tracker, emojis.
+4. **Repaso final** en Chrome: EN y ES, varias anchuras, teclado, y la vista de perfil con sesión.
 
 Al terminar cada herramienta: crear su página en `src/content/docs/{,es/}tools/<clave>.mdx` y quitar `soon` en `src/lib/tools.ts`.
 
 ### Detalles pendientes
-- Rotaciones: en móvil los botones de subir, bajar y quitar miden 28 × 31 px (mejor 44); el nombre del perfil sale en inglés («Arms») con la web en español; las etiquetas del formulario no están alineadas; se pueden enseñar los textos de `guide` de `addon.json`, que ya están extraídos.
+- Talentos: no se sabe a qué nivel se aprende cada hechizo del instructor, así que la rotación cuenta con todos los de nivel 60. Tampoco están los fondos de los árboles del juego. Las dos cosas habría que descargarlas de wago.tools.
 - Tres en raya: el importador sigue pidiendo el código `ATT1:`. Hay casillas de 13 × 13 px en móvil.
-- Los iconos 626003 y 615099 no están en el cliente de este PC y salen como interrogación.
+- Los iconos 626003 (Golpe Sagrado) y 615099 (Maldición de los Elementos) no están en el cliente instalado: salen del servidor de Wowhead, como los de clase (`NOT_INSTALLED` en `src/lib/rotations/data.ts`). Si `world:talents` los encuentra algún día, gana el nuestro.
 - 6 talentos salen sin descripción, porque usan fórmulas que `talents.py` no resuelve: Shifting Power, Riposte, Death Mark, Piercing Howl, Prayer of Mending y Demonic Brand.
-- `public/world/1414.webp` y `1415.webp` (continentes enteros, 157 KB cada uno) no los usa ninguna página: borrarlos si el mapa de recursos tampoco los necesita.
-- El corte de nombres de hechizos en móvil (320 y 360 px) está corregido en `RotationEditor.css`, pero no se ha vuelto a medir.
+- `public/world/1414.webp` y `1415.webp` (continentes enteros, 157 KB cada uno) no los usa ninguna página, tampoco el mapa: se pueden borrar.
 - Revisar el catálogo en producción: las guías de `azeroth-ai` y `chocolate-xp-bar` no están en la base de datos de prueba y sus enlaces dan 404 en local.
+- Las 23 guías de la base de datos y la entrada del blog `green-map-wow-forever` solo nombran CurseForge y GitHub en «Instalación»: añadir Wago y la descarga directa.
+- Azeroth AI no tiene descarga directa: su repositorio es privado.
 - `docs/att-export.md` describe la versión de la rama; revisarlo cuando exista el importador.
+
+## Comprobado el 2026-12-24
+
+- Atlas y navegación, en Chrome: las vistas nuevas en español a lo ancho y a 390 px; una banda en inglés, alemán y coreano; el buscador con teclado dentro y fuera del atlas. Los 325 jefes tienen modelo 3D y retrato.
+- `npm run build` en una copia sin base de datos (hay que quitar en ella el `throw` de `src/content.config.ts`, y su `node_modules` no puede ser un enlace simbólico): 66.151 páginas, 2,2 GB y entre 5 y 9 minutos. Los únicos destinos que faltan son las guías de addons, que salen de la base de datos, y las páginas de cuenta, que no se compilan.
+- Addons actualizados con `git pull` y datos del atlas sacados de Dungeon Quest Atlas 4.19: 1.674 misiones, 933 sitios, 55 reputaciones (ahora agrupadas), mapas de las bandas Cima Hyjal y Cavernas del Túmulo.
+- Mapa en Chrome: ratón, rueda, teclado, búsqueda, ruta, fichas, marcas, copia (y copia denegada), fallo de red con reintento, EN y ES, 320 a 3440 px sin desbordes.
+- `atlas:check`, `rotations:check`, `ttt:check` y los `*.test.ts`, correctos. En el PC de Linux los addons están en `..`: `RG_DIR=../RotationGuide TTT_DIR=../AzerothTicTacToe`.
+- Talentos y rotaciones en Chrome: las 36 páginas de clase responden; ratón, teclado, regla, guardar, copiar, abrir y muñeco; 360, 390, 820, 1100 y 3440 px sin desbordes.
+- **Sin probar:** móviles reales y Safari (el pellizco solo está escrito).
 
 ## Comprobado el 2026-12-23
 
 - En Chrome: portada (ratón, teclado y globo del mapa), `/addons/`, `/tools/`, rotaciones, tres en raya, instalar, una guía y 404. Sin desbordes a 320, 360, 414, 768, 1024, 1280 y 1920 px.
 - `npm run build` correcto. Sobre lo compilado, los 57 enlaces internos de la portada en inglés responden.
-- **Sin ejecutar:** `npm run rotations:check`, `ttt:check`, `atlas:check` y los `*.test.ts` después del rediseño (usan Node, y las pruebas se hacen en Chrome). Tampoco se ha probado una partida completa ni importar un código, ni móviles reales, ni Safari.
+- Sin probar: una partida completa de tres en raya, importar un código, móviles reales y Safari.
 
 ## Decisiones que faltan (Pirson)
 
 - Publicar: fusionar `feat/redesign` en `main`.
 - Cargar en la base de datos de producción los 42 borradores de guías (`.cache/qa/import-guides.sql`, que sale de `feat/guides-refresh`).
-- El mapa de la portada usa datos de AzerothMapsGPS, addon sin publicar. ¿Se puede usar ya?
+- La portada y el mapa de Azeroth usan datos de AzerothMapsGPS, addon sin publicar. ¿Se puede usar ya? La imagen unida viene de OpenMap, de jigrobbulus (acreditado en el mapa); su arte es de Blizzard.
+- Dungeon Quest Atlas lleva tarjetas dibujadas por nosotros «de momento». Podría usar las pantallas de carga del juego por su `FileDataID`, sin empaquetar nada (Dalaran es la 7963775).
+- Dungeon Quest Atlas 4.19 lleva las texturas de los mapas y las tarjetas del revés desde el commit `966ad5e` (2026-12-23). La web usa los mapas del commit anterior. Hay que arreglarlo en el addon; hasta entonces, no ejecutar `atlas:maps` con la última versión (además, el script solo busca `*.tga` y el addon ya trae `.blp`).
 - Mantener «Pirson's Addons» como nombre de la web ahora que es más que addons.
 - RotationGuide: Iron Will (12962) tiene 5 rangos en el addon y 3 en el cliente.
+- RotationGuide: un enlace de Wowhead mal formado (un talento más allá del final de su árbol) da error de Lua en `Core/Builds.lua:195` en vez de rechazarse. La web sí lo rechaza.
+- RotationGuide: la build «Banda» de druida Equilibrio gasta 44 de los 51 puntos.
 - Falta el banner `public/og/profession-reagents-{en,es}.jpg`.
 
 ## Entorno de pruebas local
 
-Copia en `.cache/qa/` (ignorada por git, solo en este PC). Usa una base de datos en memoria: nunca la de producción.
+Sin base de datos también arranca: `DATABASE_URL= npx astro dev`. Las guías, el blog y la sesión no salen, y `/api/*` da 500, lo que hace que la página se recargue en bucle: hay que responder `null` a `/api/*` con un proxy delante, y no abrir nunca el puerto del servidor de Astro directamente: basta una pestaña para que se recarguen todas.
+
+El proxy, en un fichero suelto (`node proxy.mjs`), con `DATABASE_URL= npx astro dev --port 4331 --host 127.0.0.1` detrás. La web se abre en `http://127.0.0.1:4321`:
+
+```js
+import http from 'node:http';
+http.createServer((q, r) => {
+	if (q.url.startsWith('/api/')) return q.resume(), r.writeHead(200, { 'content-type': 'application/json' }).end('null');
+	const p = http.request({ host: '127.0.0.1', port: 4331, path: q.url, method: q.method, headers: { ...q.headers, host: '127.0.0.1:4331' } }, (s) => (r.writeHead(s.statusCode, s.headers), s.pipe(r)));
+	p.on('error', () => r.headersSent ? r.destroy() : r.writeHead(502).end('astro dev is down'));
+	q.pipe(p);
+}).listen(4321, '127.0.0.1');
+```
+
+Para ver también las guías, el blog y las páginas de cuenta sin base de datos, en una copia aparte del repositorio (con su propio `node_modules`): `git checkout aff1c46^ -- src/content/docs/{,es/}{addons,blog}` trae los textos de antes de pasarlos a la base de datos (sin pisar `addons/index.mdx`), y `src/middleware.ts` se cambia por uno que pone en `ctx.locals.session` un usuario inventado.
+
+### Con base de datos en memoria
+
+Copia en `.cache/qa/` (ignorada por git, solo en el PC de Windows). Usa una base de datos en memoria: nunca la de producción.
 
 1. En `.cache/qa/`, `npm install` una vez y `node devdb.mjs "<ruta absoluta de .cache/qa>"` (PostgreSQL en `127.0.0.1:55433`, con las guías).
 2. `. .cache/qa/env.sh` y `npx astro dev --port 4321`.

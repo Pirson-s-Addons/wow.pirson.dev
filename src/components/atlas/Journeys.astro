@@ -1,8 +1,9 @@
 ---
-// Journeys (Journeys.lua): the new reputations as renown cards and what is coming, on the dark page.
-import { T2, LANG, wow, type Lang } from '../../lib/atlas/i18n';
-import { addon, isOpen, raidName, dungeonName, href, L } from '../../lib/atlas/data';
-import { icon } from '../../lib/atlas/view';
+// Journeys (Journeys.lua): the reputations as renown cards, each to its own page, and what is coming, on the dark page.
+import { T2, TODO, LANG, wow, type Lang } from '../../lib/atlas/i18n';
+import { addon, factionName, isOpen, raidName, repZone, dungeonName, href, L } from '../../lib/atlas/data';
+import { icon, sectionIcon, upcomingRaid } from '../../lib/atlas/view';
+import PageHead from '../PageHead.astro';
 
 interface Props {
 	lang: Lang;
@@ -10,33 +11,40 @@ interface Props {
 const { lang } = Astro.props;
 const date = (d: string) => new Intl.DateTimeFormat(LANG[lang].html, { dateStyle: 'long' }).format(new Date(`${d}T12:00:00Z`));
 const days = (d: string) => Math.ceil((new Date(`${d}T12:00:00Z`).getTime() - Date.now()) / 864e5);
+const groups = [...new Set(addon.Reputations.map((r) => r.group))];
+const gives = (r: (typeof addon.Reputations)[number]) => Object.values(r.items ?? {}).flat().length || (r.rewards ?? 0);
 const upcoming = addon.Raids.filter((r) => r.unlock && !isOpen(r));
 ---
 
-<div class="panel-box panel-pad">
+<PageHead lang={lang} title={T2[lang].reputations} text={TODO[lang].journeys} icon={sectionIcon('journeys')} addon="dq" />
+<div class="grid">
 	<div>
-		<h1 class="sec-head">{T2[lang].reputations}</h1>
-		<ul class="renown">
-			{
-				addon.Reputations.map((r) => {
-					const d = r.dungeon && addon.Dungeons.find((x) => x.key === r.dungeon);
-					const raid = r.raid && addon.Raids.find((x) => x.key === r.raid);
-					return (
-						<li>
-							<img src={icon(r.icons?.[0] ?? 'achievement_reputation_01', 'large')} alt="" width="40" height="40" loading="lazy" />
-							{r.side && <span class:list={['fac', r.side.toLowerCase()]} />}
-							<strong>{r.name}</strong>
-							{r.zone && <small>{wow(L(lang, 'JOURNEY_ZONE'), r.zone)}</small>}
-							{d && <small><a href={href(lang, { kind: 'dungeon', d })}>{wow(L(lang, 'JOURNEY_LINKED_DUNGEON'), dungeonName(lang, d))}</a></small>}
-							{raid && <small><a href={href(lang, { kind: 'raid', r: raid })}>{wow(L(lang, 'JOURNEY_LINKED_RAID'), raidName(lang, raid))}</a></small>}
-							{!!r.rewards && <small>{wow(L(lang, 'JOURNEY_REWARDS'), r.rewards)}</small>}
-						</li>
-					);
-				})
-			}
-		</ul>
-		{upcoming.length > 0 && <h2 class="sec-head">{L(lang, 'JOURNEY_UPCOMING')}</h2>}
-		<ul class="timeline darkbox" hidden={!upcoming.length}>
+		{groups.map((group) => (
+			<Fragment>
+				<h2 class="at-h">{L(lang, `REP_GROUP_${group.toUpperCase()}`)}</h2>
+				<ul class="renown">
+					{
+						addon.Reputations.filter((r) => r.group === group).map((r) => {
+							const d = r.dungeon && addon.Dungeons.find((x) => x.key === r.dungeon);
+							const raid = r.raid && addon.Raids.find((x) => x.key === r.raid);
+							return (
+								<li>
+									<img src={icon(r.icons?.[0] ?? 'achievement_reputation_01', 'large')} alt="" width="40" height="40" loading="lazy" />
+									{r.side && <span class:list={['fac', r.side.toLowerCase()]} />}
+									<strong><a class="cover" href={href(lang, { kind: 'reputation', r })}>{factionName(lang, r)}</a></strong>
+									{repZone(lang, r) && <small>{wow(L(lang, 'JOURNEY_ZONE'), repZone(lang, r))}</small>}
+									{d && <small>{wow(L(lang, 'JOURNEY_LINKED_DUNGEON'), dungeonName(lang, d))}</small>}
+									{raid && <small>{wow(L(lang, 'JOURNEY_LINKED_RAID'), raidName(lang, raid))}</small>}
+									{gives(r) > 0 && <small>{wow(L(lang, 'JOURNEY_REWARDS'), gives(r))}</small>}
+								</li>
+							);
+						})
+					}
+				</ul>
+			</Fragment>
+		))}
+		<h2 class="at-h">{L(lang, 'JOURNEY_UPCOMING')}</h2>
+		<ul class="timeline">
 			{
 				upcoming.map((r) => (
 					<li>
@@ -47,7 +55,14 @@ const upcoming = addon.Raids.filter((r) => r.unlock && !isOpen(r));
 					</li>
 				))
 			}
+			{
+				addon.Upcoming.map((u) => (
+					<li>
+						<span class="when">{L(lang, `RAID_SEASON_${u.season}`)}</span>
+						{[...u.raids.map((x) => upcomingRaid(lang, x)), wow(L(lang, 'JOURNEY_NEW_DUNGEONS'), u.dungeons)].join(', ')}
+					</li>
+				))
+			}
 		</ul>
-		<p class="sr-only">{T2[lang].repsDesc}</p>
 	</div>
 </div>

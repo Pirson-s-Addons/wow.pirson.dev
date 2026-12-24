@@ -1,0 +1,13 @@
+---
+// The Journal's red tabs over the panels marked data-tab-of={of} data-tab={key} (Layout.astro switches them).
+interface Props {
+	of: string;
+	label: string;
+	tabs: { key: string; label: string }[];
+}
+const { of, label, tabs } = Astro.props;
+---
+
+<div class="at-tabs" data-tabs={of} focusgroup="tablist nomemory" aria-label={label}>
+	{tabs.map((t, i) => <button type="button" class="abtn" id={`tab-${t.key}`} data-tab={t.key} aria-selected={i === 0 ? 'true' : 'false'} focusgroupstart={i === 0 ? '' : undefined}>{t.label}</button>)}
+</div>

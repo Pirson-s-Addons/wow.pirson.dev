@@ -23,8 +23,9 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 148703,
-		"version": "4.17"
+		"downloads": 151114,
+		"version": "4.19",
+		"wago": "mNwwdzNo"
 	},
 	{
 		"id": "wt",
@@ -78,8 +79,9 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 102651,
-		"version": "2.20"
+		"downloads": 104415,
+		"version": "2.21",
+		"wago": "aN0aAa6j"
 	},
 	{
 		"id": "hn",
@@ -105,8 +107,9 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 86152,
-		"version": "1.10"
+		"downloads": 89077,
+		"version": "1.11",
+		"wago": "qGYB8eNg"
 	},
 	{
 		"id": "hb",
@@ -132,8 +135,9 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 70970,
-		"version": "1.17"
+		"downloads": 73014,
+		"version": "1.18",
+		"wago": "aNerpX62"
 	},
 	{
 		"id": "st",
@@ -159,8 +163,9 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 24430,
-		"version": "1.15"
+		"downloads": 25629,
+		"version": "1.17",
+		"wago": "b6mznqKP"
 	},
 	{
 		"id": "gr",
@@ -186,8 +191,9 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 21365,
-		"version": "1.09"
+		"downloads": 22219,
+		"version": "1.10",
+		"wago": "qGZAMoKd"
 	},
 	{
 		"id": "rq",
@@ -221,8 +227,9 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 11505,
-		"version": "1.19"
+		"downloads": 11709,
+		"version": "1.20",
+		"wago": "kGr0w76y"
 	},
 	{
 		"id": "tk",
@@ -248,8 +255,9 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 7382,
-		"version": "1.08"
+		"downloads": 7383,
+		"version": "1.08",
+		"wago": "5NRgP163"
 	},
 	{
 		"id": "dr",
@@ -275,8 +283,9 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 4754,
-		"version": "1.05"
+		"downloads": 5045,
+		"version": "1.06",
+		"wago": "QNl4xENe"
 	},
 	{
 		"id": "mf",
@@ -302,8 +311,9 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 3529,
-		"version": "1.04"
+		"downloads": 3642,
+		"version": "1.05",
+		"wago": "vNAWA8Ko"
 	},
 	{
 		"id": "rg",
@@ -329,8 +339,9 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 2627,
-		"version": "1.12"
+		"downloads": 2770,
+		"version": "1.13",
+		"wago": "56nboD69"
 	},
 	{
 		"id": "cg",
@@ -384,8 +395,9 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 1564,
-		"version": "1.08"
+		"downloads": 1615,
+		"version": "1.09",
+		"wago": "XKqEPwKy"
 	},
 	{
 		"id": "er",
@@ -411,8 +423,9 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 1239,
-		"version": "1.13"
+		"downloads": 1300,
+		"version": "1.14",
+		"wago": "n6VYJqNd"
 	},
 	{
 		"id": "ph",
@@ -450,8 +463,9 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 1180,
-		"version": "1.12"
+		"downloads": 1181,
+		"version": "1.12",
+		"wago": "ANz7E264"
 	},
 	{
 		"id": "vf",
@@ -481,8 +495,9 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 873,
-		"version": "1.10"
+		"downloads": 894,
+		"version": "1.11",
+		"wago": "rNkgXBNa"
 	},
 	{
 		"id": "mh",
@@ -517,7 +532,8 @@
 			]
 		],
 		"downloads": 840,
-		"version": "1.12"
+		"version": "1.12",
+		"wago": "nKWwaqKE"
 	},
 	{
 		"id": "ea",
@@ -547,8 +563,9 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 745,
-		"version": "1.05"
+		"downloads": 750,
+		"version": "1.06",
+		"wago": "RNL4X0No"
 	},
 	{
 		"id": "pr",
@@ -602,8 +619,9 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 509,
-		"version": "1.04"
+		"downloads": 573,
+		"version": "1.05",
+		"wago": "qKQglqNx"
 	},
 	{
 		"id": "ai",
@@ -629,8 +647,9 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 442,
-		"version": "1.09"
+		"downloads": 456,
+		"version": "1.09",
+		"wago": "b6XydBKp"
 	},
 	{
 		"id": "lg",
@@ -657,7 +676,8 @@
 			]
 		],
 		"downloads": 315,
-		"version": "1.07"
+		"version": "1.07",
+		"wago": "v63QAkGb"
 	},
 	{
 		"id": "tt",
@@ -683,8 +703,9 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 227,
-		"version": "1.09"
+		"downloads": 228,
+		"version": "1.09",
+		"wago": "aND9AJ6o"
 	},
 	{
 		"id": "lr",
@@ -711,7 +732,8 @@
 			]
 		],
 		"downloads": 197,
-		"version": "1.08"
+		"version": "1.08",
+		"wago": "4N2mDaGL"
 	},
 	{
 		"id": "cx",
@@ -765,7 +787,8 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 148,
-		"version": "1.02"
+		"downloads": 164,
+		"version": "1.03",
+		"wago": "ZKxO836k"
 	}
 ]

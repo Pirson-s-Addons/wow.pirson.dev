@@ -13,7 +13,7 @@ const p = es ? '/es' : '';
 		<p data-out hidden data-ok={es ? 'Si ese correo tiene cuenta, ya tienes el enlace en tu bandeja.' : 'If that email has an account, the link is on its way.'}></p>
 		<button type="submit">{es ? 'Enviar enlace' : 'Send link'}</button>
 	</form>
-	<p class="foot"><a href={`${p}/login/`}>← {es ? 'Volver a iniciar sesión' : 'Back to sign in'}</a></p>
+	<p class="foot"><a href={`${p}/login/`}>{es ? 'Volver a iniciar sesión' : 'Back to sign in'}</a></p>
 </Shell>
 
 <script>

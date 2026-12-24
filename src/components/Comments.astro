@@ -103,14 +103,13 @@ const words = {
 
 <style>
 	.comments {
-		max-width: var(--sl-content-width, 50rem);
-		margin: 3rem auto 0;
-		padding-top: 2rem;
-		border-top: 1px solid var(--sl-color-hairline);
+		max-width: 46rem;
+		margin-top: 4rem;
 	}
 	.comments h2 {
-		font-size: var(--sl-text-h3);
 		margin-bottom: 1rem;
+		font-size: var(--sl-text-h2);
+		color: #fff;
 	}
 	.comment-list {
 		list-style: none;
@@ -120,9 +119,9 @@ const words = {
 	}
 	.comment-list :global(li) {
 		padding: 1rem;
-		border: 1px solid var(--sl-color-hairline);
-		border-radius: 0.75rem;
-		background: var(--sl-color-bg-nav);
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: 14px;
 	}
 	.comment-list :global(.comment-head) {
 		display: flex;

@@ -1,6 +1,7 @@
 ---
 import Shell from './Shell.astro';
 import Social from './Social.astro';
+import Why from './Why.astro';
 import { safeNext } from '../../lib/next';
 
 const es = Astro.props.lang === 'es';
@@ -9,7 +10,7 @@ const next = safeNext(Astro.url.searchParams.get('next'), `${p}/account/`);
 const failed = Astro.url.searchParams.has('error');
 ---
 
-<Shell title={es ? 'Bienvenido de nuevo' : 'Welcome back'} subtitle={es ? 'Entra para gestionar tu perfil y tus addons.' : 'Sign in to manage your profile and your addons.'}>
+<Shell title={es ? 'Bienvenido de nuevo' : 'Welcome back'} subtitle={es ? 'Entra con Battle.net, con Google o con tu correo.' : 'Sign in with Battle.net, Google or your email.'}>
 	{failed && <p class="auth-alert">{es ? 'No se pudo iniciar sesión. Inténtalo de nuevo.' : 'Sign-in failed. Please try again.'}</p>}
 	<section>
 		<Social es={es} />
@@ -26,6 +27,7 @@ const failed = Astro.url.searchParams.has('error');
 		</form>
 	</section>
 	<p class="foot">{es ? '¿No tienes cuenta?' : 'New here?'} <a href={`${p}/register/`}>{es ? 'Crea una gratis' : 'Create a free account'}</a></p>
+	<Why slot="side" es={es} />
 </Shell>
 
 <script>

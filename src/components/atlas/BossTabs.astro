@@ -4,7 +4,7 @@
 // (hidden="until-found"), so its loot is indexed and found by the browser's find; #boss-N opens it.
 import { wow, type Lang } from '../../lib/atlas/i18n';
 import { L, bossLevel, name, lootId, lootChance, type Boss } from '../../lib/atlas/data';
-import { portrait, model3d, camera3d } from '../../lib/atlas/view';
+import { camera3d, levelWord, model3d, portrait } from '../../lib/atlas/view';
 import BossRow from './BossRow.astro';
 import LootRow from './LootRow.astro';
 
@@ -20,7 +20,7 @@ interface Props {
 const { lang, bosses, label, bg, meta, solo, pages = [] } = Astro.props;
 const bossName = (b: Boss) => (b.kind === 'trash' ? L(lang, 'TRASH') : b.kind === 'recipes' ? L(lang, 'RECIPES') : b.npcID ? name(lang, `npc:${b.npcID}`, b.name) : b.name);
 const info = (b: Boss, i: number) =>
-	meta?.(i) ?? [b.level && `${wow(L(lang, 'LEVEL'))} ${bossLevel(b)}`, b.kind === 'rare' && L(lang, 'RARE'), b.loot?.length && wow(L(lang, 'ITEMS'), b.loot.length)].filter(Boolean).join('  ·  ');
+	meta?.(i) ?? [b.level && `${levelWord(lang)} ${bossLevel(b)}`, b.kind === 'rare' && L(lang, 'RARE'), b.loot?.length && wow(L(lang, 'ITEMS'), b.loot.length)].filter(Boolean).join(', ');
 ---
 
 {/* the 3D viewer only where a boss has a model; panels load theirs when shown (loading="lazy") */}
@@ -38,17 +38,19 @@ const info = (b: Boss, i: number) =>
 			<section class="boss-detail" id={solo ? undefined : `boss-${i + 1}`} data-tab-of={solo ? undefined : 'bosses'} data-tab={String(i + 1)} role={solo ? undefined : "tabpanel"} aria-labelledby={solo ? undefined : `boss-tab-${i + 1}`} hidden={i ? 'until-found' : undefined}>
 				<div class="boss-stage" style={`--bg: url('${bg}')`}>
 					{model3d(b) ? (
-						<model-viewer src={model3d(b)} poster={portrait(b)} alt={bossName(b)} loading="lazy" autoplay {...camera3d(b)} camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="1" exposure="1.1" />
+						<model-viewer src={model3d(b)} alt={bossName(b)} loading="lazy" autoplay {...camera3d(b)} camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="1" exposure="1.1" />
 					) : (
 						<img class:list={['shot', !b.display && 'icon']} src={portrait(b)} alt="" width="300" height="300" loading="lazy" />
 					)}
-					<div class="boss-title">
-						<h3>{pages[i] ? <a href={pages[i]}>{bossName(b)}</a> : bossName(b)}</h3>
-						<p>{info(b, i)}</p>
-					</div>
+					{!solo && (
+						<div class="boss-title">
+							<h3>{pages[i] ? <a href={pages[i]}>{bossName(b)}</a> : bossName(b)}</h3>
+							<p>{info(b, i)}</p>
+						</div>
+					)}
 				</div>
 				{!!b.loot?.length && (
-					<ul class="loot loot-cols">
+					<ul class="at-loot">
 						{b.loot.map((e) => (
 							<li>
 								<LootRow lang={lang} id={lootId(e)} right={lootChance(e) ? `${lootChance(e)}%` : undefined} src={L(lang, 'DROPS_FROM').replace('%s', bossName(b))} />

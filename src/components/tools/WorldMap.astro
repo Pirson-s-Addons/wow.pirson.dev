@@ -1,0 +1,15 @@
+---
+// The world map with what only the server knows: the dungeons of the atlas and the names of the classes.
+import { addon, dungeonName, href, raidName } from '../../lib/atlas/data';
+import { className } from '../../lib/atlas/i18n';
+import WorldMap, { type Door } from './WorldMap.tsx';
+
+const lang = Astro.locals.starlightRoute.lang === 'es' ? 'es' : 'en';
+const doors: Record<string, Door> = Object.fromEntries([
+	...addon.Dungeons.map((d) => [d.key, { name: dungeonName(lang, d), url: href(lang, { kind: 'dungeon', d }), levels: [d.minLevel, d.maxLevel] }]),
+	...addon.Raids.map((r) => [r.key, { name: raidName(lang, r), url: href(lang, { kind: 'raid', r }), levels: [60, 60] }]),
+]);
+const classes = Object.fromEntries(['WARRIOR', 'PALADIN', 'HUNTER', 'ROGUE', 'PRIEST', 'SHAMAN', 'MAGE', 'WARLOCK', 'DRUID'].map((c) => [c, className(lang, c)]));
+---
+
+<div class="not-content"><WorldMap lang={lang} doors={doors} classes={classes} client:load /></div>

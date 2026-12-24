@@ -1,0 +1,49 @@
+---
+// What an account is for, next to the sign-in and sign-up forms.
+const { es } = Astro.props as { es: boolean };
+const uses = es
+	? ['Comentar en el blog.', 'Avisar de un fallo o proponer una idea desde la guía de cada addon, y recibir la respuesta por correo.', 'Elegir tu nombre y tu foto: la de Battle.net, la de Google o una tuya.']
+	: ['Comment on the blog.', 'Report a bug or suggest an idea from the guide of each addon, and get the answer by email.', 'Choose your name and picture: the one from Battle.net, from Google or your own.'];
+---
+
+<aside class="why not-content">
+	<h2>{es ? 'Para qué sirve la cuenta' : 'What the account is for'}</h2>
+	<ul>
+		{uses.map((u) => <li>{u}</li>)}
+	</ul>
+	<p>{es ? 'El atlas, el mapa, las herramientas y las descargas no la necesitan.' : 'The atlas, the map, the tools and the downloads work without one.'}</p>
+</aside>
+
+<style>
+	.why {
+		max-width: 34rem;
+		line-height: 1.6;
+		color: #cfcde0;
+	}
+	h2 {
+		margin: 0 0 0.75rem;
+		font-size: var(--sl-text-h2);
+		color: #fff;
+	}
+	ul {
+		display: grid;
+		gap: 0.5rem;
+		margin: 0 0 1rem;
+		padding-inline-start: 1.1rem;
+	}
+	li {
+		margin: 0;
+	}
+	li::marker {
+		color: var(--arcane);
+	}
+	p {
+		margin: 0;
+		color: var(--muted);
+	}
+	@media (max-width: 60rem) {
+		.why {
+			margin-top: 2.5rem;
+		}
+	}
+</style>

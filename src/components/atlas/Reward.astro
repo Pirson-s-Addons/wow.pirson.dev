@@ -21,7 +21,6 @@ const q = id ? quality(lang, id) : 1;
 	id ? (
 		<>
 			<a class="reward" href={href(lang, { kind: 'item', id })} interestfor={`tt-${id}`} aria-describedby={`tt-${id}`} style={`--qc:${QUALITY[q]}`}>
-				<span class="plate" />
 				<span class="icon40">
 					<img src={icon(itemIcon(id), 'large')} alt="" width="39" height="39" loading="lazy" />
 				</span>
@@ -32,7 +31,6 @@ const q = id ? quality(lang, id) : 1;
 		</>
 	) : (
 		<span class="reward" style="--qc:#6b6b6b">
-			<span class="plate" />
 			<span class="icon40">
 				<img src={icon(iconFile, 'large')} alt="" width="39" height="39" loading="lazy" />
 			</span>

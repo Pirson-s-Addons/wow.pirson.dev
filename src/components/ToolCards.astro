@@ -1,0 +1,92 @@
+---
+// The tools page: one door a tool, each with one of the game's loading screens (scripts/atlas/art.py).
+import type { Tool } from '../lib/tools';
+interface Props {
+	items: Tool[];
+}
+---
+
+<ul class="doors not-content" role="list">
+	{
+		Astro.props.items.map((t) => (
+			<li>
+				<a href={t.url} style={`--art:url('/atlas/art/${t.art}-wide.webp')`}>
+					<img src={t.icon} alt="" width="46" height="46" />
+					<span>
+						<strong>{t.task}</strong>
+						{t.text}
+					</span>
+				</a>
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	/* two big ones, then the rest */
+	.doors {
+		display: grid;
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+		gap: 1rem;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.doors li {
+		grid-column: span 2;
+		margin: 0;
+	}
+	.doors li:nth-child(-n + 2) {
+		grid-column: span 3;
+	}
+	.doors a {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 1rem;
+		align-items: start;
+		align-content: start;
+		height: 100%;
+		padding: 9.5rem 1.25rem 1.25rem; /* from the top, so the titles of a row line up */
+		line-height: 1.45;
+		color: #dad8e8;
+		text-decoration: none;
+		background: linear-gradient(transparent 15%, rgb(8 7 13 / 0.94) 78%), var(--art) center 20% / cover;
+		border: 1px solid var(--line);
+		border-radius: 14px;
+	}
+	.doors li:nth-child(-n + 2) a {
+		padding-top: 13.5rem;
+	}
+	.doors a:is(:hover, :focus-visible) {
+		border-color: var(--gold);
+	}
+	.doors img {
+		border-radius: 6px;
+		box-shadow: var(--frame);
+	}
+	.doors strong {
+		display: block;
+		margin-bottom: 0.2rem;
+		font: 400 var(--sl-text-h3)/1.15 var(--display);
+		color: #fff;
+	}
+	.doors li:nth-child(-n + 2) strong {
+		font-size: var(--sl-text-h2);
+	}
+	@media (max-width: 60rem) {
+		.doors li {
+			grid-column: span 3;
+		}
+		.doors li:last-child:nth-child(odd) {
+			grid-column: 1 / -1;
+		}
+	}
+	@media (max-width: 40rem) {
+		.doors li:nth-child(n) {
+			grid-column: 1 / -1;
+		}
+		.doors li:nth-child(n) a {
+			padding-top: 7rem;
+		}
+	}
+</style>

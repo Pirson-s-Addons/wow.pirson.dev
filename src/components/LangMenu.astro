@@ -1,0 +1,22 @@
+---
+// The page in another language: English and Spanish across the site, ten languages in the atlas.
+import { T, type Lang } from '../lib/atlas/i18n';
+import type { Translation } from '../lib/i18n';
+
+interface Props {
+	lang: Lang;
+	langs: Translation[];
+}
+const { lang, langs } = Astro.props;
+---
+
+<details class="drop">
+	<summary aria-label={T[lang].language}>
+		<svg class="globe" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-9 9h18M12 3c2.5 2.5 3.5 5.500 3.500 9s-1 6.500-3.500 9c-2.500-2.500-3.500-5.500-3.500-9s1-6.500 3.500-9Z" /></svg>
+		<span>{langs.find((l) => l.lang === lang)?.name}</span>
+		<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+	</summary>
+	<ul>
+		{langs.map((l) => <li><a href={l.url} lang={l.html} hreflang={l.html} aria-current={l.lang === lang ? 'page' : undefined}>{l.name}</a></li>)}
+	</ul>
+</details>

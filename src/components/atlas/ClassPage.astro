@@ -1,0 +1,56 @@
+---
+// One class (the addon's "My class"): its quests, one row per chain, with the first one's sheet, and its sets.
+import { className, CLASS_COLOR, CLASS_KEYS, fmt, T3, type Lang } from '../../lib/atlas/i18n';
+import { addon, classQuests, href, L } from '../../lib/atlas/data';
+import { classIcon } from '../../lib/atlas/view';
+import ClassSets from './ClassSets.astro';
+import Factions from './Factions.astro';
+import QuestList from './QuestList.astro';
+import QuestSheet from './QuestSheet.astro';
+import Tabs from './Tabs.astro';
+import { tools } from '../../lib/tools';
+import PageHead from '../PageHead.astro';
+
+interface Props {
+	lang: Lang;
+	cls: string;
+}
+const { lang, cls } = Astro.props;
+const n = className(lang, cls);
+const ids = classQuests[cls];
+const legend = addon.Legendaries.find((l) => l.classes.includes(cls));
+---
+
+<PageHead lang={lang} title={n} text={fmt(T3[lang].classDesc, n, ids.length)} icon={classIcon(cls)} color={CLASS_COLOR[cls]}>
+	<p slot="side" class="class-tools">
+		{tools(lang).filter((k) => k.key === 'talents' || k.key === 'rotations').map((k) => <a class="abtn" href={`${k.url}${cls.toLowerCase()}/`}><img src={k.icon} alt="" width="24" height="24" />{k.name}</a>)}
+	</p>
+</PageHead>
+<nav class="icon-bar" aria-label={T3[lang].classes}>
+	{CLASS_KEYS.map((c) => (
+		<a href={href(lang, { kind: 'class', cls: c })} style={`--cls:${CLASS_COLOR[c]}`} aria-current={c === cls ? 'page' : undefined}><img src={classIcon(c)} alt="" width="40" height="40" /><span>{className(lang, c)}</span></a>
+	))}
+</nav>
+<Tabs of="class" label={n} tabs={[{ key: 'quests', label: L(lang, 'TAB_QUESTS') }, { key: 'sets', label: L(lang, 'LOOT_SETS') }, { key: 'pvp', label: L(lang, 'TAB_PVP') }]} />
+
+<section class="tab-panel" data-tab-of="class" data-tab="quests" role="tabpanel" aria-labelledby="tab-quests">
+	<div class="split">
+		<div class="list-col" data-grid>
+			<div class="filters"><Factions lang={lang} /></div>
+			<QuestList lang={lang} ids={ids} />
+		</div>
+		<div class="stay"><QuestSheet lang={lang} id={ids[0]} /></div>
+	</div>
+</section>
+<section class="tab-panel" data-tab-of="class" data-tab="sets" role="tabpanel" aria-labelledby="tab-sets" hidden="until-found">
+	<div class="panel-box panel-pad">
+		<ClassSets lang={lang} cls={cls} />
+		{legend && <p><a class="abtn" href={`${href(lang, { kind: 'tiers' })}#legend`}>{L(lang, 'LEGEND_TITLE')}</a></p>}
+	</div>
+</section>
+<section class="tab-panel" data-tab-of="class" data-tab="pvp" role="tabpanel" aria-labelledby="tab-pvp" hidden="until-found">
+	<div class="panel-box panel-pad" data-grid>
+		<div class="filters"><Factions lang={lang} /></div>
+		<ClassSets lang={lang} cls={cls} pvp />
+	</div>
+</section>

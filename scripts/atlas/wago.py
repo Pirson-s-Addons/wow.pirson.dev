@@ -12,7 +12,7 @@ import urllib.request
 from pathlib import Path
 from PIL import Image
 
-BUILD = "1.60.1.71037"  # WoW Forever on wago.tools (product "wowf"); bump with the client
+BUILD = "1.60.1.71619"  # WoW Forever on wago.tools (product "wowf"); bump with the client
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / ".cache" / "wago"
 CACHE.mkdir(parents=True, exist_ok=True)
@@ -31,10 +31,11 @@ def get(url: str) -> bytes:
     raise AssertionError
 
 
-def table(name: str) -> list[dict]:
-    f = CACHE / f"{name}-{BUILD}.csv"
+def table(name: str, locale: str = "enUS") -> list[dict]:
+    lang = "" if locale == "enUS" else f"-{locale}"
+    f = CACHE / f"{name}-{BUILD}{lang}.csv"
     if not f.exists():
-        f.write_bytes(get(f"https://wago.tools/db2/{name}/csv?build={BUILD}"))
+        f.write_bytes(get(f"https://wago.tools/db2/{name}/csv?build={BUILD}" + (f"&locale={locale}" if lang else "")))
     return list(csv.DictReader(io.StringIO(f.read_text(encoding="utf-8"))))
 
 
@@ -61,6 +62,11 @@ def texture(fdid: int) -> Image.Image:
         w, h = struct.unpack_from("<II", data, 12)
         offset = struct.unpack_from("<I", data, 20)[0]
         return Image.frombytes("RGBA", (w, h), data[offset : offset + w * h * 4], "raw", "BGRA")
+    # encoding 2 (DXT1, 3 or 5) in Pillow's C decoder: its BLP reader does it in Python, a hundred times slower
+    if data[:4] == b"BLP2" and data[8] == 2:
+        w, h = struct.unpack_from("<II", data, 12)
+        offset, size = struct.unpack_from("<I", data, 20)[0], struct.unpack_from("<I", data, 84)[0]
+        return Image.frombytes("RGBA", (w, h), data[offset : offset + size], "bcn", ({0: 1, 1: 2, 7: 3}[data[10]], ""))
     return Image.open(f).convert("RGBA")
 
 

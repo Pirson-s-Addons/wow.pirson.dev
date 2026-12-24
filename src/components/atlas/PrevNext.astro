@@ -14,8 +14,8 @@ const { lang, prev, next } = Astro.props;
 {
 	(prev || next) && (
 		<nav class="prev-next" aria-label={`${T2[lang].prev} / ${T2[lang].next}`}>
-			{prev && <a href={prev.href} rel="prev"><small>← {T2[lang].prev}</small>{prev.name}</a>}
-			{next && <a class="next" href={next.href} rel="next"><small>{T2[lang].next} →</small>{next.name}</a>}
+			{prev && <a href={prev.href} rel="prev"><small>{T2[lang].prev}</small>{prev.name}</a>}
+			{next && <a class="next" href={next.href} rel="next"><small>{T2[lang].next}</small>{next.name}</a>}
 		</nav>
 	)
 }

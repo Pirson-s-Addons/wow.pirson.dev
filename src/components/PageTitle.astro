@@ -1,0 +1,22 @@
+---
+// Title of the pages without a hero (the blog, its posts, privacy, the account): the same head as every other page.
+import Crumbs from './Crumbs.astro';
+import PageHead from './PageHead.astro';
+import { href } from '../lib/i18n';
+import type { Lang } from '../lib/atlas/i18n';
+import { icon } from '../lib/atlas/view';
+
+const { entry, id, lang } = Astro.locals.starlightRoute;
+const es = lang === 'es';
+const [, inBlog, post] = id.match(/^(?:es\/)?(blog)(\/.+)?$/) ?? [];
+const steps = [
+	{ label: es ? 'Inicio' : 'Home', href: es ? '/es/' : '/' },
+	...(inBlog ? [{ label: 'Blog', href: href(lang, 'blog') }] : []),
+	...(inBlog && !post ? [] : [{ label: entry.data.title, href: Astro.url.pathname }]),
+];
+// a post starts with its own first paragraph
+const text = !inBlog ? entry.data.description : post ? undefined : es ? 'Guías, novedades y trucos de WoW Forever y Classic.' : 'Guides, news and tips for WoW Forever and Classic.';
+---
+
+<Crumbs label={es ? 'Estás en' : 'Breadcrumbs'} steps={steps} />
+<PageHead lang={lang as Lang} title={entry.data.title} text={text} icon={icon(inBlog ? 'inv_misc_book_09' : /privacy$/.test(id) ? 'inv_scroll_03' : 'inv_misc_key_03', 'large')} />

@@ -1,0 +1,28 @@
+---
+// The way into a tool that goes by class: the nine, each with its three trees.
+import { href } from '../../lib/i18n';
+import { classes } from '../../lib/rotations/data';
+import './rotations.css';
+
+const { tool } = Astro.props as { tool: 'talents' | 'rotations' };
+const lang = Astro.locals.starlightRoute.lang === 'es' ? 'es' : 'en';
+---
+
+<ul class="not-content rg-cards" role="list">
+	{classes(lang).map((c) => {
+		const url = href(lang, `tools/${tool}/${c.slug}`);
+		return (
+			<li style={`--cls:${c.color}`}>
+				<a class="rg-card" href={url}>
+					<img src={c.icon} alt="" width="56" height="56" />
+					<strong>{c.name}</strong>
+				</a>
+				<ul role="list">
+					{c.specs.map((s, i) => (
+						<li><a href={`${url}?s=${i + 1}`}><img src={`/icons/${s.icon}.webp`} alt="" width="28" height="28" loading="lazy" />{s.name}</a></li>
+					))}
+				</ul>
+			</li>
+		);
+	})}
+</ul>

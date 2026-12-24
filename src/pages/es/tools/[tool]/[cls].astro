@@ -1,0 +1,9 @@
+---
+import { CLASS_KEYS } from '../../../../lib/atlas/i18n';
+import ClassTool from '../../../../components/tools/ClassTool.astro';
+
+export const getStaticPaths = () => ['talents', 'rotations'].flatMap((tool) => CLASS_KEYS.map((c) => ({ params: { tool, cls: c.toLowerCase() } })));
+const { tool, cls } = Astro.params;
+---
+
+<ClassTool lang="es" tool={tool} slug={cls} />

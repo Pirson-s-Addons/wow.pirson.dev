@@ -1,73 +1,40 @@
 ---
-// Frame of the account pages: Starlight's page (its title panel hidden) with our own heading and the shared form styles.
-// narrow: one centred card (sign in, register, reset); wide: the profile.
+// Frame of the account pages: the site's head (PageTitle.astro) and the shared form styles.
+// narrow: one card (sign in, register, reset), with what goes in `side` next to it; wide: the profile.
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 
 const { title, subtitle, wide = false } = Astro.props as { title: string; subtitle?: string; wide?: boolean };
 ---
 
-<StarlightPage frontmatter={{ title, template: 'splash', pagefind: false }}>
+<StarlightPage frontmatter={{ title, description: subtitle, template: 'splash', pagefind: false }}>
 	<div class:list={['auth not-content', { wide }]}>
-		{
-			!wide && (
-				<header class="auth-head">
-					<img src="/favicon.png" alt="" width="56" height="56" />
-					<h1>{title}</h1>
-					{subtitle && <p>{subtitle}</p>}
-				</header>
-			)
-		}
 		<p class="auth-alert" data-alert role="alert" hidden></p>
 		<slot />
 	</div>
+	<slot name="side" />
 </StarlightPage>
 
 <style is:global>
-	/* our heading replaces Starlight's title panel on these pages */
-	main:has(.auth) .content-panel:has(#_top) {
-		display: none;
-	}
-	main:has(.auth) .content-panel {
-		border: 0;
-	}
 	.auth {
-		--card: linear-gradient(180deg, rgb(24 22 38 / 0.72), rgb(14 13 22 / 0.72));
-		--card-line: rgb(255 255 255 / 0.08);
+		--card: var(--panel);
+		--card-line: var(--line);
 		--ok: #6fdc8c;
 		--bad: #ff8f8a;
-		width: min(100%, 27rem);
-		margin: 2.5rem auto 5rem;
 		display: grid;
 		gap: 1.1rem;
+		max-width: 27rem;
 		font-family: var(--sl-font);
 	}
 	.auth.wide {
-		width: min(100%, 68rem);
-		margin-top: 2rem;
+		max-width: none;
 	}
-	.auth-head {
-		display: grid;
-		justify-items: center;
-		gap: 0.4rem;
-		text-align: center;
-		margin-bottom: 0.4rem;
-	}
-	.auth-head img {
-		filter: drop-shadow(0 6px 18px rgb(242 196 103 / 0.35));
-		margin-bottom: 0.4rem;
-	}
-	.auth h1 {
-		margin: 0;
-		font-family: var(--display);
-		font-size: clamp(1.9rem, 4vw, 2.4rem);
-		font-weight: 400;
-		line-height: 1.1;
-		color: var(--sl-color-white);
-	}
-	.auth-head p {
-		margin: 0;
-		color: var(--muted);
-		max-width: 24rem;
+	@media (min-width: 60.0625rem) {
+		.sl-markdown-content:has(> .auth + aside) {
+			display: grid;
+			grid-template-columns: 27rem minmax(0, 1fr);
+			gap: 3rem;
+			align-items: start;
+		}
 	}
 
 	/* cards */
@@ -78,10 +45,8 @@ const { title, subtitle, wide = false } = Astro.props as { title: string; subtit
 		align-content: start;
 		padding: 1.4rem;
 		border: 1px solid var(--card-line);
-		border-radius: 16px;
+		border-radius: 14px;
 		background: var(--card);
-		backdrop-filter: blur(12px);
-		box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.9);
 	}
 	/* phones: Turnstile is at least 300px wide, which needs the card's padding to shrink at 360px */
 	@media (max-width: 26rem) {
@@ -92,10 +57,8 @@ const { title, subtitle, wide = false } = Astro.props as { title: string; subtit
 	}
 	.auth h2 {
 		margin: 0;
-		font-family: var(--sl-font);
-		font-size: 1.02rem;
-		font-weight: 750;
-		color: var(--sl-color-white);
+		font: 400 var(--sl-text-h3)/1.2 var(--display);
+		color: #fff;
 	}
 	.auth .card-head {
 		display: grid;
@@ -266,8 +229,6 @@ const { title, subtitle, wide = false } = Astro.props as { title: string; subtit
 		gap: 0.8rem;
 		color: var(--muted);
 		font-size: 0.8rem;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
 	}
 	.auth .or::before,
 	.auth .or::after {
@@ -276,7 +237,6 @@ const { title, subtitle, wide = false } = Astro.props as { title: string; subtit
 		border-top: 1px solid var(--card-line);
 	}
 	.auth .foot {
-		text-align: center;
 		color: var(--muted);
 		font-size: 0.88rem;
 	}
@@ -305,8 +265,5 @@ const { title, subtitle, wide = false } = Astro.props as { title: string; subtit
 		color: var(--bad);
 		background: rgb(255 143 138 / 0.08);
 		border: 1px solid rgb(255 143 138 / 0.25);
-	}
-	.auth [hidden] {
-		display: none !important;
 	}
 </style>

@@ -1,0 +1,12 @@
+---
+// A text of the addon ("%s sells it", "Quest: %s") with its gaps filled by plain text or links.
+interface Props {
+	text: string;
+	args: (string | number | { t: string; href?: string })[];
+}
+const { text, args } = Astro.props;
+let i = 0;
+const parts = text.split(/(%[ds])/).map((p) => (/^%[ds]$/.test(p) ? args[i++] : p.replace('%%', '%')));
+---
+
+{parts.map((p) => (typeof p === 'object' ? p.href ? <a href={p.href}>{p.t}</a> : p.t : p))}

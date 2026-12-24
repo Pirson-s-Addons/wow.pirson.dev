@@ -1,7 +1,9 @@
 ---
-// Install page: pick a method (CurseForge app or by hand) and follow its steps, find the exact
+// Install page: pick a method (the CurseForge app, Wago's or by hand) and follow its steps, find the exact
 // AddOns folder for your game version (with a copy button), then fix the usual problems.
-// Without JavaScript both methods show one after the other and the folder list is static.
+// Without JavaScript the methods show one after the other and the folder list is static.
+import { DISCORD } from '../lib/i18n';
+
 interface Props {
 	lang: 'en' | 'es';
 }
@@ -20,17 +22,25 @@ const ICON = {
 const T = es
 	? {
 			app: 'Con la app de CurseForge',
-			appNote: 'Recomendado: instala y actualiza solo.',
-			hand: 'A mano',
-			handNote: 'Sin programas, desde el zip.',
+			appNote: 'La más usada: instala y actualiza sola.',
+			wago: 'Con la app de Wago',
+			wagoNote: 'Igual de fácil, y también actualiza sola.',
+			hand: 'A mano, con el zip',
+			handNote: 'Sin programas: lo descargas de esta web.',
 			appSteps: [
-				['download', 'Descarga la app', 'Instala la app de CurseForge y elige World of Warcraft al abrirla.'],
+				['download', 'Descarga la app', 'Instala la app de CurseForge y elige World of Warcraft al abrirla.', 'https://www.curseforge.com/download/app'],
 				['pick', 'Elige tu versión', 'Arriba, cambia a tu versión del juego: WoW Forever, MoP Classic, Retail…'],
 				['search', 'Busca el addon', 'Escribe su nombre y pulsa Install. Listo.'],
 				['play', 'Entra al juego', 'Si estaba abierto, sal y vuelve a entrar. La app lo mantendrá al día.'],
 			],
+			wagoSteps: [
+				['download', 'Descarga la app', 'Instala Wago App, que es gratis y está para Windows, macOS y Linux.', 'https://addons.wago.io/app'],
+				['pick', 'Elige tu versión', 'Arriba, cambia a tu versión del juego: WoW Forever, MoP Classic, Retail…'],
+				['search', 'Busca el addon', 'Escribe su nombre en el buscador e instálalo.'],
+				['play', 'Entra al juego', 'Si estaba abierto, sal y vuelve a entrar. La app lo mantendrá al día.'],
+			],
 			handSteps: [
-				['download', 'Descarga el zip', 'En la página del addon en CurseForge, pestaña Files, o en su release de GitHub.'],
+				['download', 'Descarga el zip', 'Está en la guía de cada addon, en «Descargar el zip». Siempre es la última versión.', '/es/addons/'],
 				['zip', 'Descomprímelo', 'Obtendrás una carpeta con el nombre del addon.'],
 				['folder', 'Muévela a AddOns', 'Llévala a la carpeta de tu versión del juego (búscala justo debajo).'],
 				['play', 'Entra al juego', 'En la selección de personaje, pulsa AddOns y comprueba que está activado.'],
@@ -47,22 +57,30 @@ const T = es
 				['Es para otra versión del juego', 'Cada addon solo carga en sus versiones. Las ves bajo el título de su guía.'],
 				['Lo acabas de actualizar', 'Sal del juego y vuelve a entrar en lugar de /reload, para que lea los archivos nuevos.'],
 			],
-			help: '¿Sigue sin funcionar? Escribe en la página del addon en CurseForge con tu versión del juego, el idioma del cliente y el texto del error.',
-			back: 'Volver a la biblioteca',
+			help: ['¿Sigue sin funcionar? Cuéntalo en ', ' o en el formulario al final de la guía del addon, con tu versión del juego, el idioma del cliente y el texto del error.'],
+			back: 'Ver todos los addons',
 		}
 	: {
 			app: 'With the CurseForge app',
-			appNote: 'Recommended: installs and updates by itself.',
-			hand: 'By hand',
-			handNote: 'No programs, straight from the zip.',
+			appNote: 'The most used: installs and updates by itself.',
+			wago: 'With the Wago app',
+			wagoNote: 'Just as easy, and it updates by itself too.',
+			hand: 'By hand, with the zip',
+			handNote: 'No programs: you download it from this site.',
 			appSteps: [
-				['download', 'Get the app', 'Install the CurseForge app and pick World of Warcraft when it opens.'],
+				['download', 'Get the app', 'Install the CurseForge app and pick World of Warcraft when it opens.', 'https://www.curseforge.com/download/app'],
 				['pick', 'Pick your version', 'At the top, switch to your game version: WoW Forever, MoP Classic, Retail…'],
 				['search', 'Search the addon', 'Type its name and click Install. Done.'],
 				['play', 'Log in', 'If the game was open, log out and back in. The app keeps it updated.'],
 			],
+			wagoSteps: [
+				['download', 'Get the app', 'Install Wago App, free for Windows, macOS and Linux.', 'https://addons.wago.io/app'],
+				['pick', 'Pick your version', 'At the top, switch to your game version: WoW Forever, MoP Classic, Retail…'],
+				['search', 'Search the addon', 'Type its name in the search box and install it.'],
+				['play', 'Log in', 'If the game was open, log out and back in. The app keeps it updated.'],
+			],
 			handSteps: [
-				['download', 'Download the zip', "From the addon's CurseForge page, Files tab, or its GitHub release."],
+				['download', 'Download the zip', 'It is in the guide of each addon, under “Download the zip”. Always the latest version.', '/addons/'],
 				['zip', 'Extract it', "You get a folder with the addon's name."],
 				['folder', 'Move it to AddOns', 'Into the folder of your game version (find it right below).'],
 				['play', 'Log in', 'On the character screen, click AddOns and check it is enabled.'],
@@ -79,8 +97,8 @@ const T = es
 				["It's for another game version", 'Each addon only loads in its versions. They are listed under the title of its guide.'],
 				['You just updated it', 'Log out and back in instead of /reload, so the game reads the new files.'],
 			],
-			help: "Still stuck? Post on the addon's CurseForge page with your game version, client language and the error text.",
-			back: 'Back to the library',
+			help: ['Still stuck? Tell us on ', " or in the form at the end of the addon's guide, with your game version, client language and the error text."],
+			back: 'See all the addons',
 		};
 
 const FOLDERS = [
@@ -91,6 +109,7 @@ const FOLDERS = [
 ];
 const methods = [
 	{ id: 'app', title: T.app, note: T.appNote, steps: T.appSteps },
+	{ id: 'wago', title: T.wago, note: T.wagoNote, steps: T.wagoSteps },
 	{ id: 'hand', title: T.hand, note: T.handNote, steps: T.handSteps },
 ];
 ---
@@ -112,7 +131,7 @@ const methods = [
 			<section class="ig-panel" role="tabpanel" id={`panel-${m.id}`} aria-labelledby={`tab-${m.id}`} data-panel={m.id} data-active={i === 0 ? '' : undefined}>
 				<h2 class="ig-nojs-title">{m.title}</h2>
 				<ol class="ig-steps">
-					{m.steps.map(([icon, title, text], n) => (
+					{m.steps.map(([icon, title, text, url], n) => (
 						<li style={`--n:${n}`}>
 							<span class="ig-node" aria-hidden="true">
 								<svg viewBox="0 0 24 24">
@@ -122,7 +141,7 @@ const methods = [
 							<span class="ig-num" aria-hidden="true">
 								{String(n + 1).padStart(2, '0')}
 							</span>
-							<h3>{title}</h3>
+							<h3>{url ? <a href={url} rel={url.startsWith('http') ? 'noopener' : undefined}>{title}</a> : title}</h3>
 							<p>{text}</p>
 						</li>
 					))}
@@ -174,7 +193,7 @@ const methods = [
 				))
 			}
 		</div>
-		<p class="ig-help">{T.help}</p>
+		<p class="ig-help">{T.help[0]}<a href={DISCORD} rel="noopener">Discord</a>{T.help[1]}</p>
 		<a class="btn btn-gold" href={es ? '/es/addons/' : '/addons/'}>{T.back}</a>
 	</section>
 </div>
@@ -238,15 +257,15 @@ const methods = [
 		margin: 0 0 0.6rem;
 		font-family: var(--display);
 		font-weight: 400;
-		font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+		font-size: var(--sl-text-h2);
 		line-height: 1.05;
-		color: #f1e6ff;
+		color: #fff;
 	}
 
-	/* method tabs: two big choices */
+	/* method tabs: three big choices */
 	.ig-methods {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 0.5rem;
 		padding: 0.5rem;
 		margin-bottom: -3rem;
@@ -358,13 +377,19 @@ const methods = [
 		margin-top: 1.3rem;
 		font-size: 0.8rem;
 		font-weight: 800;
-		letter-spacing: 0.08em;
 		color: var(--arcane);
 	}
 	.ig-steps h3 {
 		margin: 0.2rem 0 0.4rem;
 		font-size: 1.15rem;
 		font-weight: 700;
+		color: #fff;
+	}
+	.ig :is(h3, .ig-help) a {
+		color: var(--gold);
+		text-underline-offset: 0.25em;
+	}
+	.ig :is(h3, .ig-help) a:hover {
 		color: #fff;
 	}
 	.ig-steps p {

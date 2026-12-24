@@ -7,7 +7,6 @@ import { load, merge, parse, save, type Game, type Result } from '../../lib/tict
 
 const AI = 'Azeroth AI';
 const AI_DELAY = 800; // ms the rival "thinks", like AI_DELAY in the addon
-const CURSEFORGE = 'https://www.curseforge.com/wow/addons/azeroth-tic-tac-toe';
 
 const TEXT = {
 	en: {
@@ -21,7 +20,7 @@ const TEXT = {
 		imported: (n: number) => (n ? `${n} games imported.` : 'Nothing new to import.'),
 		errors: { empty: 'Paste the code first.', long: 'That code is too long.', format: 'That is not an Azeroth Tic-Tac-Toe code (it starts with ATT1:).', record: 'The code is damaged: copy it again from the game.' },
 		local: 'Saved in this browser.',
-		cta: 'Play it in game', ctaText: 'Challenge other players for gold, or type /ttt ai to face Azeroth AI.', download: 'Download on CurseForge',
+		cta: 'Play it in game', ctaText: 'Challenge other players for gold, or type /ttt ai to face Azeroth AI.', download: 'Download the addon',
 	},
 	es: {
 		pick: 'Elige bando', horde: 'Horda', alliance: 'Alianza', start: 'Nueva partida', surrender: 'Rendirse',
@@ -34,7 +33,7 @@ const TEXT = {
 		imported: (n: number) => (n ? `${n} partidas importadas.` : 'No hay nada nuevo que importar.'),
 		errors: { empty: 'Pega primero el código.', long: 'El código es demasiado largo.', format: 'Eso no es un código de Azeroth Tic-Tac-Toe (empieza por ATT1:).', record: 'El código está dañado: vuelve a copiarlo en el juego.' },
 		local: 'Guardado en este navegador.',
-		cta: 'Juégalo en el juego', ctaText: 'Reta a otros jugadores apostando oro, o escribe /ttt ai para enfrentarte a Azeroth AI.', download: 'Descargar en CurseForge',
+		cta: 'Juégalo en el juego', ctaText: 'Reta a otros jugadores apostando oro, o escribe /ttt ai para enfrentarte a Azeroth AI.', download: 'Descargar el addon',
 	},
 };
 
@@ -170,13 +169,13 @@ export default function TicTacToe({ lang = 'en' }: { lang?: 'en' | 'es' }) {
 			<aside className="ttt-cta">
 				<h3>{t.cta}</h3>
 				<p>{t.ctaText}</p>
-				<a className="btn btn-gold" href={CURSEFORGE} rel="noopener">{t.download}</a>
+				<a className="btn btn-gold" href={`${lang === 'es' ? '/es' : ''}/addons/azeroth-tic-tac-toe/`}>{t.download}</a>
 			</aside>
 
 			<section className="ttt-history">
 				<h2>{t.history}</h2>
 				<p className="ttt-totals">
-					<b className="w">{count('W')}</b> {t.wins} · <b className="l">{count('L')}</b> {t.losses} · <b>{count('D')}</b> {t.draws}
+					<b className="w">{count('W')}</b> {t.wins}, <b className="l">{count('L')}</b> {t.losses}, <b>{count('D')}</b> {t.draws}
 				</p>
 				{history.length ? (
 					<table>

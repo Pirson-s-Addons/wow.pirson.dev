@@ -1,0 +1,172 @@
+---
+// The top of every page that does something (the tools, the whole atlas): its picture, its name and one line that says
+// what to do there, on the left; what goes with it (the same thing inside the game, copying a place) on the right.
+import { WORDS } from '../lib/words';
+import type { Lang } from '../lib/atlas/i18n';
+import addons from '../data/addons.json';
+import { PAGE_TITLE_ID, href } from '../lib/i18n';
+
+interface Props {
+	lang: Lang;
+	title: string;
+	text?: string; // or the default slot
+	icon?: string;
+	art?: string; // a wide picture of the place, fading in from the right
+	color?: string; // the title's: a class's or an item's
+	addon?: string; // id in addons.json of the addon that does the same inside the game
+}
+// slots: `art` (footage instead of a picture), `meta` and `actions` (before and after the text), `side`
+const { lang, title, text, icon, art, color, addon: id } = Astro.props;
+const addon = id && addons.find((a) => a.id === id);
+---
+
+<header class:list={['th not-content', (art || Astro.slots.has('art')) && 'th-art', !icon && 'th-plain']} style={[art && `--art:url('${art}')`, color && `--q:${color}`].filter(Boolean).join(';') || undefined}>
+	<slot name="art" />
+	{icon && <img class="th-icon" src={icon} alt="" width="64" height="64" />}
+	<div class="th-text">
+		<h1 id={PAGE_TITLE_ID} data-page-title>{title}</h1>
+		<slot name="meta" />
+		{(text || Astro.slots.has('default')) && <p>{text}<slot /></p>}
+		<slot name="actions" />
+	</div>
+	<slot name="side">
+		{addon && (
+			<a class="th-addon" href={href(lang, `addons/${addon.slug}`)}>
+				<img src={`/logos/${addon.id}.webp`} alt="" width="40" height="40" />
+				<span>
+					{WORDS[lang].inGame}
+					<strong>{addon.name}</strong>
+				</span>
+			</a>
+		)}
+	</slot>
+</header>
+
+<style>
+	.th {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		gap: 0.75rem 1.25rem;
+		align-items: center;
+		padding-bottom: 1.25rem;
+		border-bottom: 1px solid var(--line);
+	}
+	.th-plain {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	.th-icon {
+		object-fit: cover;
+		border-radius: 8px;
+		box-shadow: var(--frame);
+	}
+	/* an addon's logo is round and carries its quality, like its card */
+	.th-icon[src^='/logos/'] {
+		align-self: start;
+		width: 96px;
+		height: 96px;
+		border: 3px solid var(--q);
+		border-radius: 50%;
+	}
+	.th h1 {
+		margin: 0;
+		font-size: clamp(2rem, 4vw, 3rem);
+		line-height: 1.05;
+		color: var(--q, #fff);
+		text-wrap: balance;
+	}
+	.th p {
+		max-width: 46rem;
+		margin: 0.35rem 0 0;
+		line-height: 1.55;
+		color: #cfcde0;
+		text-wrap: pretty;
+	}
+	.th p :global(a) {
+		color: var(--gold);
+	}
+	.th p :global(a:hover) {
+		color: #fff;
+	}
+	/* a dungeon or a raid: its loading screen, as when you go in, dark under the words */
+	.th-art {
+		align-items: end;
+		min-height: 18rem;
+		padding: 1.75rem;
+		overflow: hidden;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: 14px;
+	}
+	.th-art::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: linear-gradient(transparent 50%, rgb(8 7 13 / 0.7)), var(--art) center 25% / cover;
+		mask: linear-gradient(90deg, rgb(0 0 0 / 0.3), #000 55%);
+	}
+	.th-addon {
+		display: flex;
+		gap: 0.75rem;
+		align-items: center;
+		padding: 0.55rem 0.9rem 0.55rem 0.6rem;
+		font-size: 0.82rem;
+		line-height: 1.35;
+		color: var(--muted);
+		text-decoration: none;
+		background: #14121c;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+	}
+	.th-addon:hover {
+		border-color: var(--gold);
+	}
+	.th-addon img {
+		border-radius: 50%;
+	}
+	.th-addon strong {
+		display: block;
+		font-size: 0.98rem;
+		color: #fff;
+	}
+	@media (max-width: 60rem) {
+		.th {
+			grid-template-columns: auto minmax(0, 1fr);
+		}
+		.th-plain {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.th > :global(:last-child:not(.th-text)) {
+			grid-column: 1 / -1;
+			justify-self: start;
+		}
+		/* the picture on top, the words under it */
+		.th-art {
+			padding: 10rem 1.25rem 1.25rem;
+		}
+		.th-art::before {
+			inset: 0 0 auto;
+			height: 12rem;
+			mask: linear-gradient(#000 40%, transparent);
+		}
+	}
+	@media (max-width: 36rem) {
+		.th-icon,
+		.th-icon[src^='/logos/'] {
+			width: 48px;
+			height: 48px;
+		}
+		.th-text {
+			display: contents;
+		}
+		.th-text > :global(:not(h1)) {
+			grid-column: 1 / -1;
+			margin: 0;
+		}
+		.th > .th-addon {
+			justify-self: stretch !important;
+		}
+	}
+</style>

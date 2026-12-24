@@ -1,0 +1,49 @@
+---
+// /tools/talents/<class>/ and /tools/rotations/<class>/: the same page with a different tool, one a class so each
+// carries only its own data. The class bar goes to the same tool of another class.
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { CLASS_KEYS } from '../../lib/atlas/i18n';
+import { href } from '../../lib/i18n';
+import { classData, classes, slugOf, type Lang } from '../../lib/rotations/data';
+import Rotations from './Rotations.tsx';
+import Talents from './Talents.tsx';
+import './rotations.css';
+
+interface Props {
+	lang: Lang;
+	tool: string;
+	slug: string;
+}
+const { lang, tool, slug } = Astro.props;
+const data = classData(CLASS_KEYS.find((c) => slugOf(c) === slug)!, lang);
+const es = lang === 'es';
+const specs = new Intl.ListFormat(lang).format(data.specs.map((s) => s.name));
+const builds = data.specs.flatMap((s) => s.builds).length;
+const [title, tagline, description] =
+	tool === 'talents'
+		? es
+			? [`Talentos de ${data.name}`, 'Reparte tus 51 puntos y mira cómo cambia tu rotación.', `Calculadora de talentos de ${data.name} para WoW Forever: ${specs}, con ${builds} builds de mazmorra, banda y JcJ punto a punto, y la rotación de cada una.`]
+			: [`${data.name} talents`, 'Spend your 51 points and watch your rotation change.', `${data.name} talent calculator for WoW Forever: ${specs}, with ${builds} dungeon, raid and PvP builds point by point, and the rotation of each one.`]
+		: es
+			? [`Rotación de ${data.name}`, 'Qué hechizo toca y por qué. Apréndela y ponte a prueba.', `La rotación de ${data.name} en WoW Forever, hechizo a hechizo: ${specs}. Con entrenador, barras de acción y un editor para la tuya.`]
+			: [`${data.name} rotation`, 'Which spell comes next and why. Learn it, then test yourself.', `The ${data.name} rotation in WoW Forever, spell by spell: ${specs}. With a trainer, action bars and an editor for your own.`];
+---
+
+<StarlightPage frontmatter={{ title, description, template: 'splash', hero: { title, tagline } }}>
+	<div class="not-content rg" style={`--cls:${data.color}`}>
+		<nav class="icon-bar" aria-label={es ? 'Clases' : 'Classes'}>
+			{classes(lang).map((c) => (
+				<a href={href(lang, `tools/${tool}/${c.slug}`)} style={`--cls:${c.color}`} aria-current={c.slug === slug ? 'page' : undefined}>
+					<img src={c.icon} alt="" width="40" height="40" />
+					<span>{c.name}</span>
+				</a>
+			))}
+		</nav>
+		{tool === 'talents' ? <Talents lang={lang} data={data} client:load /> : <Rotations lang={lang} data={data} client:load />}
+	</div>
+	<script>
+		// phones: the bar scrolls sideways, and this class may be off its edge
+		const on = document.querySelector<HTMLElement>('.icon-bar [aria-current]')!;
+		on.parentElement!.scrollLeft = on.offsetLeft - (on.parentElement!.clientWidth - on.offsetWidth) / 2;
+	</script>
+</StarlightPage>

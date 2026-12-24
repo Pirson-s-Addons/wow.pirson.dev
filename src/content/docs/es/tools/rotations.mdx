@@ -1,15 +1,15 @@
 ---
 title: Rotaciones
-description: "Las rotaciones de cada clase y rama de talentos de WoW Forever, hechizo a hechizo, y un editor para montar la tuya y llevarla al juego con un código de Rotation Guide."
+description: "La rotación de cada clase y rama de talentos de WoW Forever, hechizo a hechizo, con un muñeco que te pregunta qué toca y un editor para llevar la tuya al juego."
 template: splash
 prev: false
 next: false
 lastUpdated: false
 hero:
   title: Aprende tu rotación
-  tagline: "Elige tu clase y tu rama: ves qué hechizo va antes y cuándo. Cámbiala a tu gusto y llévatela al juego con un código."
+  tagline: "Elige tu clase: mira qué hechizo va antes y por qué, practica con el muñeco y llévate la tuya al juego."
 ---
 
-import RotationEditor from '../../../../components/tools/RotationEditor.tsx';
+import ClassCards from '../../../../components/tools/ClassCards.astro';
 
-<div class="not-content"><RotationEditor lang="es" client:load /></div>
+<ClassCards tool="rotations" />

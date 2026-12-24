@@ -1,0 +1,67 @@
+---
+// The footer of every page: the site's places, help and disclaimer, the reading-progress experience bar, and the
+// analytics with their consent. The atlas passes its sections in its own language.
+import addons from '../data/addons.json';
+import { T3, type Lang } from '../lib/atlas/i18n';
+import { CURSEFORGE, DISCORD, WAGO, atlasPlaces, href, type Place } from '../lib/i18n';
+import { tools } from '../lib/tools';
+import { WORDS } from '../lib/words';
+import Tracker from './Tracker.astro';
+
+interface Props {
+	lang: Lang;
+	atlas?: Place[];
+}
+const { lang, atlas = atlasPlaces(lang) } = Astro.props;
+const w = WORDS[lang];
+const columns: { title: string; links: Place[] }[] = [
+	{ title: 'WoW Forever', links: atlas },
+	{ title: T3[lang].tools, links: tools(lang).map((k) => ({ label: k.name, url: k.url })) },
+	{ title: w.topAddons, links: [...addons.slice(0, 6).map((a) => ({ label: a.name, url: href(lang, `addons/${a.slug}`) })), { label: w.seeAll, url: href(lang, 'addons') }] },
+	{
+		title: w.help,
+		links: [
+			{ label: w.install, url: href(lang, 'install') },
+			{ label: 'Blog', url: href(lang, 'blog') },
+			{ label: w.discord, url: DISCORD },
+			{ label: 'CurseForge', url: CURSEFORGE },
+			{ label: 'Wago', url: WAGO },
+			{ label: 'GitHub', url: 'https://github.com/Pirson-s-Addons' },
+			{ label: w.privacy, url: href(lang, 'privacy') },
+		],
+	},
+];
+---
+
+<footer class="site-foot not-content">
+	{
+		columns.map((c, i) => (
+			<nav aria-label={c.title}>
+				<p class="site-foot-head">{c.title}</p>
+				<ul>
+					{c.links.map((k) => <li><a href={k.url} rel={k.url.startsWith('http') ? 'noopener' : undefined}>{k.label}</a></li>)}
+					{i === 3 && <li><a href="#" data-consent-open>{w.cookies}</a></li>}
+				</ul>
+			</nav>
+		))
+	}
+	<div class="site-foot-brand">
+		<p class="site-foot-name" translate="no">Pirson's Addons</p>
+		<p>{w.fan}</p>
+	</div>
+</footer>
+
+<div class="xp-bar" aria-hidden="true"><span data-xp></span></div>
+
+<Tracker lang={lang} />
+
+<script>
+	const fill = document.querySelector<HTMLElement>('[data-xp]')!;
+	const update = () => {
+		const max = document.documentElement.scrollHeight - innerHeight;
+		fill.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
+	};
+	addEventListener('scroll', update, { passive: true });
+	addEventListener('resize', update);
+	update();
+</script>

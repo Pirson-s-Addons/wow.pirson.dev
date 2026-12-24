@@ -1,24 +1,22 @@
 ---
-// A grid of Journal cards (the addon's DungeonList/Raids/Events cards): the art in the Journal frame, the
-// name, levels or players, and the quest count. Every grid filters by faction; the dungeons' grid also by kind
+// A grid of cards (the addon's DungeonList/Raids/Events cards): the place's art, its
+// name, levels, players or dates, and the quest count. Every grid filters by faction; the dungeons' grid also by kind
 // (classic, Forever's new ones, raids: the raids sit in it too).
 import { wow, LANG, T2, type Lang } from '../../lib/atlas/i18n';
 import { addon, isOpen, dungeonName, raidName, eventName, eventQuests, href, L } from '../../lib/atlas/data';
-import { art, eventArt, icon } from '../../lib/atlas/view';
+import Factions from './Factions.astro';
+import { art, eventIcon, eventWhen, icon, levelWord, upcomingRaid } from '../../lib/atlas/view';
 
 interface Props {
 	lang: Lang;
 	kind: 'dungeons' | 'raids' | 'events';
-	title?: string;
-	headingLevel?: 1 | 2;
+	title?: string; // over the grid, when the page has more than this one
 	first?: boolean; // the page's first image: high priority
 }
-const { lang, kind, title, headingLevel = 2, first } = Astro.props;
-const H = headingLevel === 1 ? 'h1' : 'h2';
-const levelWord = wow(L(lang, 'LEVEL')).replace(/\s*[:：]\s*$/, '');
+const { lang, kind, title, first } = Astro.props;
 const quests = (n: number) => `${L(lang, 'TAB_QUESTS')}: ${n}`;
 const date = (d: string) => new Intl.DateTimeFormat(LANG[lang].html, { dateStyle: 'long' }).format(new Date(`${d}T12:00:00Z`));
-type Card = { href: string; name: string; img: string; info: string; isNew?: boolean; prog?: string; lock?: boolean; faction?: string; forever?: boolean; raid?: boolean };
+type Card = { href?: string; name: string; img: string; info: string; isNew?: boolean; prog?: string; lock?: boolean; faction?: string; forever?: boolean; raid?: boolean };
 const raidCards = (): Card[] => addon.Raids.map((r) => ({ href: href(lang, { kind: 'raid', r }), name: raidName(lang, r), img: art(r.key), info: wow(L(lang, 'RAID_PLAYERS'), r.size), isNew: r.isForever, prog: isOpen(r) ? T2[lang].open : r.unlock ? date(r.unlock) : L(lang, 'RAID_TBA'), lock: !isOpen(r), forever: r.isForever, raid: true }));
 // an event belongs to one side when every quest of it does
 const side = (ids: number[]) => {
@@ -29,49 +27,48 @@ const cards: Card[] =
 	kind === 'dungeons'
 		? [...addon.Dungeons]
 				.sort((a, b) => a.minLevel - b.minLevel || a.maxLevel - b.maxLevel)
-				.map((d): Card => ({ href: href(lang, { kind: 'dungeon', d }), name: dungeonName(lang, d), img: art(d.key), info: `${levelWord} ${d.minLevel}–${d.maxLevel}`, isNew: d.isForever, prog: quests(d.quests.length), faction: d.faction, forever: d.isForever }))
+				.map((d): Card => ({ href: href(lang, { kind: 'dungeon', d }), name: dungeonName(lang, d), img: art(d.key), info: `${levelWord(lang)} ${d.minLevel}–${d.maxLevel}`, isNew: d.isForever, prog: quests(d.quests.length), faction: d.faction, forever: d.isForever }))
 				.concat(raidCards())
 		: kind === 'raids'
-			? raidCards()
-			: addon.EventList.filter((e) => eventQuests(e).length).map((e) => ({ href: href(lang, { kind: 'event', e }), name: eventName(lang, e), img: eventArt(e.key), info: '', prog: quests(eventQuests(e).length), faction: side(eventQuests(e)) }));
+			? raidCards().concat(addon.Upcoming.flatMap((u, i) => u.raids.map((x): Card => ({ name: upcomingRaid(lang, x), img: art(String(i % 2)), /* no picture of their own yet: a continent's, one a season */ info: L(lang, `RAID_SEASON_${u.season}`), lock: true }))))
+			: addon.EventList.filter((e) => eventQuests(e).length).sort((a, b) => eventWhen(lang, a).at - eventWhen(lang, b).at).map((e) => ({ href: href(lang, { kind: 'event', e }), name: eventName(lang, e), img: eventIcon(e), info: eventWhen(lang, e).text, prog: quests(eventQuests(e).length), faction: side(eventQuests(e)) }));
 ---
 
-<section class="panel-box" id={kind} data-grid>
-	<H class="panel-title">{title ?? (kind === 'events' ? T2[lang].events : L(lang, kind === 'dungeons' ? 'TAB_DUNGEONS' : 'TAB_RAIDS'))}</H>
-	<div class="filters">
+<section class="grid" id={kind} data-grid>
+	{title && <h2 class="at-h">{title}</h2>}
+	{kind !== 'raids' && <div class="filters">
 		{
 			kind === 'dungeons' && (
 				<>
 				<button type="button" class="round" data-filter="kind:all" aria-pressed="true"><img src="/atlas/art/logo_dqa.webp" alt="" width="32" height="32" />{L(lang, 'KIND_ALL')}</button>
 				<button type="button" class="round" data-filter="kind:classic" aria-pressed="false"><img src={icon('inv_misc_book_09', 'large')} alt="" width="32" height="32" />{L(lang, 'KIND_CLASSIC')}</button>
-				<button type="button" class="round" data-filter="kind:forever" aria-pressed="false"><img src={art('THANES')} alt="" width="32" height="32" />{L(lang, 'KIND_FOREVER')}</button>
+				<button type="button" class="round" data-filter="kind:forever" aria-pressed="false"><img src={art('THANES', '-icon')} alt="" width="32" height="32" />{L(lang, 'KIND_FOREVER')}</button>
 				<button type="button" class="round" data-filter="kind:raids" aria-pressed="false"><img src={icon('inv_misc_head_dragon_01', 'large')} alt="" width="32" height="32" />{L(lang, 'TAB_RAIDS')}</button>
 				<span class="sep" />
 				</>
 			)
 		}
-		<div class="toggle" role="group" aria-label={L(lang, 'FACTION_ALL')}>
-			<button type="button" class="both" data-filter="faction:Both" aria-pressed="true"><span><i /><i /></span>{L(lang, 'FACTION_ALL')}</button>
-			<button type="button" class="alliance" data-filter="faction:Alliance" aria-pressed="false"><span><i /></span>{L(lang, 'FACTION_ALLIANCE')}</button>
-			<button type="button" class="horde" data-filter="faction:Horde" aria-pressed="false"><span><i /></span>{L(lang, 'FACTION_HORDE')}</button>
-		</div>
-	</div>
+		{kind !== 'raids' && <Factions lang={lang} />}
+	</div>}
 	<ul class="cards">
 		{
-			cards.map((c, i) => (
+			cards.map((c, i) => {
+				const Tag = c.href ? 'a' : 'div';
+				return (
 				<li data-faction={c.faction} data-forever={c.forever ? 'true' : 'false'} data-kind={c.raid ? 'raid' : undefined}>
-					<a class="card" href={c.href}>
-						<img src={c.img} alt="" width="224" height="118" loading={first && i < 6 ? undefined : 'lazy'} fetchpriority={first && i === 0 ? 'high' : undefined} />
+					<Tag class:list={['card', c.lock && 'shut', kind === 'events' && 'plain']} href={c.href}>
+						<img src={c.img} alt="" width="512" height="256" loading={first && i < 6 ? undefined : 'lazy'} fetchpriority={first && i === 0 ? 'high' : undefined} />
 						<span class="name">{c.name}</span>
 						<span class="info">
-							{c.info}
-							{c.isNew && <span class="new">{L(lang, 'NEW_TAG')}</span>}
+							{c.info && <b>{c.info}</b>}
+							{c.prog && <span>{c.prog}</span>}
 						</span>
-						{c.prog && <span class="prog">{c.prog}</span>}
+						{c.isNew && <span class="new">{L(lang, 'NEW_TAG')}</span>}
 						{c.lock && <span class="lock" />}
-					</a>
+					</Tag>
 				</li>
-			))
+				);
+			})
 		}
 	</ul>
 </section>

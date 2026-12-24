@@ -5,7 +5,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 const es = Astro.props.lang === 'es';
 ---
 
-<StarlightPage frontmatter={{ title: es ? 'Privacidad' : 'Privacy', description: es ? 'Qué datos guarda wow.pirson.dev y para qué.' : 'What data wow.pirson.dev keeps and why.' }}>
+<StarlightPage frontmatter={{ tableOfContents: false, title: es ? 'Privacidad' : 'Privacy', description: es ? 'Qué datos guarda wow.pirson.dev y para qué.' : 'What data wow.pirson.dev keeps and why.' }}>
 	{
 		es ? (
 			<>

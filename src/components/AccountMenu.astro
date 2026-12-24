@@ -1,19 +1,23 @@
 ---
 // Header account control. Pages are static, so the session is asked for in the browser: signed out it is a
 // "Sign in" button, signed in the user's picture and "Profile" opening a menu. Hidden until it knows which.
-const es = Astro.props.lang === 'es';
+import type { Lang } from '../lib/atlas/i18n';
+import { WORDS } from '../lib/words';
+
+const { lang } = Astro.props as { lang: Lang };
+const es = lang === 'es';
 const p = es ? '/es' : '';
 ---
 
 <div class="acct" data-acct>
 	<a class="acct-in" href={`${p}/login/`} data-acct-out>
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z" /></svg>
-		<span>{es ? 'Entrar' : 'Sign in'}</span>
+		<span>{WORDS[lang].signIn}</span>
 	</a>
 	<details class="acct-menu" data-acct-user hidden>
 		<summary aria-label={es ? 'Tu perfil' : 'Your profile'}>
 			<span class="acct-avatar" data-acct-avatar></span>
-			<span class="acct-label">{es ? 'Perfil' : 'Profile'}</span>
+			<span class="acct-label">{WORDS[lang].profile}</span>
 			<svg class="acct-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
 		</summary>
 		<div class="acct-pop">
@@ -88,9 +92,6 @@ const p = es ? '/es' : '';
 		position: relative;
 		display: flex;
 		align-items: center;
-	}
-	.acct [hidden] {
-		display: none;
 	}
 	.acct:not([data-ready]) {
 		visibility: hidden;

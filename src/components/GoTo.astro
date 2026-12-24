@@ -1,0 +1,315 @@
+---
+// "Go to…": the way to any place of the site from any page. A button (also Ctrl+K and /) opens a dialog with the map of
+// the site; typing searches everything: dungeons, bosses, quests, items, zones, tools, addons and, once built, the text
+// of the guides and the blog (Pagefind). Also asks the browser to fetch a page when the pointer rests on its link.
+import type { Lang } from '../lib/atlas/i18n';
+import { T2, T3, LANG } from '../lib/atlas/i18n';
+import { type Place } from '../lib/i18n';
+
+interface Props {
+	lang: Lang;
+	groups: { title: string; places: Place[] }[];
+}
+const { lang, groups } = Astro.props;
+const t = T3[lang];
+const action = `${lang === 'en' ? '' : `/${lang}`}/${LANG[lang].sections.search}/`;
+const prefetch = { prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: ['/api/*', '/admin/*', '/*account*', '/*login*', '/*register*', '/*password*'] } }] }, eagerness: 'moderate' }] };
+---
+
+<button type="button" class="goto-open" commandfor="goto" command="show-modal" aria-keyshortcuts="Control+K Meta+K /">
+	<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13Zm4.700 11.200L20 20" /></svg>
+	<span>{t.goTo}</span>
+	<kbd aria-hidden="true">Ctrl K</kbd>
+</button>
+<dialog id="goto" class="goto not-content" closedby="any" aria-label={t.goTo} data-index={`/atlas/search-${lang}.json`} data-none={T2[lang].searchNone} data-guides={t.guides}>
+	<form role="search" action={action}>
+		<input type="search" name="q" placeholder={t.goHint} aria-label={t.goTo} autocomplete="off" autofocus />
+		<button type="button" commandfor="goto" command="close" aria-label={t.close}>✕</button>
+	</form>
+	<p class="goto-none" role="status"></p>
+	<ul class="goto-found"></ul>
+	<nav class="goto-map" aria-label={t.menu}>
+		{
+			groups.map((g) => (
+				<div>
+					<h2>{g.title}</h2>
+					<ul>{g.places.map((p) => <li><a href={p.url} rel={p.url.startsWith('http') ? 'noopener' : undefined}>{p.label}</a></li>)}</ul>
+				</div>
+			))
+		}
+	</nav>
+</dialog>
+<script type="speculationrules" is:inline set:html={JSON.stringify(prefetch)} />
+
+<script>
+	import { find, picture, QUALITY, unpack, type Row } from '../lib/find';
+	const box = document.querySelector<HTMLDialogElement>('#goto')!;
+	const input = box.querySelector('input')!;
+	const list = box.querySelector('.goto-found')!;
+	const none = box.querySelector('.goto-none')!;
+	const map = box.querySelector<HTMLElement>('.goto-map')!;
+	let rows: Promise<Row[]> | undefined;
+	const load = () => (rows ??= fetch(box.dataset.index!).then((r) => (r.ok ? r.json() : Promise.reject(r))).then(unpack).catch(() => ((rows = undefined), [])));
+	// the guides and the blog, only on the built site: there is no index while developing
+	type Guide = { url: string; meta: { title: string } };
+	let guides: Promise<{ search: (q: string) => Promise<{ results: { data: () => Promise<Guide> }[] }> } | null> | undefined;
+	const pagefind = '/pagefind/pagefind.js';
+	const texts = async (q: string) => {
+		if (import.meta.env.DEV) return [];
+		const p = await (guides ??= import(/* @vite-ignore */ pagefind).catch(() => null));
+		return p ? Promise.all((await p.search(q)).results.slice(0, 5).map((r) => r.data())) : [];
+	};
+
+	const row = (href: string, name: string, type: string, img?: string, color?: string) => {
+		const li = document.createElement('li');
+		const a = Object.assign(document.createElement('a'), { href });
+		if (img) a.append(Object.assign(document.createElement('img'), { src: img, alt: '', width: 32, height: 32, loading: 'lazy' }));
+		const b = Object.assign(document.createElement('b'), { textContent: name });
+		if (color) b.style.color = color;
+		a.append(b, Object.assign(document.createElement('small'), { textContent: type }));
+		li.append(a);
+		return li;
+	};
+	let asked = 0;
+	const show = async () => {
+		const q = input.value.trim();
+		const turn = ++asked;
+		map.hidden = !!q;
+		if (!q) return list.replaceChildren(), void (none.textContent = '');
+		const [all, read] = await Promise.all([load(), texts(q).catch(() => [])]);
+		if (turn !== asked) return; // something else was typed meanwhile
+		const found = find(all, q, 24);
+		list.replaceChildren(
+			...found.map((r) => row(r.url, r.name, String(r.note ?? ''), picture(r), r.type === 'i' ? QUALITY[r.q ?? 1] : undefined)),
+			...read.map((g) => row(g.url, g.meta.title, box.dataset.guides!)),
+		);
+		none.textContent = list.childElementCount ? '' : box.dataset.none!;
+	};
+	input.addEventListener('input', show);
+	const open = () => {
+		if (!box.open) box.showModal();
+		load();
+	};
+	for (const b of document.querySelectorAll<HTMLElement>('[commandfor="goto"]')) {
+		if (b.getAttribute('command') === 'close') b.addEventListener('click', () => box.close());
+		else b.addEventListener('click', open);
+	}
+	addEventListener('keydown', (e) => {
+		const typing = (e.target as Element).closest?.('input, textarea, select, [contenteditable]');
+		if (!((e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey))) return;
+		if (!box.open && document.querySelector('dialog[open]')) return; // another dialog has the page
+		e.preventDefault();
+		open();
+		input.select();
+	});
+	// Enter goes to the first result; the arrows walk the links
+	box.querySelector('form')!.addEventListener('submit', (e) => {
+		const first = list.querySelector('a');
+		if (!first) return;
+		e.preventDefault();
+		first.click();
+	});
+	box.addEventListener('keydown', (e) => {
+		if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+		const all = [input, ...box.querySelectorAll<HTMLElement>('a')].filter((x) => x.checkVisibility());
+		const n = all.indexOf(document.activeElement as HTMLElement);
+		e.preventDefault();
+		all[(n + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length].focus();
+	});
+	// where closedby="any" is missing: a click on the backdrop closes it
+	if (!('closedBy' in HTMLDialogElement.prototype)) box.addEventListener('click', (e) => e.target === box && box.close());
+	// the link of this very page (#something) must not leave the dialog over it
+	box.addEventListener('click', (e) => (e.target as Element).closest('a') && box.close());
+</script>
+
+<style is:global>
+	.goto-open {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		min-width: 0;
+		height: 2.5rem;
+		padding: 0 0.6rem 0 0.8rem;
+		font: 500 0.92rem var(--sl-font, system-ui);
+		color: #cfcbdc;
+		background: rgb(255 255 255 / 0.05);
+		border: 1px solid rgb(255 255 255 / 0.2);
+		border-radius: 10px;
+		cursor: pointer;
+	}
+	header.header .goto-open {
+		width: clamp(2.75rem, 24vw, 22rem);
+	}
+	.goto-open:hover {
+		color: #fff;
+		border-color: var(--gold);
+	}
+	.goto-open span {
+		flex: 1;
+		overflow: hidden;
+		text-align: start;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.goto-open svg {
+		flex: none;
+		width: 1.15rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+	.goto-open kbd {
+		padding: 0.1rem 0.4rem;
+		font: 0.75rem var(--sl-font, system-ui);
+		color: #b3afc4;
+		background: rgb(255 255 255 / 0.08);
+		border: 0;
+		border-radius: 5px;
+	}
+	.goto {
+		box-sizing: border-box;
+		width: min(52rem, 100% - 1.5rem);
+		max-height: min(44rem, 100dvh - 1.5rem);
+		margin: max(0.75rem, 8dvh) auto auto;
+		padding: 0;
+		overflow: auto;
+		overscroll-behavior: contain;
+		font: 400 1rem/1.4 var(--sl-font, system-ui);
+		color: #ecebf3;
+		background: #14111d;
+		border: 1px solid #5a4d74;
+		border-radius: 14px;
+		box-shadow: 0 30px 80px rgb(0 0 0 / 0.7);
+	}
+	.goto::backdrop {
+		overflow: hidden;
+		overscroll-behavior: contain;
+		background: rgb(4 4 8 / 0.7);
+	}
+	.goto form {
+		position: sticky;
+		z-index: 1;
+		top: 0;
+		display: flex;
+		gap: 0.5rem;
+		padding: 0.8rem;
+		background: #14111d;
+		border-bottom: 1px solid #2f2940;
+	}
+	.goto input {
+		flex: 1;
+		min-width: 0;
+		height: 2.9rem;
+		padding: 0 0.9rem;
+		font: 500 1.05rem var(--sl-font, system-ui);
+		color: #fff;
+		background: #0b0911;
+		border: 1px solid #5a4d74;
+		border-radius: 9px;
+	}
+	.goto input::placeholder {
+		color: #a29db5;
+	}
+	.goto form button {
+		width: 2.9rem;
+		font: 1.05rem system-ui;
+		color: #cfcbdc;
+		background: none;
+		border: 1px solid #2f2940;
+		border-radius: 9px;
+		cursor: pointer;
+	}
+	.goto :is(input, button, a):focus-visible {
+		outline: 2px solid var(--gold);
+		outline-offset: -1px;
+	}
+	.goto ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.goto li {
+		margin: 0;
+	}
+	.goto a {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		min-height: 2.5rem;
+		padding: 0.25rem 0.7rem;
+		color: #ecebf3;
+		text-decoration: none;
+		border-radius: 8px;
+	}
+	.goto a:is(:hover, :focus-visible) {
+		background: rgb(196 127 243 / 0.17);
+	}
+	.goto-found:not(:empty),
+	.goto-none:not(:empty) {
+		padding: 0.6rem !important;
+	}
+	.goto-none {
+		margin: 0;
+		text-align: center;
+		color: #b3afc4;
+	}
+	.goto-found img {
+		flex: none;
+		width: 32px;
+		height: 32px;
+		object-fit: cover;
+		border-radius: 6px;
+	}
+	.goto-found b {
+		font-weight: 600;
+	}
+	.goto-found small {
+		margin-left: auto;
+		font-size: 0.82rem;
+		text-align: end;
+		color: #b3afc4;
+	}
+	.goto-map {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+		gap: 1rem;
+		padding: 1rem 0.8rem 1.2rem;
+	}
+	.goto-map h2 {
+		margin: 0 0 0.3rem;
+		padding: 0 0.7rem;
+		font: 700 0.82rem var(--sl-font, system-ui);
+		color: var(--gold);
+	}
+	@media (hover: none), (max-width: 50rem) {
+		.goto-open kbd {
+			display: none;
+		}
+	}
+	/* a phone's header: the magnifier alone, the site's name needs the room */
+	@media (max-width: 36rem) {
+		header.header .goto-open {
+			justify-content: center;
+			width: 2.75rem;
+			height: 2.75rem;
+			padding: 0;
+		}
+		header.header .goto-open span {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			clip-path: inset(50%);
+		}
+	}
+	@media (max-width: 40rem) {
+		.goto-map {
+			grid-template-columns: 1fr 1fr;
+			gap: 1rem 0.25rem;
+		}
+		.goto-map a {
+			padding-inline: 0.5rem;
+			font-size: 0.95rem;
+		}
+	}
+</style>

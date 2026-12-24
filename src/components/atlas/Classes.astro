@@ -1,0 +1,27 @@
+---
+// The nine classes: a card each, to its quests and sets.
+import { className, CLASS_COLOR, CLASS_KEYS, T3, TODO, type Lang } from '../../lib/atlas/i18n';
+import { classQuests, href, L } from '../../lib/atlas/data';
+import { classIcon, sectionIcon } from '../../lib/atlas/view';
+import PageHead from '../PageHead.astro';
+
+const { lang } = Astro.props as { lang: Lang };
+const all = [...CLASS_KEYS].sort((a, b) => className(lang, a).localeCompare(className(lang, b), lang === 'tw' ? 'zh-TW' : lang));
+---
+
+<PageHead lang={lang} title={T3[lang].classes} text={TODO[lang].classes} icon={sectionIcon('classes')} addon="dq" />
+<div class="grid">
+	<ul class="tiles">
+		{
+			all.map((cls) => (
+				<li>
+					<a class="tile" href={href(lang, { kind: 'class', cls })} style={`--c:${CLASS_COLOR[cls]}`}>
+						<img src={classIcon(cls)} alt="" width="56" height="56" />
+						<strong>{className(lang, cls)}</strong>
+						<small>{`${L(lang, 'TAB_QUESTS')}: ${classQuests[cls].length}`}</small>
+					</a>
+				</li>
+			))
+		}
+	</ul>
+</div>

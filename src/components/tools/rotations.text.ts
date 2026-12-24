@@ -1,0 +1,118 @@
+// Words of the talent calculator and the rotations. %s, in order, are what `fmt` fills in.
+export const fmt = (s: string, ...a: (string | number)[]) => a.reduce<string>((t, v) => t.replace('%s', String(v)), s);
+
+const en = {
+	// builds
+	builds: 'Rotation Guide builds', mine: 'My builds', build: 'Talent build', yours: 'Your build', trees: 'Talent trees',
+	points: 'Points: %s', free: 'left: %s', level: 'Level %s', levels: 'Levels %s–%s', levelText: 'Level %s, points spent: %s',
+	levelHelp: 'Drag to see the tree at each level', play: 'Watch it grow', pause: 'Pause', myLevel: 'My level (%s)', end: 'Full build',
+	undo: 'Undo', reset: 'Empty', changed: 'Points moved from “%s”: %s.', restore: 'Go back to it', unfinished: 'Points this build leaves up to you: %s.',
+	// a talent
+	rank: 'Rank %s of %s', noText: 'The game’s text for this talent could not be read.', add: 'Add a point', remove: 'Take a point away',
+	hintMouse: 'Click: add. Right click: take away.', hintKeys: 'Arrows to move, Enter to add, − to take away.',
+	lockMax: 'At its maximum.', lockPoints: 'You have no points left.', lockRow: 'Points still needed in %s: %s.', lockNeed: 'Needs %s at its maximum.', close: 'Close',
+	held: 'It cannot be taken away: other talents need it.',
+	// the way up
+	path: 'What to take at each level', pathHelp: 'One point a level from level 10. Press a step to see the tree at that moment.', empty: 'Spend your first point, or start from a build above.',
+	// the rotation under the trees
+	yourRotation: 'Your rotation with these talents', rotationOf: '%s rotation, adapted to the points you have spent. It counts every spell your trainer teaches up to level 60.',
+	learnIt: 'Practise this rotation', gained: 'New in your rotation: %s', lost: 'Out of your rotation: %s',
+	talent: 'Talent', racial: 'Racial', without: 'Not with these talents', needs: 'Needs %s', needsRank: '%s (%s)',
+	// share
+	share: 'Take it into the game', name: 'Name', save: 'Save in this browser', saved: 'Saved in “My builds”.', deleted: 'Deleted.', del: 'Delete “%s”', delAsk: 'Delete “%s”?', yes: 'Yes', no: 'No',
+	copyLink: 'Copy link', copyChat: 'Copy for the game’s chat', copyWowhead: 'Copy Wowhead link', copied: 'Copied!', copyFail: 'Your browser did not let me copy it.',
+	shareHelp: 'In game, whoever has Rotation Guide sees the chat text as a link that imports the build. You can also paste the Wowhead link in the talent window’s menu → Import a build.',
+	paste: 'Open a build', pastePh: 'Text from the chat, RG: code or Wowhead link', open: 'Open',
+	badBuild: 'That is not a WoW Forever talent build.', otherClass: 'That build is for %s.', goClass: 'Open it there', opened: 'Opened “%s”.', openedPlain: 'Build opened.',
+	// rotations
+	learn: 'Learn', edit: 'Edit', how: 'How it is played', solo: 'When you play alone, the addon uses the %s rotation.',
+	openCalc: 'See the talents', form: 'Form', noForm: 'No form',
+	priority: 'The rotation, in order', priorityHelp: 'Always the first one that is ready and meets its condition. The lit one is the next in the fight above.',
+	before: 'Before the fight', fight: 'In combat, from top to bottom', heals: 'When you are low on health', bars: 'What to put on your action bars', bar1: 'Bar 1: your rotation', barN: 'Bar %s: cooldowns, area, buffs and defensives',
+	// the trainer
+	train: 'Training dummy', explore: 'Explore', quiz: 'Test yourself', you: 'You', foe: 'Enemy', boss: 'Elite or boss', and: '+%s more',
+	near: 'In melee range', far: 'At range', now: 'Now: %s', cast: 'Use it', restart: 'Start again', nothing: 'Nothing to press right now.',
+	exploreHelp: 'Change the fight and see which spell comes next. Press a spell on the bar to mark it as not ready. There is no clock: what you use stays off until you start again.',
+	quizHelp: 'A random fight each time: press the spell that comes next. Dark ones are not ready. Keys 1 to = also work.',
+	right: 'Right!', wrong: 'It was %s.', wrongOne: '%s: %s.', later: 'it can be used, but %s goes first', nextOne: 'Next fight', streak: 'Streak: %s', best: 'Best: %s', noQuiz: 'There is not enough here to ask about.',
+	enemies: 'Enemies', elite: 'Elite or boss', melee: 'In melee range', group: 'In a group', lowMana: 'Low on mana', pet: 'Pet out', stealth: 'In stealth', imbued: 'Enchanted weapon',
+	racialOn: 'My race has the racial', combat: 'In combat', cp: 'Combo points', effects: 'Effects', stance: 'In %s',
+	why: {
+		busy: 'it is not ready', elite: 'it is saved for elites and bosses', noPet: 'your pet is already out', group: 'only in a group', solo: 'only when alone', noImbue: 'your weapon is already enchanted',
+		form: 'not in this form', notForm: 'you are already in it', stealth: 'it needs stealth', single: 'only against one enemy', aoe: 'it needs %s or more enemies', melee: 'the target is too far', ranged: 'the target is too close',
+		cp: 'it needs %s combo points', lowMana: 'you have plenty of mana', missing: 'its effect is still active', has: 'it waits for %s', stacks: 'it already has all its stacks',
+		ooc: 'only out of combat', combat: 'only in combat', unknown: 'you do not have it', racial: 'it is a racial', ifUnknown: '%s replaces it',
+	},
+	// the editor
+	editHelp: 'Your own version of this rotation: reorder it, change when each spell is used, try it on the dummy above and take it into the game.',
+	profile: 'Profile name', resetRot: 'Start from the recommended one', resetAsk: 'Replace your draft with the recommended rotation?',
+	import: 'Open a code from the game', load: 'Open code', addSpell: 'Add a spell', find: 'Find a spell', addId: 'Spell ID', addBtn: 'Add', noSpells: 'No spells yet: add one.', noMatch: 'No spell with that name.',
+	up: 'Move up', down: 'Move down', removeSpell: 'Remove', when: 'When to use it', pick: 'Pick a spell from the list to change when it is used.',
+	any: 'Any', always: 'Always', target: 'Target', player: 'You', missingYes: 'Its own effect', missingList: 'None of these auras (IDs, /)', moved: '%s: position %s of %s',
+	code: 'Code for the game', copyCode: 'Copy code', draft: 'Your draft is saved in this browser.',
+	codeHelp: 'In game: /rg editor (or Options → AddOns → Rotation Guide), choose the tree, press Import and paste it. It is saved as a new profile.',
+	err: { empty: 'Paste a code first.', long: 'That code is too long.', format: 'That is not a Rotation Guide code.', many: 'Too many spells in that code.', rule: 'The code is damaged at spell %s.' },
+	openedCode: 'Opened “%s” (%s spells).', invalid: 'This rotation cannot be exported yet: %s',
+	groups: { effect: 'Its effect', enemy: 'The enemy', me: 'You', other: 'Procs and advanced' },
+	fields: {
+		missing: 'Only if its effect is missing', dur: 'Effect lasts (s)', on: 'Effect lives on', stacksBelow: 'Only below these stacks', max: 'Maximum stacks',
+		aoe: 'Minimum enemies', single: 'Only one enemy', elite: 'Only elites and bosses', melee: 'In melee range',
+		ooc: 'Out of combat', cp: 'Minimum combo points', lowMana: 'Low on mana', group: 'In a group', noPet: 'Without a pet', stealth: 'In stealth', noImbue: 'Weapon not enchanted',
+		has: 'With this proc on you (aura ID)', hasStacks: '…with at least these stacks', aura: 'Aura it leaves (ID)', ifUnknown: 'Only if you lack this spell (ID)', form: 'Form or stance (0 = none)', notForm: 'Not in this form or stance',
+	},
+};
+
+const es: typeof en = {
+	builds: 'Builds de Rotation Guide', mine: 'Mis builds', build: 'Build de talentos', yours: 'Tu build', trees: 'Ramas de talentos',
+	points: 'Puntos: %s', free: 'libres: %s', level: 'Nivel %s', levels: 'Niveles %s–%s', levelText: 'Nivel %s, puntos gastados: %s',
+	levelHelp: 'Arrastra para ver el árbol a cada nivel', play: 'Mira cómo crece', pause: 'Pausar', myLevel: 'Mi nivel (%s)', end: 'Build completa',
+	undo: 'Deshacer', reset: 'Vaciar', changed: 'Puntos cambiados respecto a «%s»: %s.', restore: 'Volver a ella', unfinished: 'Puntos que esta build deja a tu elección: %s.',
+	rank: 'Rango %s de %s', noText: 'No se ha podido leer el texto del juego para este talento.', add: 'Poner un punto', remove: 'Quitar un punto',
+	hintMouse: 'Clic: poner. Clic derecho: quitar.', hintKeys: 'Flechas para moverte, Intro para poner, − para quitar.',
+	lockMax: 'Al máximo.', lockPoints: 'No te quedan puntos.', lockRow: 'Puntos que faltan en %s: %s.', lockNeed: 'Necesita %s al máximo.', close: 'Cerrar',
+	held: 'No se puede quitar: otros talentos dependen de él.',
+	path: 'Qué poner en cada nivel', pathHelp: 'Un punto por nivel desde el 10. Pulsa un paso para ver el árbol en ese momento.', empty: 'Pon tu primer punto o empieza por una build de arriba.',
+	yourRotation: 'Tu rotación con estos talentos', rotationOf: 'La rotación de %s, adaptada a los puntos que has puesto. Cuenta con todos los hechizos del instructor hasta el nivel 60.',
+	learnIt: 'Practicar esta rotación', gained: 'Nuevo en tu rotación: %s', lost: 'Fuera de tu rotación: %s',
+	talent: 'Talento', racial: 'Racial', without: 'Con estos talentos, no', needs: 'Necesita %s', needsRank: '%s (%s)',
+	share: 'Llévatela al juego', name: 'Nombre', save: 'Guardar en este navegador', saved: 'Guardada en «Mis builds».', deleted: 'Borrada.', del: 'Borrar «%s»', delAsk: '¿Borrar «%s»?', yes: 'Sí', no: 'No',
+	copyLink: 'Copiar enlace', copyChat: 'Copiar para el chat del juego', copyWowhead: 'Copiar enlace de Wowhead', copied: '¡Copiado!', copyFail: 'Tu navegador no me ha dejado copiarlo.',
+	shareHelp: 'En el juego, quien tenga Rotation Guide ve el texto del chat como un enlace que importa la build. También puedes pegar el enlace de Wowhead en el menú de la ventana de talentos → Importar una build.',
+	paste: 'Abrir una build', pastePh: 'Texto del chat, código RG: o enlace de Wowhead', open: 'Abrir',
+	badBuild: 'Eso no es una build de talentos de WoW Forever.', otherClass: 'Esa build es de %s.', goClass: 'Abrirla allí', opened: 'Abierta «%s».', openedPlain: 'Build abierta.',
+	learn: 'Aprender', edit: 'Editar', how: 'Cómo se juega', solo: 'En solitario, el addon usa la rotación de %s.',
+	openCalc: 'Ver los talentos', form: 'Forma', noForm: 'Sin forma',
+	priority: 'La rotación, en orden', priorityHelp: 'Siempre el primero que esté listo y cumpla su condición. El iluminado es el que toca en el combate de arriba.',
+	before: 'Antes del combate', fight: 'En combate, de arriba abajo', heals: 'Cuando te baja la vida', bars: 'Qué poner en tus barras de acción', bar1: 'Barra 1: tu rotación', barN: 'Barra %s: cooldowns, área, buffs y defensivos',
+	train: 'Muñeco de entrenamiento', explore: 'Explorar', quiz: 'Ponte a prueba', you: 'Tú', foe: 'Enemigo', boss: 'Élite o jefe', and: '+%s más',
+	near: 'Cuerpo a cuerpo', far: 'A distancia', now: 'Ahora: %s', cast: 'Usarlo', restart: 'Empezar de nuevo', nothing: 'Ahora mismo no toca pulsar nada.',
+	exploreHelp: 'Cambia el combate y mira qué hechizo toca. Pulsa uno de la barra para marcarlo como no listo. No hay reloj: lo que usas se queda apagado hasta que empieces de nuevo.',
+	quizHelp: 'Cada vez, un combate al azar: pulsa el hechizo que toca. Los oscuros no están listos. También valen las teclas del 1 al =.',
+	right: '¡Bien!', wrong: 'Tocaba %s.', wrongOne: '%s: %s.', later: 'se puede usar, pero %s va antes', nextOne: 'Otro combate', streak: 'Racha: %s', best: 'Mejor: %s', noQuiz: 'Aquí no hay bastante para preguntar.',
+	enemies: 'Enemigos', elite: 'Élite o jefe', melee: 'Cuerpo a cuerpo', group: 'En grupo', lowMana: 'Poco maná', pet: 'Mascota fuera', stealth: 'En sigilo', imbued: 'Arma encantada',
+	racialOn: 'Mi raza tiene la racial', combat: 'En combate', cp: 'Puntos de combo', effects: 'Efectos', stance: 'En %s',
+	why: {
+		busy: 'no está listo', elite: 'se guarda para élites y jefes', noPet: 'ya tienes la mascota fuera', group: 'solo en grupo', solo: 'solo en solitario', noImbue: 'tu arma ya está encantada',
+		form: 'no es de esta forma', notForm: 'ya estás en ella', stealth: 'necesita sigilo', single: 'solo contra un enemigo', aoe: 'pide %s enemigos o más', melee: 'el objetivo está lejos', ranged: 'el objetivo está demasiado cerca',
+		cp: 'pide %s puntos de combo', lowMana: 'te sobra maná', missing: 'su efecto sigue activo', has: 'espera a %s', stacks: 'ya tiene todas sus acumulaciones',
+		ooc: 'solo fuera de combate', combat: 'solo en combate', unknown: 'no lo tienes', racial: 'es una racial', ifUnknown: 'lo sustituye %s',
+	},
+	editHelp: 'Tu versión de esta rotación: cambia el orden y cuándo se usa cada hechizo, pruébala en el muñeco de arriba y llévatela al juego.',
+	profile: 'Nombre del perfil', resetRot: 'Partir de la recomendada', resetAsk: '¿Cambiar tu borrador por la rotación recomendada?',
+	import: 'Abrir un código del juego', load: 'Abrir código', addSpell: 'Añadir un hechizo', find: 'Busca un hechizo', addId: 'ID de hechizo', addBtn: 'Añadir', noSpells: 'Aún no hay hechizos: añade uno.', noMatch: 'Ningún hechizo se llama así.',
+	up: 'Subir', down: 'Bajar', removeSpell: 'Quitar', when: 'Cuándo se usa', pick: 'Elige un hechizo de la lista para cambiar cuándo se usa.',
+	any: 'Da igual', always: 'Siempre', target: 'Objetivo', player: 'Tú', missingYes: 'Su propio efecto', missingList: 'Ninguna de estas auras (IDs, /)', moved: '%s: posición %s de %s',
+	code: 'Código para el juego', copyCode: 'Copiar código', draft: 'Tu borrador se guarda en este navegador.',
+	codeHelp: 'En el juego: /rg editor (u Opciones → AddOns → Rotation Guide), elige la rama, pulsa Importar y pégalo. Se guarda como un perfil nuevo.',
+	err: { empty: 'Pega un código primero.', long: 'Ese código es demasiado largo.', format: 'Eso no es un código de Rotation Guide.', many: 'Ese código tiene demasiados hechizos.', rule: 'El código está dañado en el hechizo %s.' },
+	openedCode: 'Abierto «%s» (%s hechizos).', invalid: 'Esta rotación aún no se puede exportar: %s',
+	groups: { effect: 'Su efecto', enemy: 'El enemigo', me: 'Tú', other: 'Procs y avanzado' },
+	fields: {
+		missing: 'Solo si falta su efecto', dur: 'El efecto dura (s)', on: 'El efecto está en', stacksBelow: 'Solo por debajo de estas acumulaciones', max: 'Acumulaciones máximas',
+		aoe: 'Enemigos mínimos', single: 'Un solo enemigo', elite: 'Solo élites y jefes', melee: 'Cuerpo a cuerpo',
+		ooc: 'Fuera de combate', cp: 'Puntos de combo mínimos', lowMana: 'Con poco maná', group: 'En grupo', noPet: 'Sin mascota', stealth: 'En sigilo', noImbue: 'Arma sin encantar',
+		has: 'Con este proc activo (ID de aura)', hasStacks: '…con al menos estas acumulaciones', aura: 'Aura que deja (ID)', ifUnknown: 'Solo si no tienes este hechizo (ID)', form: 'Forma o actitud (0 = ninguna)', notForm: 'No en esta forma o actitud',
+	},
+};
+export const T = { en, es };
+export type Text = typeof en;

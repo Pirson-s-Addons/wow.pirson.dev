@@ -1,22 +1,33 @@
 ---
-// The Atlas site frame: header (logo, Discord, addon download, search, language, and the menu, always whole in sight),
-// breadcrumbs, the page, and the footer with the atlas and addon links. Game tooltips: popover="hint"
-// shown by the item links (interestfor), polyfilled where missing.
-import '@fontsource/marcellus/400.css';
-// the game's other scripts: Cyrillic (FRIZQT___CYR), Korean (2002), Chinese (ARKai): free look-alikes,
-// each loaded only when a page has its letters (unicode-range)
+// The atlas's pages: outside Starlight (ten languages, 66,000 pages) but in the same frame as the rest of the site:
+// its header, side menu, footer, type and colours. Under the header, the atlas's own sections; then where the page
+// is, and the page. Game tooltips: popover="hint" shown by the item links (interestfor), polyfilled where missing.
+// Starlight's own variables and reset, by path: the package does not export them
+import '../../../node_modules/@astrojs/starlight/dist/style/layers.css';
+import '../../../node_modules/@astrojs/starlight/dist/style/props.css';
+import '../../../node_modules/@astrojs/starlight/dist/style/reset.css';
+import '../../../node_modules/@astrojs/starlight/dist/style/util.css';
+import '../../styles/custom.css';
+// titles in the letters Goodmountain and Marcellus lack: Cyrillic, Korean, Chinese. Each loads only when a page has
+// its letters (unicode-range)
 import '@fontsource/forum/400.css';
 import '@fontsource/noto-serif-kr/400.css';
 import '@fontsource/noto-serif-sc/400.css';
 import '@fontsource/noto-serif-tc/400.css';
 import '../../styles/atlas.css';
-import { LANGS, LANG, T, T2, type Lang } from '../../lib/atlas/i18n';
+import { LANGS, LANG, T, T2, T3, type Lang } from '../../lib/atlas/i18n';
 import { url, L, type Page } from '../../lib/atlas/data';
-import addons from '../../data/addons.json';
-import Tracker from '../Tracker.astro';
+import { sectionIcon } from '../../lib/atlas/view';
+import { translation } from '../../lib/i18n';
+import { WORDS } from '../../lib/words';
+import Crumbs from '../Crumbs.astro';
+import Header from '../Header.astro';
+import SideNav from '../SideNav.astro';
+import SiteFoot from '../SiteFoot.astro';
+import ThemeProvider from '../ThemeProvider.astro';
 
 export type Crumb = { label: string; href?: string };
-export type Section = 'dungeons' | 'raids' | 'events' | 'journeys' | 'tiers' | 'tutorials' | 'search';
+export type Section = 'dungeons' | 'raids' | 'events' | 'journeys' | 'tiers' | 'tutorials' | 'search' | 'classes' | 'collection' | 'pvp';
 interface Props {
 	lang: Lang;
 	page: Page;
@@ -29,33 +40,36 @@ const { lang, page, title, description, section = 'dungeons', crumbs = [] } = As
 const site = 'https://wow.pirson.dev';
 const alternates = LANGS.flatMap((l) => {
 	const u = url(l, page);
-	return u ? [{ lang: l, href: u }] : [];
+	return u ? [translation(l, u)] : [];
 });
 const canonical = site + url(lang, page);
-const curse = addons.find((a) => a.id === 'dq')?.url ?? 'https://www.curseforge.com/members/pirson/projects';
-const discord = 'https://discord.gg/BM3hXNZXTh';
 const home = url(lang, { kind: 'home' })!;
 const COPIED: Record<Lang, [string, string]> = { en: ['Copied: paste it in the game chat', 'Copy failed'], es: ['Copiado: pégalo en el chat del juego', 'No se pudo copiar'], de: ['Kopiert: im Spielchat einfügen', 'Kopieren fehlgeschlagen'], fr: ['Copié : collez-le dans le chat du jeu', 'Échec de la copie'], it: ['Copiato: incollalo nella chat del gioco', 'Copia non riuscita'], pt: ['Copiado: cole no chat do jogo', 'Falha ao copiar'], ru: ['Скопировано: вставьте в чат игры', 'Не удалось скопировать'], ko: ['복사됨: 게임 채팅에 붙여 넣으세요', '복사 실패'], zh: ['已复制：粘贴到游戏聊天框', '复制失败'], tw: ['已複製：貼到遊戲聊天框', '複製失敗'] };
-const DOWNLOAD: Record<Lang, string> = { en: 'Get the addon', es: 'Descargar el addon', de: 'Addon herunterladen', fr: 'Télécharger l’addon', it: 'Scarica l’addon', pt: 'Baixar o addon', ru: 'Скачать аддон', ko: '애드온 받기', zh: '下载插件', tw: '下載插件' };
-const nav: { key: Section; label: string; href: string }[] = [
-	{ key: 'raids', label: L(lang, 'TAB_RAIDS'), href: url(lang, { kind: 'raids' })! },
-	{ key: 'events', label: T2[lang].events, href: url(lang, { kind: 'events' })! },
-	{ key: 'journeys', label: T2[lang].reputations, href: url(lang, { kind: 'reputations' })! },
-	{ key: 'tiers', label: L(lang, 'TIER_TITLE'), href: url(lang, { kind: 'tiers' })! },
-	{ key: 'tutorials', label: L(lang, 'TAB_TUTORIALS'), href: url(lang, { kind: 'tutorials' })! },
+const nav: { key: Section; label: string; url: string }[] = [
+	{ key: 'dungeons', label: L(lang, 'TAB_DUNGEONS'), url: home },
+	{ key: 'raids', label: L(lang, 'TAB_RAIDS'), url: url(lang, { kind: 'raids' })! },
+	{ key: 'classes', label: T3[lang].classes, url: url(lang, { kind: 'classes' })! },
+	{ key: 'tiers', label: L(lang, 'LOOT_SETS'), url: url(lang, { kind: 'tiers' })! },
+	{ key: 'collection', label: L(lang, 'TAB_COLLECT'), url: url(lang, { kind: 'collection' })! },
+	{ key: 'events', label: T2[lang].events, url: url(lang, { kind: 'events' })! },
+	{ key: 'journeys', label: T2[lang].reputations, url: url(lang, { kind: 'reputations' })! },
+	{ key: 'pvp', label: L(lang, 'TAB_PVP'), url: url(lang, { kind: 'pvp' })! },
+	{ key: 'tutorials', label: L(lang, 'TAB_TUTORIALS'), url: url(lang, { kind: 'tutorials' })! },
 ];
+const steps = [{ label: T3[lang].home, href: lang === 'es' ? '/es/' : '/' }, { label: T[lang].atlas, href: home }, ...crumbs.map((c) => ({ label: c.label, href: c.href ?? Astro.url.pathname }))];
 ---
 
 <!doctype html>
-<html lang={LANG[lang].html} dir="ltr">
+<html lang={LANG[lang].html} dir="ltr" data-theme="dark">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title}</title>
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonical} />
-		{alternates.map((a) => <link rel="alternate" hreflang={LANG[a.lang].html} href={site + a.href} />)}
+		{alternates.map((a) => <link rel="alternate" hreflang={a.html} href={site + a.url} />)}
 		{alternates.some((a) => a.lang === 'en') && <link rel="alternate" hreflang="x-default" href={site + url('en', page)} />}
+		<ThemeProvider />
 		<link rel="icon" href="/favicon.png" />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Pirson's Addons" />
@@ -67,83 +81,35 @@ const nav: { key: Section; label: string; href: string }[] = [
 		<meta name="twitter:card" content="summary_large_image" />
 	</head>
 	<body class="atlas" data-copied={COPIED[lang][0]} data-copy-failed={COPIED[lang][1]}>
-		<header class="site-top">
-			<a class="brand" href={home}><img src="/atlas/art/logo_dqa.webp" alt="" width="40" height="40" /><span>Dungeon Quest Atlas</span></a>
-			<a class="btn-icon" href={discord} rel="noopener" aria-label="Discord" title="Discord">
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.3 18.3 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18a19.9 19.9 0 0 0 6 3l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.6-3.6-13.6ZM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z" /></svg>
-			</a>
-			<a class="btn-dl" href={curse} rel="noopener">⬇ {DOWNLOAD[lang]}</a>
-			{
-				page.kind !== 'search' && (
-					<form class="searchbox" role="search" action={url(lang, { kind: 'search' })}>
-						<input type="search" name="q" placeholder={T2[lang].searchLabel} aria-label={T2[lang].searchTitle} />
-					</form>
-				)
-			}
-			<nav aria-label="Dungeon Quest Atlas">
-				<ul class="site-nav">
-					<li><a href={home} aria-current={section === 'dungeons' ? 'page' : undefined}>{L(lang, 'TAB_DUNGEONS')}</a></li>
-					{nav.map((n) => <li><a href={n.href} aria-current={n.key === section ? 'page' : undefined}>{n.label}</a></li>)}
-					<li class="to-site"><a href={lang === 'es' ? '/es/' : '/'}>← Pirson's Addons</a></li>
+		<a class="skip" href="#content">{WORDS[lang].skip}</a>
+		<header class="header"><Header lang={lang} at="atlas" atlas={nav} langs={alternates} /></header>
+		<div class="main-frame">
+			<nav class="sections" aria-label="Dungeon Quest Atlas">
+				<ul>
+					{nav.map((n) => (
+						<li>
+							<a href={n.url} aria-current={n.key === section ? 'page' : undefined}>
+								<img src={sectionIcon(n.key)} alt="" width="26" height="26" />
+								{n.label}
+							</a>
+						</li>
+					))}
 				</ul>
 			</nav>
-			<details class="dropdown" style="width: 150px">
-				<summary aria-label={T[lang].language}>{LANG[lang].name}</summary>
-				<ul>
-					{
-						alternates.map((a) => (
-							<li>
-								<a href={a.href} hreflang={LANG[a.lang].html} lang={LANG[a.lang].html} aria-current={a.lang === lang ? 'page' : undefined}>
-									{LANG[a.lang].name}
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</details>
-		</header>
-
-		<main class="site-main">
-			{
-				crumbs.length > 0 && (
-					<nav aria-label="Breadcrumb">
-						<ol class="crumbs">
-							<li><a href={home}>{T[lang].atlas}</a></li>
-							{crumbs.map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}
-						</ol>
-					</nav>
-				)
-			}
-			<slot />
-		</main>
-
-		<footer class="site-foot">
-			<div class="cols">
-				<div>
-					<a class="brand" href={home}><img src="/atlas/art/logo_dqa.webp" alt="" width="40" height="40" loading="lazy" /><span>Dungeon Quest Atlas</span></a>
-					<p>{T[lang].ctaText}</p>
-				</div>
-				<nav aria-label={T[lang].atlas}>
-					<h2>{T[lang].atlas}</h2>
-					<ul>
-						<li><a href={home}>{L(lang, 'TAB_DUNGEONS')}</a></li>
-						{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
-					</ul>
-				</nav>
-				<nav aria-label="Dungeon Quest Atlas">
-					<h2>{T[lang].ctaTitle}</h2>
-					<ul>
-						<li><a href={curse} rel="noopener">CurseForge</a></li>
-						<li><a href={discord} rel="noopener">Discord</a></li>
-						<li><a href={lang === 'es' ? '/es/addons/dungeon-quest-atlas/' : '/addons/dungeon-quest-atlas/'}>{lang === 'es' ? 'Guía del addon' : 'Addon guide'}</a></li>
-						<li><a href={lang === 'es' ? '/es/' : '/'}>Pirson's Addons</a></li>
-					</ul>
-				</nav>
-			</div>
-			<p class="legal">World of Warcraft® © Blizzard Entertainment. Names, art and tooltips: Blizzard Entertainment, via Wowhead and the game client. Dungeon Quest Atlas is not affiliated with Blizzard.</p>
-		</footer>
+			<main id="content" class="site-main">
+				<Crumbs label={WORDS[lang].here} steps={steps} />
+				<slot />
+			</main>
+			<div class="site-main"><SiteFoot lang={lang} atlas={nav} /></div>
+		</div>
+		<SideNav lang={lang} at="atlas" langs={alternates} />
 
 		<script>
+			import { fold } from '../../lib/find';
+			// narrow screens: the sections scroll sideways, and this one may be off the edge
+			const on = document.querySelector<HTMLElement>('.sections [aria-current]');
+			const row = document.querySelector<HTMLElement>('.sections ul')!;
+			if (on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
 			// Wowhead has no picture of some bosses' models: a skull instead of a broken image
 			const skull = (img: HTMLImageElement) => {
 				if (img.src.includes('/webthumbs/')) img.src = 'https://wow.zamimg.com/images/wow/icons/large/inv_misc_bone_humanskull_01.jpg';
@@ -297,18 +263,26 @@ const nav: { key: Section; label: string; href: string }[] = [
 			}
 			// card grid filters: kind and faction
 			for (const grid of document.querySelectorAll<HTMLElement>('[data-grid]')) {
-				const state = { kind: 'all', faction: 'Both' };
+				const state = { kind: 'all', faction: 'Both', name: '' };
+				const none = grid.querySelector<HTMLElement>('[data-none]');
 				const apply = () => {
-					for (const li of grid.querySelectorAll<HTMLElement>('.cards > li')) {
+					let seen = 0;
+					for (const li of grid.querySelectorAll<HTMLElement>('.cards > li, .collect > li, .quest-list > li, .tier-row[data-faction], .halves > [data-faction]')) {
 						const f = li.dataset.faction ?? 'Both';
 						const raid = li.dataset.kind === 'raid';
 						li.hidden =
 							(state.faction !== 'Both' && f !== 'Both' && f !== state.faction) ||
 							(state.kind === 'classic' && (raid || li.dataset.forever === 'true')) ||
 							(state.kind === 'forever' && li.dataset.forever !== 'true') ||
-							(state.kind === 'raids' && !raid);
+							(state.kind === 'raids' && !raid) ||
+							(!!li.dataset.tags && state.kind !== 'all' && li.dataset.tags !== state.kind) ||
+							(!!state.name && !fold(li.dataset.name ?? '').includes(state.name));
+						if (!li.hidden) seen++;
 					}
+					if (none) none.hidden = seen > 0;
 				};
+				const typed = grid.querySelector<HTMLInputElement>('[data-find]');
+				typed?.addEventListener('input', () => ((state.name = fold(typed.value.trim())), apply()));
 				for (const b of grid.querySelectorAll<HTMLButtonElement>('[data-filter]')) {
 					b.addEventListener('click', () => {
 						const [key, value] = b.dataset.filter!.split(':') as ['kind' | 'faction', string];
@@ -319,6 +293,5 @@ const nav: { key: Section; label: string; href: string }[] = [
 				}
 			}
 		</script>
-	<Tracker lang={lang} />
 	</body>
 </html>

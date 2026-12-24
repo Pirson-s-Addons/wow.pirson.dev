@@ -1,0 +1,61 @@
+---
+// The sets of one class: Tier 0 and 0.5, Tier 1 with one set per role, and the Premier sets of each faction.
+import { wow, type Lang } from '../../lib/atlas/i18n';
+import { addon, bossName, dungeonName, gameWord, itemDrops, itemName, L, name, raidName, raidTier, tierName, tierPieces } from '../../lib/atlas/data';
+import Piece from './Piece.astro';
+
+interface Props {
+	lang: Lang;
+	cls: string;
+	pvp?: boolean; // the Premier sets instead
+	raidOnly?: boolean; // Tier 1 alone, on a raid's page
+}
+const { lang, cls, pvp, raidOnly } = Astro.props;
+const source = (id: number) => {
+	const s = itemDrops.get(id)?.[0];
+	return s && L(lang, 'DROPS_FROM').replace('%s', `${bossName(lang, s.boss)} - ${s.dungeon ? dungeonName(lang, s.dungeon) : raidName(lang, s.raid!)}`);
+};
+const tiers = addon.TierSets.flatMap((set) => {
+	const c = tierPieces(set).find((x) => x.cls === cls);
+	if (!c) return [];
+	const from = (id: number, i: number) => {
+		const step = set.pieceQuest ? set.pieceQuest[i] - 1 : -1;
+		const q = set.quests?.[step];
+		return q ? wow(L(lang, 'TIER05_FROM'), name(lang, `quest:${q}`, set.questNames?.[step])) : (source(id) ?? L(lang, 'TIER_NO_SOURCE'));
+	};
+	return [{ label: wow(L(lang, 'TIER_N'), (set as unknown as { tier: string }).tier), name: tierName(lang, c.name), pieces: c.items.map((id, i) => ({ id, src: from(id, i) })) }];
+});
+// Tier 1: each piece is traded for a corrupted token, the same for three classes; the tooltip says which and who drops it
+const token = (slot: number) => addon.RaidTier.tokens[slot]?.[addon.RaidTier.group[cls] - 1];
+const raid = (raidTier[cls] ?? []).map((s) => ({
+	label: wow(L(lang, 'TIER_N'), 1),
+	name: s.role ? `${tierName(lang, s.name)} (${L(lang, `RAIDTIER_ROLE_${s.role}`)})` : tierName(lang, s.name),
+	pieces: s.items.map((id, i) => {
+		const t = token(i);
+		return { id, src: [wow(L(lang, 'RAIDTIER_TOKEN'), itemName(lang, t)), source(t) ?? L(lang, 'RAIDTIER_TOKEN_UNSEEN')].join('. ') };
+	}),
+}));
+const honor = addon.PvP.honor;
+const cost = (slot: number, epic: boolean) => {
+	const [points, mark, n] = honor.slotCost[slot] ?? [];
+	const [seal, rank, more] = honor.seals[slot] ?? [];
+	return epic ? seal && wow(L(lang, 'PVP_UPGRADE'), itemName(lang, seal), rank, more) : points && wow(L(lang, 'PVP_COST'), `${points} ${gameWord(lang, 'honor')} + ${n} ${itemName(lang, mark)}`);
+};
+const premier = (['Alliance', 'Horde'] as const).flatMap((side) =>
+	(honor.sets[side][cls] ?? []).flatMap(([set, ...pieces]) =>
+		([1, 2] as const).map((grade) => ({ side, label: set, name: grade === 1 ? '55' : '60', pieces: pieces.map((p) => ({ id: p[grade], src: cost(p[0], grade === 2) || undefined })) })),
+	),
+);
+const rows = pvp ? premier : raidOnly ? raid : [...tiers, ...raid];
+---
+
+{
+	rows.map((r) => (
+		<div class="tier-row" data-faction={'side' in r ? r.side : undefined}>
+			{'side' in r && <span class:list={['fac', (r.side as string).toLowerCase()]} />}
+			<span>{r.label}</span>
+			<em>{'side' in r ? wow(L(lang, 'REQUIRES_LEVEL'), r.name) : r.name}</em>
+			<span class="pieces">{r.pieces.map((p) => <Piece lang={lang} id={p.id} src={p.src} />)}</span>
+		</div>
+	))
+}
