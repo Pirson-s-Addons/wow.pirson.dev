@@ -151,8 +151,9 @@ Al terminar cada herramienta: crear su página en `src/content/docs/{,es/}tools/
 
 ## Comprobado el 2026-12-24
 
+- Repaso de armonía, en Chrome y en español: cuenta, portada, herramientas, talentos, rotaciones, tres en raya, addons, una guía, instalar, blog, 404 y las vistas del atlas, a 390 px; las principales también a 820, 1130 y 1700 px. Lo que falta está en «Por dónde seguir».
 - Atlas y navegación, en Chrome: las vistas nuevas en español a lo ancho y a 390 px; una banda en inglés, alemán y coreano; el buscador con teclado dentro y fuera del atlas. Los 325 jefes tienen modelo 3D y retrato.
-- `npm run build` en una copia sin base de datos (hay que quitar en ella el `throw` de `src/content.config.ts`, y su `node_modules` no puede ser un enlace simbólico): 66.151 páginas, 2,2 GB y entre 5 y 9 minutos. Los únicos destinos que faltan son las guías de addons, que salen de la base de datos, y las páginas de cuenta, que no se compilan.
+- `npm run build` en una copia sin base de datos (hay que quitar en ella el `throw` de `src/content.config.ts`, y su `node_modules` no puede ser un enlace simbólico): 66.251 páginas en 4 minutos. Ocupa 3,7 GB (antes 2,2), porque cada página del atlas lleva ahora la cabecera y el menú de la web: 39 KB, 10 KB comprimida. Mirar si cabe en el servidor antes de publicar. Todas las imágenes y modelos nuestros que piden las páginas en español existen. Sin enlaces rotos: los únicos destinos que faltan son la guía de Profession Reagents, que solo está en la base de datos, y las rutas del servidor (cuenta, panel y `/download/`), que no se compilan.
 - Addons actualizados con `git pull` y datos del atlas sacados de Dungeon Quest Atlas 4.19: 1.674 misiones, 933 sitios, 55 reputaciones (ahora agrupadas), mapas de las bandas Cima Hyjal y Cavernas del Túmulo.
 - Mapa en Chrome: ratón, rueda, teclado, búsqueda, ruta, fichas, marcas, copia (y copia denegada), fallo de red con reintento, EN y ES, 320 a 3440 px sin desbordes.
 - `atlas:check`, `rotations:check`, `ttt:check` y los `*.test.ts`, correctos. En el PC de Linux los addons están en `..`: `RG_DIR=../RotationGuide TTT_DIR=../AzerothTicTacToe`.
