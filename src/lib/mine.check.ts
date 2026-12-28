@@ -1,5 +1,6 @@
 // Runs in the browser, on the dev server: await import('/src/lib/mine.check.ts')
-import { COUNT, join, readFile, unknown } from './mine-read';
+import { COUNT, join, readFile, readTables, unknown } from './mine-read';
+import { parseLua } from './lua';
 import { parse } from './tictactoe/history';
 
 const same = (a: unknown, b: unknown, what: string) => {
@@ -56,5 +57,16 @@ same(COUNT.dq(join('dq', dq, dq)), [2, 1], 'runs twice');
 same(join('dq', dq, readFile(path, dungeon(2e9)).dq!)['Uno - Reino'].runs.map((r) => r.at), [2e9, 1e9], 'newest first');
 same(Object.keys(readFile('DungeonQuestAtlas.lua', dungeon(1)).dq!), [''], 'a file on its own does not say whose it is');
 same(readFile('DungeonQuestAtlas.lua', 'DungeonQuestAtlasDB = { ["scale"] = 1 }'), {}, 'the account file has nothing for us');
+const ann = (seen: number, more = '') => `["Ann Smith - Forever"] = { ["name"] = "Ann", ["surname"] = "Smith", ["realm"] = "Forever", ["class"] = "PALADIN", ["level"] = 23, ["build"] = 16001, ["seen"] = ${seen}, ${more} },`;
+const ch = readFile('ChocolateXPBar.lua', `ChocolateXPBarDB = { ["x"] = 1, ["pirsonCharacters"] = { ${ann(50, '["played"] = 7200, ["levels"] = { [22] = 3600 }, ["skills"] = { [186] = { 75, 150 } }, ["zone"] = 3, ["guild"] = "Otra persona"')}
+	["Bob - Reino"] = { ["name"] = "Bob", ["realm"] = "Reino", ["level"] = 60, ["build"] = 11508, ["seen"] = 9 }, ["mal"] = { ["level"] = 3 } } }`).ch!;
+same(ch, {
+	'ann smith|forever': { name: 'Ann', level: 23, seen: 50, game: 'forever', surname: 'Smith', realm: 'Forever', class: 'PALADIN', played: 7200, skills: { 186: [75, 150] }, levels: { 22: 3600 } },
+	'bob|era|reino': { name: 'Bob', level: 60, seen: 9, game: 'era', realm: 'Reino' },
+}, 'characters, with only what we know');
+same(COUNT.ch(ch), [2, 2], 'characters and hours');
+const code2 = readTables('', parseLua('GatherRadarDB = { ["nodes"] = {} }'), parseLua(`c = { ${ann(60, '["levels"] = { [23] = 5000 }')} }`).c);
+same(join('ch', ch, code2.ch!)['ann smith|forever'], { ...ch['ann smith|forever'], seen: 60, levels: { 22: 3600, 23: 5000 } }, 'the newest, with the hours and levels of the other');
+same(join('ch', code2.ch!, ch)['ann smith|forever'].seen, 60, 'in any order');
 same(fails(() => readFile('x.lua', 'GatherRadarDB = { ["nodes"] = {')), true, 'a file cut short');
 export default 'mine ok';

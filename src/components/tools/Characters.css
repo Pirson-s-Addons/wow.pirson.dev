@@ -1,0 +1,293 @@
+/* The visitor's characters (src/components/tools/Characters.tsx) */
+.pj {
+	display: grid;
+	gap: 1.75rem;
+	margin-top: 1.5rem;
+	line-height: 1.5;
+}
+.pj > * {
+	min-width: 0;
+}
+.pj :is(h2, h3, h4, p, ul, ol, dl, dd) {
+	margin: 0;
+	padding: 0;
+}
+.pj h2 {
+	font: 400 var(--sl-text-h3) / 1.2 var(--display);
+	color: #fff;
+	text-wrap: balance;
+}
+.pj p {
+	color: var(--sl-color-gray-2);
+	text-wrap: pretty;
+}
+.pj .btn {
+	margin: 0;
+	border-width: 0;
+	cursor: pointer;
+}
+.pj .btn-glass {
+	border: 1px solid rgb(255 255 255 / 0.16);
+}
+.pj .btn:disabled {
+	opacity: 0.55;
+}
+.pj :is(a, button, select, summary):focus-visible {
+	outline: 2px solid var(--arcane);
+	outline-offset: 2px;
+}
+.pj .pj-dim {
+	font-size: 0.92rem;
+	color: var(--muted);
+}
+/* until the browser's copy is read, so the foot of the page does not jump */
+.pj-wait {
+	min-height: 40rem;
+}
+.pj .pj-note {
+	padding: 0.8rem 1rem;
+	background: rgb(95 220 106 / 0.1);
+	border-radius: 10px;
+}
+.pj .pj-note[data-bad] {
+	background: rgb(255 81 71 / 0.12);
+}
+.pj .pj-note:empty {
+	display: none;
+}
+.pj > section {
+	display: grid;
+	gap: 1rem;
+}
+
+/* where they come from */
+.pj-ways {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+	gap: 1.25rem;
+}
+.pj-ways section {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	align-items: flex-start;
+	padding: 1.5rem;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: 14px;
+}
+.pj-ways h3 {
+	font: 700 1.1rem/1.3 var(--sl-font);
+	color: #fff;
+}
+.pj-ways .btn {
+	margin-top: auto;
+}
+
+/* all together */
+.pj-sum {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+	gap: 1rem;
+}
+.pj-sum > div {
+	display: flex;
+	flex-direction: column-reverse;
+	padding: 1rem 1.25rem;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: 14px;
+}
+.pj-sum dt {
+	color: var(--muted);
+}
+.pj-sum dd {
+	font: 400 2rem/1.15 var(--display);
+	font-variant-numeric: tabular-nums;
+	color: #fff;
+}
+.pj-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.9rem 1rem;
+}
+.pj-filter label {
+	display: grid;
+	flex: 1 1 13rem;
+	gap: 0.3rem;
+	max-width: 20rem;
+	font-weight: 600;
+	color: var(--text);
+}
+.pj-filter select {
+	width: 100%;
+	min-height: 3rem;
+	padding: 0.4rem 0.8rem;
+	font: inherit;
+	font-size: 1rem; /* below 16px, iOS zooms the page in */
+	font-weight: 400;
+	color: var(--text);
+	background: var(--field);
+	border: 1px solid var(--field-line);
+	border-radius: 8px;
+}
+
+/* each one, in the colour of its class */
+.pj-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+	gap: 1.25rem;
+	align-items: start;
+	list-style: none;
+}
+.pj-list > li {
+	display: grid;
+	gap: 1rem;
+	min-width: 0;
+	margin: 0;
+	padding: 1.25rem;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-top: 3px solid var(--cls);
+	border-radius: 14px;
+}
+.pj-list header {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	gap: 0.9rem;
+	align-items: center;
+}
+.pj-list header img {
+	border-radius: 8px;
+	box-shadow: var(--frame);
+}
+.pj-list h3 {
+	font: 700 1.15rem/1.25 var(--sl-font);
+	color: var(--cls);
+	overflow-wrap: anywhere;
+}
+.pj-list header p {
+	font-size: 0.95rem;
+}
+.pj .pj-level {
+	display: grid;
+	justify-items: center;
+	font-size: 0.82rem;
+	color: var(--muted);
+}
+.pj-level strong {
+	font: 400 1.9rem/1 var(--display);
+	color: #fff;
+}
+.pj-xp {
+	display: grid;
+	gap: 0.3rem;
+	font-size: 0.85rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--muted);
+}
+.pj-xp progress {
+	appearance: none;
+	width: 100%;
+	height: 0.55rem;
+	overflow: clip;
+	background: rgb(255 255 255 / 0.1);
+	border: 0 solid;
+	border-radius: 1e5px;
+}
+.pj-xp progress::-webkit-progress-bar {
+	background: transparent;
+}
+.pj-xp progress::-webkit-progress-value {
+	background: var(--arcane);
+	border-radius: 1e5px;
+}
+.pj-xp progress::-moz-progress-bar {
+	background: var(--arcane);
+	border-radius: 1e5px;
+}
+.pj-list dl {
+	display: grid;
+}
+.pj-list dl > div {
+	display: flex;
+	gap: 1rem;
+	justify-content: space-between;
+	padding: 0.35rem 0;
+	border-top: 1px solid var(--line);
+}
+.pj-list dt {
+	color: var(--muted);
+}
+.pj-list dd {
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: #fff;
+}
+.pj-list h4 {
+	margin-bottom: 0.35rem;
+	font: 700 0.95rem/1.3 var(--sl-font);
+	color: var(--gold);
+}
+.pj-list summary {
+	min-height: 2.5rem;
+	font-weight: 600;
+	line-height: 2.5rem;
+	color: var(--text);
+	cursor: pointer;
+}
+.pj-list summary:hover {
+	color: var(--gold);
+}
+.pj-list ol {
+	display: grid;
+	gap: 0.35rem;
+	margin-top: 0.6rem;
+	font-size: 0.9rem;
+	font-variant-numeric: tabular-nums;
+	list-style: none;
+}
+.pj-list ol li {
+	display: grid;
+	grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+	gap: 0.6rem;
+	align-items: center;
+	margin: 0;
+	color: var(--text);
+}
+.pj-list ol i {
+	width: max(2px, calc(var(--w) * 100%));
+	height: 0.6rem;
+	background: var(--arcane);
+	border-radius: 0 4px 4px 0;
+}
+.pj-list footer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+	align-items: center;
+	justify-content: space-between;
+}
+.pj-list footer p {
+	flex: 1 1 10rem;
+}
+.pj-list footer span {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+}
+.pj-list footer button {
+	min-height: 2.5rem;
+	padding: 0.35rem 0.9rem;
+	font: inherit;
+	font-size: 0.92rem;
+	color: var(--text);
+	background: var(--field);
+	border: 1px solid var(--field-line);
+	border-radius: 8px;
+	cursor: pointer;
+}
+.pj-list footer button:hover {
+	border-color: var(--gold);
+}

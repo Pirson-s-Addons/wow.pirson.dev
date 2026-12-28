@@ -25,6 +25,6 @@ export function who(url: URL) {
 
 // Who enters the panel, and where a moderator may go (moderation only, no metrics or content).
 export const isStaff = (role?: string | null) => role === 'admin' || role === 'moderator';
-const MOD = ['/admin/users/', '/admin/logins/', '/admin/bans/', '/admin/comments/', '/admin/reports/', '/api/admin/user', '/api/admin/ban-ip', '/api/admin/unban-ip', '/api/admin/comment', '/api/admin/report'];
+const MOD = ['/admin/users/', '/admin/logins/', '/admin/bans/', '/admin/comments/', '/admin/routes/', '/admin/reports/', '/api/admin/user', '/api/admin/ban-ip', '/api/admin/unban-ip', '/api/admin/comment', '/api/admin/route', '/api/admin/report'];
 export const allowed = (role: string | null | undefined, path: string) =>
 	role === 'admin' || (role === 'moderator' && MOD.some((p) => path.startsWith(p)));

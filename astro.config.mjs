@@ -5,6 +5,11 @@ import starlight from '@astrojs/starlight';
 import starlightBlog from 'starlight-blog';
 import react from '@astrojs/react';
 import node from '@astrojs/node';
+import addons from './src/data/addons.json' with { type: 'json' };
+
+// /gr route and /pirson came with Gather Radar 1.11: until the daily sync brings that version, the site says it is on its way.
+const radar = addons.find((a) => a.id === 'gr')?.version ?? '';
+const GR_SOON = radar.localeCompare('1.11', 'en', { numeric: true }) < 0;
 
 export default defineConfig({
 	site: 'https://wow.pirson.dev',
@@ -12,7 +17,7 @@ export default defineConfig({
 	adapter: node({ mode: 'standalone' }),
 	// Behind Cloudflare + Traefik: trust X-Forwarded-Host/Proto for this domain, so Astro.url is the public URL.
 	// Agent worktrees in .claude/ hold whole built sites: watching them exhausts the system's file watchers.
-	vite: { server: { watch: { ignored: ['**/.claude/**'] } } },
+	vite: { server: { watch: { ignored: ['**/.claude/**'] } }, define: { __GR_SOON__: GR_SOON } },
 	security: { allowedDomains: [{ hostname: 'wow.pirson.dev', protocol: 'https' }] },
 	integrations: [
 		// ours, so Starlight leaves its own out: that one looks for each page's translations among all the others, minutes with

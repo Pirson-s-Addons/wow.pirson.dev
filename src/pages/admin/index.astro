@@ -30,9 +30,10 @@ const [[k], [before], [todo], daily, pages, refs, countries, cities, browsers, o
 		`select count(*) filter (where type = 'pageview')::int as views, count(distinct visitor)::int as visitors, count(distinct visit)::int as visits, count(*) filter (where type = 'click')::int as clicks
 		   from event where ts <= ${since(d)} and ts > ${since(d * 2)}`,
 	),
-	q<{ reports: number; comments: number; abroad: number }>(
+	q<{ reports: number; comments: number; flagged: number; abroad: number }>(
 		`select (select count(*)::int from report where created_at > now() - interval '7 days') as reports,
 		        (select count(*)::int from comment where created_at > now() - interval '7 days' and deleted_at is null) as comments,
+		        (select count(distinct f.route_id)::int from route_flag f join route r on r.id = f.route_id where r.deleted_at is null) as flagged,
 		        (select count(distinct l.user_id)::int from login l where l.ts > now() - interval '7 days'
 		          and exists (select 1 from login b where b.user_id = l.user_id and b.country <> l.country and b.ts < l.ts)
 		          and not exists (select 1 from login b where b.user_id = l.user_id and b.country = l.country and b.ts < l.ts)) as abroad`,
@@ -74,6 +75,7 @@ const change = (now: number, was: number) => (was ? `${now >= was ? '▲' : '▼
 const TODO = [
 	['/admin/reports/', todo.reports, 'reporte nuevo', 'reportes nuevos'],
 	['/admin/comments/', todo.comments, 'comentario nuevo', 'comentarios nuevos'],
+	['/admin/routes/', todo.flagged, 'ruta denunciada', 'rutas denunciadas'],
 	['/admin/logins/?days=7', todo.abroad, 'cuenta entró desde un país nuevo', 'cuentas entraron desde un país nuevo'],
 ] as const;
 ---

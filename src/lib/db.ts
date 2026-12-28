@@ -126,6 +126,34 @@ create table if not exists game_data (
 	updated_at timestamptz not null default date_trunc('milliseconds', now()),
 	primary key (user_id, addon)
 );
+-- farming routes the users share at /tools/routes/ (src/lib/farm.ts); staff hide them, as the comments. Their comments are
+-- in the comment table, as page route/<id>
+create table if not exists route (
+	id bigserial primary key,
+	user_id text not null references "user"(id) on delete cascade,
+	map int not null,                -- the zone, as the game's map id
+	name text not null,
+	note text not null default '',
+	nodes int[] not null,            -- what it gathers, as GatherMate2 ids
+	stops int[] not null,            -- x, y, x, y… in hundredths of a percent of the zone
+	created_at timestamptz not null default now(),
+	deleted_at timestamptz,
+	deleted_by text
+);
+create index if not exists route_map on route (map);
+create index if not exists route_user on route (user_id, created_at);
+create table if not exists route_vote (
+	route_id bigint not null references route(id) on delete cascade,
+	user_id text not null references "user"(id) on delete cascade,
+	primary key (route_id, user_id)
+);
+create table if not exists route_flag (
+	route_id bigint not null references route(id) on delete cascade,
+	user_id text not null references "user"(id) on delete cascade,
+	reason text not null,
+	ts timestamptz not null default now(),
+	primary key (route_id, user_id)
+);
 -- images uploaded from the editor, served at /media/<id>.webp
 create table if not exists media (
 	id text primary key,

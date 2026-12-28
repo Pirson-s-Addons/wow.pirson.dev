@@ -1,0 +1,57 @@
+---
+// The farming routes shared by the users: the reported ones first, hidden ones included (staff: admins and moderators).
+import Admin from '../../../components/admin/Admin.astro';
+import data from '../../../data/gather.json';
+import { db } from '../../../lib/db';
+import { when } from '../../../lib/admin';
+
+export const prerender = false;
+
+const zones = data.zones as unknown as Record<string, { name: [string, string] }>;
+const { rows } = await db.query<{ id: string; map: number; name: string; note: string; created_at: Date; deleted_at: Date | null; by: string; user_id: string; banned: boolean | null; votes: number; flags: string[] }>(
+	`select r.id, r.map, r.name, r.note, r.created_at, r.deleted_at, u.name as by, u.id as user_id, u.banned,
+		(select count(*) from route_vote v where v.route_id = r.id)::int as votes,
+		array(select f.reason from route_flag f where f.route_id = r.id order by f.ts) as flags
+	   from route r join "user" u on u.id = r.user_id
+	  order by (r.deleted_at is null and exists (select 1 from route_flag f where f.route_id = r.id)) desc, r.id desc limit 300`,
+);
+const waiting = rows.filter((r) => r.flags.length && !r.deleted_at).length;
+---
+
+<Admin title={`Rutas (${rows.length})`} subtitle={waiting ? `${waiting} con denuncias, las primeras de la lista. Ocultar no borra: se puede deshacer.` : 'Las 300 últimas. Ninguna denunciada. Ocultar no borra: se puede deshacer.'}>
+	<div class="card" tabindex="0" role="region" aria-label="Rutas de farmeo">
+		{
+			rows.length === 0 ? (
+				<p class="empty">Aún no hay rutas publicadas.</p>
+			) : (
+				<table>
+					<thead><tr><th>Fecha</th><th>Usuario</th><th>Zona</th><th>Ruta</th><th>Votos</th><th>Denuncias</th><th>Estado</th><th /></tr></thead>
+					<tbody>
+						{rows.map((r) => (
+							<tr>
+								<td>{when(r.created_at)}</td>
+								<td>
+									<a href={`/admin/users/${r.user_id}/`}>{r.by}</a> {r.banned && <span class="tag bad">baneado</span>}
+								</td>
+								<td>{zones[r.map]?.name[1] ?? r.map}</td>
+								<td style="white-space: pre-wrap; max-width: 40ch">
+									<a href={`/es/tools/routes/?id=${r.id}`} target="_blank" rel="noopener">{r.name}</a>{r.note && `\n${r.note}`}
+								</td>
+								<td>{r.votes}</td>
+								<td style="white-space: pre-wrap; max-width: 30ch">{r.flags.join('\n') || '—'}</td>
+								<td>{r.deleted_at ? <span class="tag bad">oculta</span> : r.flags.length ? <span class="tag bad">denunciada</span> : <span class="tag good">visible</span>}</td>
+								<td>
+									<form class="inline" method="post" action="/api/admin/route">
+										<input type="hidden" name="id" value={r.id} />
+										{r.deleted_at ? <button name="action" value="restore">Mostrar</button> : <button class="bad" name="action" value="hide">Ocultar</button>}
+										{!r.deleted_at && r.flags.length > 0 && <button name="action" value="fine">Está bien</button>}
+									</form>
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			)
+		}
+	</div>
+</Admin>

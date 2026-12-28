@@ -1,4 +1,6 @@
 // The world map's words, and the professions its trainers teach.
+import { SOON } from '../../lib/soon';
+
 export type Lang = 'en' | 'es';
 const en = {
 	map: 'Map of Azeroth', keys: 'Arrow keys move the map, plus and minus zoom, Enter opens what is in the middle. The panel has the same things as lists.',
@@ -13,7 +15,10 @@ const en = {
 	kinds: { ore: 'Ore', herb: 'Herbs', treasure: 'Chests and more', fish: 'Fish' }, skill: { ore: 'Mining', herb: 'Herbalism', treasure: '', fish: 'Fishing' },
 	most: 'Where there is most', gives: 'What it gives', back: 'Show everything again', only: 'Show only this', onlyThis: (n: string) => `Show only ${n}`,
 	makeRoute: 'Plan a route here', route: 'Route', clear: 'Remove', stops: (n: number) => `${n} ${n === 1 ? 'stop' : 'stops'}`, yards: 'yards',
-	times: (a: number, b: number) => `${a} min on foot, ${b} on a mount.`, straight: 'Measured in a straight line.', copyRoute: 'Copy for TomTom', paste: 'In game, type /ttpaste and paste every line at once.',
+	times: (a: number, b: number) => `${a} min on foot, ${b} on a mount.`, straight: 'Measured in a straight line.', copyRoute: 'Copy for TomTom', paste: `In game: /ttpaste for TomTom’s lines, /gr route for Gather Radar’s code.${SOON.en}`,
+	drawRoute: 'Draw my own', routesHere: 'Routes people have shared here', change: 'Change stops', done: 'Done', tapStops: 'Tap the map to put a stop, or a stop to take it away.', copyCode: 'Copy for Gather Radar', madeBy: (n: string) => `By ${n}: votes and comments`, gone: 'This route is no longer here.',
+	outside: (z: string) => `That is outside ${z}.`, fullRoute: (n: number) => `A route has ${n} stops at most.`, fewStops: (n: number) => `Put ${n} stops or more to publish it.`,
+	publish: 'Share it with everyone', routeName: 'Name (3 letters or more)', routeNote: 'How to do it (optional)', send: 'Publish', sending: 'Publishing…', account: 'You need an account. If you are not signed in, the route waits for you here.', sameRoute: 'This same route is already shared.', enoughRoutes: 'That is 10 routes today. Come back tomorrow.', notSent: 'It could not be published. Try again in a while.',
 	copied: 'Copied', copyFailed: 'Copy failed', copyWay: 'Copy /way', zoomIn: 'Zoom in', zoomOut: 'Zoom out', world: 'See the whole world', share: 'Copy the link to this view', full: 'Full screen',
 	pins: 'My marks', pin: 'My mark', mine: 'Your mark', spot: 'This spot', pinName: 'Name of the mark', keep: 'Save mark', unpin: 'Delete mark', copyPins: 'Copy all for TomTom',
 	openDoor: 'Quests, bosses and loot', quests: (n: number) => `${n} ${n === 1 ? 'quest' : 'quests'}`, fliesTo: 'Flies to',
@@ -35,7 +40,10 @@ const es: typeof en = {
 	kinds: { ore: 'Minerales', herb: 'Hierbas', treasure: 'Cofres y más', fish: 'Peces' }, skill: { ore: 'Minería', herb: 'Herboristería', treasure: '', fish: 'Pesca' },
 	most: 'Dónde hay más', gives: 'Qué da', back: 'Volver a ver todo', only: 'Ver solo esto', onlyThis: (n: string) => `Ver solo ${n}`,
 	makeRoute: 'Trazar una ruta aquí', route: 'Ruta', clear: 'Quitar', stops: (n: number) => `${n} ${n === 1 ? 'parada' : 'paradas'}`, yards: 'yardas',
-	times: (a: number, b: number) => `${a} min a pie, ${b} con montura.`, straight: 'Medida en línea recta.', copyRoute: 'Copiar para TomTom', paste: 'En el juego, escribe /ttpaste y pega todas las líneas de una vez.',
+	times: (a: number, b: number) => `${a} min a pie, ${b} con montura.`, straight: 'Medida en línea recta.', copyRoute: 'Copiar para TomTom', paste: `En el juego: /ttpaste para las líneas de TomTom, /gr route para el código de Gather Radar.${SOON.es}`,
+	drawRoute: 'Dibujar la mía', routesHere: 'Rutas compartidas de esta zona', change: 'Cambiar paradas', done: 'Listo', tapStops: 'Toca el mapa para poner una parada, o una parada para quitarla.', copyCode: 'Copiar para Gather Radar', madeBy: (n: string) => `De ${n}: votos y comentarios`, gone: 'Esta ruta ya no está.',
+	outside: (z: string) => `Eso queda fuera de ${z}.`, fullRoute: (n: number) => `Una ruta tiene ${n} paradas como mucho.`, fewStops: (n: number) => `Pon ${n} paradas o más para poder publicarla.`,
+	publish: 'Compártela con todos', routeName: 'Nombre (3 letras o más)', routeNote: 'Cómo se hace (opcional)', send: 'Publicar', sending: 'Publicando…', account: 'Hace falta una cuenta. Si no has entrado, la ruta te espera aquí.', sameRoute: 'Esta misma ruta ya está compartida.', enoughRoutes: 'Ya van 10 rutas hoy. Vuelve mañana.', notSent: 'No se ha podido publicar. Prueba dentro de un rato.',
 	copied: 'Copiado', copyFailed: 'No se ha podido copiar', copyWay: 'Copiar /way', zoomIn: 'Acercar', zoomOut: 'Alejar', world: 'Ver el mundo entero', share: 'Copiar el enlace a esta vista', full: 'Pantalla completa',
 	pins: 'Mis marcas', pin: 'Mi marca', mine: 'Tu marca', spot: 'Este sitio', pinName: 'Nombre de la marca', keep: 'Guardar marca', unpin: 'Borrar marca', copyPins: 'Copiar todas para TomTom',
 	openDoor: 'Misiones, jefes y botín', quests: (n: number) => `${n} ${n === 1 ? 'misión' : 'misiones'}`, fliesTo: 'Vuela a',

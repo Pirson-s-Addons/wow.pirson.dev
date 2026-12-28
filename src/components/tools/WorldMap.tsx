@@ -1,9 +1,10 @@
 // Azeroth in one piece, to move around in. Moving it: lib/map/view.ts; its picture: tiles.ts; what is on it: scene.ts.
 // Only the zone in the middle has its resources, quests and services loaded and drawn. The view lives in the address (?at=x,y,zoom&node=…; ?zone=… opens a
-// zone and ?go=map,x,y&as=name a point of it), so it can be shared; the last one, the filters and the visitor's own marks stay in this browser.
+// zone, ?go=map,x,y&as=name a point of it and ?route=id one of the shared routes), so it can be shared; the last one, the filters and the visitor's own marks stay in this browser.
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import data from '../../data/gather.json';
 import geo from '../../data/world-map.json';
+import { between, check, DRAFT, encode, FEWEST, length, MAX, SPEED, type Shared } from '../../lib/farm';
 import { get as saved } from '../../lib/mine';
 import { plan, type XY } from '../../lib/route';
 import { percent, tomtom } from '../../lib/waypoint';
@@ -44,6 +45,19 @@ interface Places {
 type Served = [what: string, x: number, y: number, side: string, name: string, trade: string];
 type Town = [name: string, x: number, y: number];
 type Pin = { x: number; y: number; name: string };
+// the route on the map, in its zone's own measures (lib/farm.ts)
+interface Way {
+	map: string;
+	name: string;
+	note: string;
+	nodes: number[]; // none on one drawn by hand: passes() says which it goes by
+	stops: number[];
+	planned?: boolean; // by the site, past what is shown: it goes when that changes
+	drawn?: boolean; // by hand from nothing: each stop comes after the last one
+	edit?: boolean; // a tap puts or takes a stop
+	id?: string; // a shared one, and whose
+	by?: string;
+}
 type Card =
 	| { kind: 'mark'; x: number; y: number; mark: Mark }
 	| { kind: 'node'; x: number; y: number; node: string; zone: string }
@@ -63,7 +77,6 @@ const KINDS: Kind[] = ['ore', 'herb', 'treasure', 'fish'];
 const HUES: Record<Kind, [from: number, to: number]> = { ore: [8, 50], herb: [85, 165], treasure: [275, 335], fish: [190, 230] };
 const LAYERS: Exclude<Layer, 'pin'>[] = ['quest', 'door', 'fly', 'ship', 'inn', 'bank', 'auction', 'stable', 'trainer', 'spirit'];
 const SERVED: Record<string, Layer> = { i: 'inn', b: 'bank', a: 'auction', s: 'stable', t: 'trainer', h: 'spirit' };
-const SPEED = { foot: 7, mount: 11.2 }; // yards a second; the mount is the 60 % one
 const placed = Object.keys(nodes).filter((n) => Object.values(zones).some((z) => z.count[n]));
 const total = (z: Zone) => Object.values(z.count).reduce((a, b) => a + b, 0);
 const richest = (node: string) => Object.keys(zones).filter((z) => zones[z].count[node]).sort((a, b) => zones[b].count[node] - zones[a].count[node]);
@@ -132,7 +145,8 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 	const [hot, setHot] = useState('');
 	const [tip, setTip] = useState<{ x: number; y: number; left: boolean; lines: string[] } | null>(null);
 	const [card, setCard] = useState<Card | null>(null);
-	const [route, setRoute] = useState<{ zone: string; label: string; yards: number; stops: XY[] } | null>(null);
+	const [route, setRoute] = useState<Way | null>(null);
+	const [sending, setSending] = useState(false);
 	const [said, setSaid] = useState('');
 	const [failed, setFailed] = useState<string[]>([]); // what could not be fetched, until it can
 	const [open, setOpen] = useState(false); // the panel on a phone
@@ -213,11 +227,13 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 	);
 	const suits = (z: string) => !!level && !!zones[z].levels && zones[z].levels![0] <= level && level <= zones[z].levels![1];
 	const heat = useMemo(() => node ? Object.fromEntries(richest(node).map((z, _, all) => [z, zones[z].count[node] / zones[all[0]].count[node]])) : Object.fromEntries(Object.keys(zones).filter(suits).map((z) => [z, 0.4])), [node, level]);
-	scene.current = { labels, here: area, over, points: ground, mine: mine[area], nodes: shown, alone: !!node, heat, hot, color: COLOR, icon: ICON, marks, card, lines, route: route?.stops ?? null };
+	const trail = useMemo(() => route && Array.from({ length: route.stops.length / 2 }, (_, i) => fromZone(route.map, route.stops[i * 2] / 100, route.stops[i * 2 + 1] / 100)), [route]);
+	scene.current = { labels, here: area, over, points: ground, mine: mine[area], nodes: shown, alone: !!node, heat, hot, color: COLOR, icon: ICON, marks, card, lines, route: trail };
 	useEffect(() => map.current?.redraw());
 
 	// --- the map itself, once ---
 	const tapped = useRef(false); // the card comes from a tap on the map, not from a flight to it
+	const stopAt = useRef<((px: number, py: number, reach: number) => void) | null>(null); // while a route is being changed
 	const act = useRef({ tap: (_x: number, _y: number, _r: number) => {}, hover: (_x: number, _y: number) => {} });
 	useEffect(() => {
 		list.current = shapes();
@@ -279,6 +295,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 		});
 		m.current = map.current = view;
 		act.current.tap = (px, py, reach) => {
+			if (stopAt.current) return stopAt.current(px, py, reach);
 			tapped.current = true;
 			const mark = painter.hit(px, py, reach);
 			if (mark) return setCard({ kind: 'mark', x: mark.x, y: mark.y, mark });
@@ -292,6 +309,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 			setCard({ kind: 'spot', x, y, name: '' });
 		};
 		act.current.hover = (px, py) => {
+			if (stopAt.current) return (canvas.current!.style.cursor = 'crosshair'), setTip(null), setOver('');
 			const mark = painter.hit(px, py, 0);
 			const p = mark ? null : painter.point(view, scene.current, px, py, 9);
 			const [x, y] = view.at(px, py);
@@ -321,6 +339,21 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 		else if (n) view.set(viewOf(richest(n)[0]));
 		else if (kept?.at) view.set(kept.at);
 		else view.set(view.fit([0, 0, ...(geo.size as [number, number])], 1));
+		// a route: one being made, kept in this browser, or a shared one
+		const put = (r: Way) => {
+			setRoute(r);
+			setOff((o) => new Set([...o].filter((n) => !r.nodes.includes(+n)))); // what it goes by is seen, fish too
+			if (at.length !== 3) view.set(viewOf(r.map));
+		};
+		const draft = q.has('draft') && load<Way | null>(DRAFT, null);
+		const good = draft && zones[draft.map] && (draft.drawn || check(draft)) && draft;
+		if (good) put({ ...good, map: String(good.map), note: good.note ?? '' });
+		const id = q.get('route');
+		if (id)
+			fetch(`/api/routes?id=${encodeURIComponent(id)}`)
+				.then((r) => r.json())
+				.then(({ routes: [r] }: { routes: Shared[] }) => (r && zones[r.map] ? put({ ...r, map: String(r.map) }) : say(t.gone)))
+				.catch(() => say(t.gone));
 		setReady(true);
 
 		get<Places>('/world/places.json', setPlaces);
@@ -358,11 +391,15 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 
 	// --- what is kept ---
 	const [resting, setResting] = useState<View | null>(null);
+	const own = !!route && !route.id && !route.planned; // the work of the visitor: it survives a reload and the sign-in
 	useEffect(() => {
 		if (!resting) return;
 		const at = [resting.x.toFixed(1), resting.y.toFixed(1), resting.s.toFixed(2)].join(',');
-		history.replaceState(history.state, '', `?at=${at}${node && `&node=${node}`}`);
-	}, [resting, node]);
+		history.replaceState(history.state, '', `?at=${at}${node && `&node=${node}`}${route?.id ? `&route=${route.id}` : own ? '&draft=1' : ''}`);
+	}, [resting, node, route?.id, own]);
+	useEffect(() => {
+		if (own) save(DRAFT, route);
+	}, [route]);
 	useEffect(() => {
 		if (ready) save('pa-map', { at: resting ?? undefined, off: [...off], layers: [...layers], side, noQuests: [...noQuests] } satisfies Kept);
 	}, [ready, resting, off, layers, side, noQuests]);
@@ -373,7 +410,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 		if (n) save('pa-level', n); // the home's
 	};
 
-	useEffect(() => setRoute(null), [node, off]); // it was planned past what was on the map
+	useEffect(() => setRoute((r) => (r?.planned ? null : r)), [node, off]); // it was planned past what was on the map
 	useEffect(() => {
 		if (!card) return;
 		const m = map.current!;
@@ -465,17 +502,62 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 		const at: XY[] = [];
 		for (const n of shown) for (let i = 0, p = loaded![n] ?? []; i < p.length; i += 2) at.push([(p[i] / 1000) * w, (p[i + 1] / 1000) * h]);
 		const r = plan(at);
-		setRoute({ zone: here, label: node ? nodes[node].name[l] : t.route, yards: r.yards, stops: r.stops.map(([x, y]) => fromZone(here, (x / w) * 100, (y / h) * 100)) });
+		setRoute({ map: here, name: node ? nodes[node].name[l] : '', note: '', nodes: [...shown].filter((n) => loaded![n]?.length).slice(0, MAX.nodes).map(Number), stops: r.stops.flatMap(([x, y]) => [Math.round((x / w) * 10000), Math.round((y / h) * 10000)]), planned: true });
 		map.current!.fly(viewOf(here));
 	};
-	const minutes = (speed: number) => Math.max(1, Math.round(route!.yards / speed / 60));
+	const drawRoute = () => (setCard(null), setOpen(false), setRoute({ map: here, name: '', note: '', nodes: [], stops: [], drawn: true, edit: true }));
+	// once changed it is the visitor's own, whoever made it
+	const changeRoute = () => (setCard(null), setOpen(false), setRoute((r) => r && { ...r, id: undefined, by: undefined, planned: undefined, edit: true }));
+	const endChange = () => (setOpen(true), setRoute((r) => (r?.stops.length ? { ...r, edit: false } : null)));
+	const yards = route ? length(route.stops, zones[route.map].yards) : 0;
+	const minutes = (speed: number) => Math.max(1, Math.round(yards / speed / 60));
+	stopAt.current = route?.edit
+		? (px, py, reach) => {
+				const m = map.current!;
+				const hit = trail!.findIndex(([x, y]) => Math.hypot(m.px(x, y)[0] - px, m.px(x, y)[1] - py) <= 10 + reach);
+				if (hit >= 0) return setRoute({ ...route, stops: route.stops.toSpliced(hit * 2, 2) });
+				const [x, y] = inZone(route.map, ...m.at(px, py)).map((n) => Math.round(n * 100));
+				if (x < 0 || y < 0 || x > 10000 || y > 10000) return say(t.outside(zones[route.map].name[l]));
+				if (route.stops.length >= MAX.stops * 2) return say(t.fullRoute(MAX.stops));
+				setRoute({ ...route, stops: route.stops.toSpliced(route.drawn ? route.stops.length : between(route.stops, x, y, zones[route.map].yards) * 2, 0, x, y) });
+			}
+		: null;
+	// what a route goes by: said by who planned it, or the shown resources with a spot 60 yards from one of its stops
+	const passes = (r: Way) => {
+		if (r.nodes.length) return r.nodes;
+		const [w, h] = zones[r.map].yards;
+		const spots = withMine(r.map) ?? {};
+		const by = (n: string) => spots[n]?.some((x, i, p) => i % 2 === 0 && r.stops.some((a, j) => j % 2 === 0 && Math.hypot(((x * 10 - a) / 10000) * w, ((p[i + 1] * 10 - r.stops[j + 1]) / 10000) * h) <= 60));
+		return [...shown].filter(by).slice(0, MAX.nodes).map(Number);
+	};
+	const farm = (r: Way) => ({ map: +r.map, nodes: passes(r), name: r.name || t.route, stops: r.stops });
+	const publish = async (e: React.FormEvent) => {
+		e.preventDefault();
+		setSending(true);
+		const a = await fetch('/api/routes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...farm(route!), note: route!.note }) }).catch(() => null);
+		const p = lang === 'es' ? '/es' : '';
+		if (a?.status === 401) {
+			save(DRAFT, { ...route, planned: undefined });
+			return location.assign(`${p}/login/?next=${encodeURIComponent(`${p}/tools/map/?draft=1`)}`);
+		}
+		const j = await a?.json().catch(() => null);
+		if (a?.ok) {
+			localStorage.removeItem(DRAFT);
+			return location.assign(`${p}/tools/routes/?id=${j.id}`);
+		}
+		setSending(false);
+		say(a?.status === 409 ? t.sameRoute : a?.status === 429 ? t.enoughRoutes : t.notSent, 6000);
+	};
 
 	const saying = useRef(0);
+	const say = (text: string, ms = 2500) => {
+		setSaid(text);
+		clearTimeout(saying.current);
+		saying.current = window.setTimeout(() => setSaid(''), ms);
+	};
 	const copy = async (text: string) => {
 		const ok = await Promise.resolve().then(() => navigator.clipboard.writeText(text)).then(() => true, () => false);
-		setSaid(ok ? t.copied : t.copyFailed);
-		clearTimeout(saying.current);
-		saying.current = window.setTimeout(() => setSaid(''), 2500);
+		say(ok ? t.copied : t.copyFailed);
 	};
 	const way = (x: number, y: number, label: string) => {
 		const z = zoneAt(list.current, x, y);
@@ -608,7 +690,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 					<div>
 						<h2>{zone ? zone.name[l] : 'Azeroth'}</h2>
 						<p role="status">
-							{!zone ? t.come : (
+							{route?.edit ? `${t.tapStops} ${t.stops(route.stops.length / 2)}.` : !zone ? t.come : (
 								<>
 									{zone.levels && <b style={{ color: levelColor(zone.levels, level) }}>{t.level} {span(zone.levels)}</b>}
 									{total(zone) || counted ? t.found(counted) : t.none}{yours > 0 && `. ${t.yours(yours)}`}
@@ -616,22 +698,46 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 							)}
 						</p>
 					</div>
-					<button type="button" className="wmap-more" aria-expanded={open} aria-controls="wmap-body" onClick={() => setOpen(!open)}>{open ? t.less : t.more}</button>
+					<button type="button" className="wmap-more" aria-expanded={open} aria-controls="wmap-body" onClick={() => (route?.edit ? endChange() : setOpen(!open))}>{route?.edit ? t.done : open ? t.less : route ? t.route : t.more}</button>
 				</div>
 
 				<div className="wmap-body" id="wmap-body">
 					{route ? (
 						<section className="wmap-route">
-							<h3>{t.route}: {zones[route.zone].name[l]}</h3>
-							<p>{t.stops(route.stops.length)}, {Math.round(route.yards).toLocaleString(lang)} {t.yards}. {t.times(minutes(SPEED.foot), minutes(SPEED.mount))} {t.straight}</p>
-							<div className="wmap-acts">
-								<button type="button" className="wmap-go" onClick={() => copy(route.stops.map(([x, y], i) => { const [a, b] = inZone(route.zone, x, y); return tomtom({ mapID: +route.zone, x: a, y: b, label: `${route.label} ${i + 1}` }); }).join('\n'))}>{t.copyRoute}</button>
-								<button type="button" onClick={() => setRoute(null)}>{t.clear}</button>
-							</div>
-							<p>{t.paste}</p>
+							<h3>{route.name || t.route}: {zones[route.map].name[l]}</h3>
+							{route.id && <p><a href={`${lang === 'es' ? '/es' : ''}/tools/routes/?id=${route.id}`}>{t.madeBy(route.by!)}</a></p>}
+							<p>{t.stops(route.stops.length / 2)}, {yards.toLocaleString(lang)} {t.yards}. {t.times(minutes(SPEED.foot), minutes(SPEED.mount))} {t.straight}</p>
+							{route.edit ? (
+								<div className="wmap-acts"><button type="button" className="wmap-go" onClick={endChange}>{t.done}</button></div>
+							) : (
+								<>
+									<div className="wmap-acts">
+										{trail!.length >= FEWEST && <button type="button" className="wmap-go" onClick={() => copy(encode(farm(route)))}>{t.copyCode}</button>}
+										<button type="button" onClick={() => copy(trail!.map((_, i) => tomtom({ mapID: +route.map, x: route.stops[i * 2] / 100, y: route.stops[i * 2 + 1] / 100, label: `${route.name || t.route} ${i + 1}` })).join('\n'))}>{t.copyRoute}</button>
+										<button type="button" onClick={changeRoute}>{t.change}</button>
+										<button type="button" onClick={() => setRoute(null)}>{t.clear}</button>
+									</div>
+									<p>{t.paste}</p>
+									{!route.id && (trail!.length < FEWEST ? <p>{t.fewStops(FEWEST)}</p> : (
+										<form className="wmap-publish" onSubmit={publish}>
+											<h4>{t.publish}</h4>
+											<label>{t.routeName}<input required minLength={3} maxLength={MAX.name} autoComplete="off" value={route.name} onChange={(e) => setRoute({ ...route, name: e.target.value })} /></label>
+											<label>{t.routeNote}<textarea rows={3} maxLength={MAX.note} value={route.note} onChange={(e) => setRoute({ ...route, note: e.target.value })} /></label>
+											<button type="submit" className="wmap-go" disabled={sending}>{sending ? t.sending : t.send}</button>
+											<p>{t.account}</p>
+										</form>
+									))}
+								</>
+							)}
 						</section>
 					) : (
-						zone && (total(zone) > 0 || counted > 0) && <button type="button" className="wmap-go" onClick={makeRoute} disabled={!loaded || !counted}>{t.makeRoute}</button>
+						zone && (
+							<div className="wmap-acts">
+								{(total(zone) > 0 || counted > 0) && <button type="button" className="wmap-go" onClick={makeRoute} disabled={!loaded || !counted}>{t.makeRoute}</button>}
+								<button type="button" onClick={drawRoute}>{t.drawRoute}</button>
+								<a className="wmap-link" href={`${lang === 'es' ? '/es' : ''}/tools/routes/?map=${here}`}>{t.routesHere}</a>
+							</div>
+						)
 					)}
 
 					{info && (

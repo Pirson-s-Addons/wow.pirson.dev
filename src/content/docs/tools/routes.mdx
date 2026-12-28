@@ -1,0 +1,17 @@
+---
+title: Farming routes
+description: "Ore, herb, chest and fishing routes for WoW Forever made by players: vote for them, copy them into Gather Radar and share your own."
+template: splash
+prev: false
+next: false
+lastUpdated: false
+hero:
+  title: Farming routes
+  tagline: "Other players’ routes to gather in every zone. Vote for the good ones and take them into the game."
+---
+
+import Comments from '../../../components/Comments.astro';
+import Routes from '../../../components/tools/Routes.tsx';
+
+<div class="not-content"><Routes lang="en" client:load /></div>
+<Comments page="route" lang="en" />

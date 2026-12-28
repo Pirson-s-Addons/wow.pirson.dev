@@ -596,3 +596,39 @@ body:has(.wmap) .th.th .th-addon img {
 		min-height: 2.75rem;
 	}
 }
+
+/* a route: what to do with it, and sharing it */
+.wmap-body > .wmap-acts > button,
+.wmap-route > .wmap-acts > button {
+	flex: 1 1 auto;
+}
+.wmap .wmap-link {
+	display: grid;
+	flex: 1 1 100%;
+	place-items: center;
+	min-height: 2.4rem;
+}
+.wmap-publish {
+	display: grid;
+	gap: 0.6rem;
+	margin-top: 0.4rem;
+}
+.wmap-publish label {
+	display: grid;
+	gap: 0.25rem;
+}
+.wmap-publish textarea {
+	min-width: 0;
+	padding: 0.5rem 0.7rem;
+	font: inherit;
+	font-size: 1rem;
+	color: var(--text);
+	resize: vertical;
+	background: #100e18;
+	border: 1px solid #3a3548;
+	border-radius: 6px;
+}
+.wmap-publish textarea:focus-visible {
+	outline: 2px solid var(--gold);
+	outline-offset: 2px;
+}

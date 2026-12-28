@@ -1,5 +1,5 @@
 ---
-// Latest blog comments, hidden ones included, to hide or restore them (staff: admins and moderators).
+// Latest comments of the blog and the farming routes, hidden ones included, to hide or restore them (staff: admins and moderators).
 import Admin from '../../../components/admin/Admin.astro';
 import { db } from '../../../lib/db';
 import { when } from '../../../lib/admin';
@@ -19,7 +19,7 @@ const { rows } = await db.query<{ id: string; page_id: string; body: string; cre
 				<p class="empty">Aún no hay comentarios.</p>
 			) : (
 				<table>
-					<thead><tr><th>Fecha</th><th>Usuario</th><th>Post</th><th>Comentario</th><th>Estado</th><th /></tr></thead>
+					<thead><tr><th>Fecha</th><th>Usuario</th><th>Dónde</th><th>Comentario</th><th>Estado</th><th /></tr></thead>
 					<tbody>
 						{rows.map((c) => (
 							<tr>
@@ -27,7 +27,7 @@ const { rows } = await db.query<{ id: string; page_id: string; body: string; cre
 								<td>
 									<a href={`/admin/users/${c.user_id}/`}>{c.name}</a> {c.banned && <span class="tag bad">baneado</span>}
 								</td>
-								<td><a href={`/${c.page_id}/#comments-title`} target="_blank" rel="noopener">{c.page_id}</a></td>
+								<td><a href={c.page_id.startsWith('route/') ? `/es/tools/routes/?id=${c.page_id.slice(6)}#comments-title` : `/${c.page_id}/#comments-title`} target="_blank" rel="noopener">{c.page_id}</a></td>
 								<td style="white-space: pre-wrap; max-width: 40ch">{c.body}</td>
 								<td>{c.deleted_at ? <span class="tag bad">oculto</span> : <span class="tag good">visible</span>}</td>
 								<td>

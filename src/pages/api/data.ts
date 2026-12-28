@@ -9,7 +9,7 @@ export const prerender = false;
 
 const MAX = 512 * 1024;
 const LISTS = new Set(['tt']); // the rest are objects
-const ADDONS = new Set(['gr', 'rg', 'tt', 'dq']);
+const ADDONS = new Set(['ch', 'gr', 'rg', 'tt', 'dq']);
 const no = (status: number) => new Response(null, { status, headers: { 'cache-control': 'no-store' } });
 const yes = (body: unknown) => Response.json(body, { headers: { 'cache-control': 'no-store' } });
 

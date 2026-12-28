@@ -1,5 +1,6 @@
 ---
-// Comments under a blog post. The page is static, so they load in the browser from /api/comments.
+// Comments under a blog post, or under the farming route in the address (page="route", /tools/routes/?id=…). The page is
+// static, so they load in the browser from /api/comments.
 const { page, lang } = Astro.props as { page: string; lang: string };
 const es = lang === 'es';
 const p = es ? '/es' : '';
@@ -16,7 +17,7 @@ const words = {
 };
 ---
 
-<section class="comments not-content" data-comments={page} data-lang={lang} data-words={JSON.stringify(words)} aria-labelledby="comments-title">
+<section class="comments not-content" data-comments={page} hidden={page === 'route'} data-lang={lang} data-words={JSON.stringify(words)} aria-labelledby="comments-title">
 	<h2 id="comments-title">{es ? 'Comentarios' : 'Comments'}</h2>
 	<ol class="comment-list" data-list></ol>
 	<p class="comment-empty" data-empty hidden>{words.empty}</p>
@@ -34,7 +35,12 @@ const words = {
 <script>
 	type C = { id: string; name: string; image: string | null; body: string; at: string; canDelete: boolean };
 	for (const root of document.querySelectorAll<HTMLElement>('[data-comments]')) {
-		const page = root.dataset.comments!;
+		const route = new URLSearchParams(location.search).get('id');
+		if (root.dataset.comments === 'route' && !route) continue;
+		root.hidden = false;
+		const page = root.dataset.comments === 'route' ? `route/${route}` : root.dataset.comments!;
+		const signin = root.querySelector<HTMLAnchorElement>('[data-signin]')!;
+		signin.search = `?next=${encodeURIComponent(location.pathname + location.search + '#comments-title')}`;
 		const lang = root.dataset.lang!;
 		const w = JSON.parse(root.dataset.words!) as Record<string, string>;
 		const list = root.querySelector<HTMLOListElement>('[data-list]')!;
@@ -77,7 +83,7 @@ const words = {
 			list.replaceChildren(...j.comments.map(item));
 			root.querySelector<HTMLElement>('[data-empty]')!.hidden = j.comments.length > 0;
 			form.hidden = !j.me;
-			root.querySelector<HTMLElement>('[data-signin]')!.hidden = !!j.me;
+			signin.hidden = !!j.me;
 		}
 
 		form.addEventListener('submit', async (e) => {

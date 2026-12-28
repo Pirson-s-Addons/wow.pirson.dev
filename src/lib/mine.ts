@@ -1,5 +1,5 @@
-// What the visitor brings from the game (tools/import) or makes here: their own spots (gr), rotations and builds (rg),
-// tic-tac-toe games (tt), beaten bosses and dungeon runs (dq). It lives in the browser and, signed in, in the account too
+// What the visitor brings from the game (tools/import) or makes here: their characters (ch), their own spots (gr), rotations
+// and builds (rg), tic-tac-toe games (tt), beaten bosses and dungeon runs (dq). It lives in the browser and, signed in, in the account too
 // (/api/data). The copy of the account comes after the page: whoever shows this listens to the window's `pa-mine` event.
 import type { Rule } from './rotations/code';
 import type { Step } from './rotations/talents';
@@ -8,14 +8,39 @@ import type { Game } from './tictactoe/history';
 export interface Own { name: string; spec: number; order: Step[] }
 export interface Character { cls: string; level: number; rotations: { spec: number; name: string; rules: Rule[] }[] }
 export interface Run { key: string; at: number; secs: number; done: boolean; bosses: number; deaths: number; xp: number; money: number }
+// What the addons (Core/Share.lua) or Battle.net know of a character. Money in copper, times in seconds, `seen` in Unix time.
+export interface Pc {
+	name: string;
+	level: number;
+	seen: number;
+	game: 'forever' | 'era' | 'tbc' | 'mists' | 'other';
+	surname?: string;
+	realm?: string;
+	class?: string; // WARRIOR…
+	race?: string; // Human, Scourge…
+	female?: boolean;
+	faction?: string; // Alliance, Horde
+	zone?: string; // in the language of the game
+	xp?: number;
+	xpMax?: number;
+	rested?: number;
+	money?: number;
+	ilvl?: number;
+	quests?: number; // how many done
+	skills?: Record<string, [now: number, max: number]>; // by skill line
+	played?: number;
+	playedLevel?: number;
+	levels?: Record<string, number>; // played when it got to each
+}
 export interface Mine {
+	ch: Record<string, Pc>; // by pcKey (mine-read.ts)
 	gr: { nodes: Record<string, Record<string, number[]>> }; // by zone and resource: x, y, x, y… in thousandths, as in public/world/nodes
 	rg: { chars?: Record<string, Character>; builds?: Record<string, Own[]> }; // by "Name - Realm"; by class
 	tt: Game[];
 	dq: Record<string, { kills: Record<string, string[]>; runs: Run[] }>; // by "Name - Realm": bosses by dungeon, newest run first
 }
 export type Addon = keyof Mine;
-export const KEYS: Record<Addon, string> = { gr: 'pa-mine-gr', rg: 'pa-mine-rg', tt: 'att-history', dq: 'pa-mine-dq' };
+export const KEYS: Record<Addon, string> = { ch: 'pa-mine-ch', gr: 'pa-mine-gr', rg: 'pa-mine-rg', tt: 'att-history', dq: 'pa-mine-dq' };
 export const ADDONS = Object.keys(KEYS) as Addon[];
 
 const read = (key: string) => {

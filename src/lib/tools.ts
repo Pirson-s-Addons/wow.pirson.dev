@@ -26,6 +26,11 @@ const entries: Entry[] = [
 		text: ['Where each one appears in every zone, and the best route', 'Dónde sale cada uno en todas las zonas, y la mejor ruta'],
 	},
 	{
+		key: 'routes', icon: 134571, art: 43, addon: 'gr',
+		task: ['Follow a farming route', 'Sigue una ruta de farmeo'], name: ['Farming routes', 'Rutas de farmeo'],
+		text: ['Routes other players share: vote for them, copy them into the game and add yours', 'Las que comparten otros jugadores: vótalas, cópialas al juego y añade la tuya'],
+	},
+	{
 		key: 'rotations', icon: 132147, art: 229, addon: 'rg',
 		task: ['Learn your rotation', 'Aprende tu rotación'], name: ['Rotations', 'Rotaciones'],
 		text: ['Which spell comes next and why, a dummy to practise on, and an editor', 'Qué hechizo toca y por qué, un muñeco para practicar y un editor'],
@@ -51,9 +56,14 @@ const entries: Entry[] = [
 		text: ['Horde against Alliance, on a 3 × 3 board', 'Horda contra Alianza, en un tablero de 3 × 3'],
 	},
 	{
+		key: 'characters', icon: 136031, art: 3065,
+		task: ['See your characters', 'Mira tus personajes'], name: ['My characters', 'Mis personajes'],
+		text: ['Hours played, level, gold and professions of each one', 'Horas jugadas, nivel, oro y profesiones de cada uno'],
+	},
+	{
 		key: 'import', icon: 133633, art: 1,
 		task: ['Bring your game data', 'Trae tus datos del juego'], name: ['Import your data', 'Importar tus datos'],
-		text: ['Your spots, rotations, bosses and games, from the addons', 'Tus sitios, rotaciones, jefes y partidas, desde los addons'],
+		text: ['Your characters, spots, rotations and games, from the addons', 'Tus personajes, sitios, rotaciones y partidas, desde los addons'],
 	},
 ];
 

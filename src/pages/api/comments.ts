@@ -1,4 +1,4 @@
-// Comments of a blog post. Anyone reads; a signed-in user writes (one every 20 s); the author or staff hide one.
+// Comments of a blog post or a shared route. Anyone reads; a signed-in user writes (one every 20 s); the author or staff hide one.
 import type { APIRoute } from 'astro';
 import { db } from '../../lib/db';
 import { isStaff } from '../../lib/admin';
@@ -6,7 +6,7 @@ import { isStaff } from '../../lib/admin';
 export const prerender = false;
 
 const MAX = 2000;
-const POST_ID = /^(es\/)?blog\/[a-z0-9-]+$/;
+const POST_ID = /^(es\/)?blog\/[a-z0-9-]+$|^route\/\d{1,15}$/;
 
 export const GET: APIRoute = async ({ url, locals }) => {
 	const page = url.searchParams.get('page') ?? '';
@@ -37,7 +37,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	const page = String(f?.page ?? '');
 	const body = String(f?.body ?? '').trim();
 	if (!body || body.length > MAX) return Response.json({ error: 'length' }, { status: 400 });
-	const post = await db.query("select 1 from page where id = $1 and body is not null and not coalesce((data->>'draft')::boolean, false)", [page]);
+	const route = /^route\/(\d{1,15})$/.exec(page)?.[1];
+	const post = route
+		? await db.query('select 1 from route where id = $1 and deleted_at is null', [route])
+		: await db.query("select 1 from page where id = $1 and body is not null and not coalesce((data->>'draft')::boolean, false)", [page]);
 	if (!POST_ID.test(page) || !post.rowCount) return Response.json({ error: 'page' }, { status: 404 });
 	const recent = await db.query("select 1 from comment where user_id = $1 and created_at > now() - interval '20 seconds'", [me.id]);
 	if (recent.rowCount) return Response.json({ error: 'slow' }, { status: 429 });

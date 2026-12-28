@@ -5,3 +5,5 @@ declare namespace App {
 		ip: string | null;
 	}
 }
+
+declare const __GR_SOON__: boolean; // astro.config.mjs

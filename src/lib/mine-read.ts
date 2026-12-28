@@ -1,12 +1,15 @@
-// Reads what the addons leave in WTF/…/SavedVariables and puts it together with what was already here. All in the browser.
+// Reads what the addons leave in WTF/…/SavedVariables, or put in their code (share.ts), and puts it together with what was
+// already here. All in the browser.
 // Nobody else's name is taken: not the group's, nor who won the loot, nor who wrote a build.
 import gather from '../data/gather.json';
 import { isTable, list, parseLua, type Lua, type LuaTable } from './lua';
 import { decode, encode, type Rule } from './rotations/code';
 import { merge, type Game, type Result } from './tictactoe/history';
-import type { Addon, Character, Mine, Own, Run } from './mine';
+import type { Addon, Character, Mine, Own, Pc, Run } from './mine';
 
-export const FILES = /^(GatherRadar|RotationGuide|AzerothTicTacToe|AzerothTavernGames|DungeonQuestAtlas)\b[^/]*\.lua$/i;
+// every addon of ours keeps the characters
+export const FILES =
+	/^(Azeroth(AI|MapsGPS|TicTacToe|TavernGames)|ChocolateXPBar|ClassFramesForever|DRTrackerForever|DungeonQuestAtlas|EmojiReact|ForeverUnitFrames|GatherRadar|HandyNotes_(DungeonRaidLocations|Trove)|HealthBarTextForever|LootARangClassic|MapFixForever|MarkWheel|MillHelper|MoveExtraActionButton|ProfessionReagents|ProspectHelper|RGBCursor|RotationGuide|SealTimersForever|TransmogOutfitsForever|VendorItemFilter|WoWTranslator)\b[^/]*\.lua$/i;
 const CLASSES = /^(WARRIOR|PALADIN|HUNTER|ROGUE|PRIEST|SHAMAN|MAGE|WARLOCK|DRUID)$/;
 const CLOSE = 15; // yards: nearer than this it is the same spot
 const zones = gather.zones as unknown as Record<string, { count: Record<string, number>; yards: [number, number] }>;
@@ -116,10 +119,39 @@ function runs(db: LuaTable): Mine['dq'][string] {
 	return { kills: Object.fromEntries(Object.entries(kills).map(([k, v]) => [k, [...v]])), runs: log };
 }
 
+const GAMES: [upTo: number, Pc['game']][] = [[16000, 'era'], [17000, 'forever'], [20000, 'era'], [30000, 'tbc'], [50000, 'other'], [60000, 'mists']]; // by build: 16001 is 1.60.1
+const gameOf = (build: number) => GAMES.find(([n]) => build < n)?.[1] ?? 'other';
+export const pcName = (c: Pick<Pc, 'name' | 'surname'>) => (c.surname ? `${c.name} ${c.surname}` : c.name);
+/** Whose data it is: in Forever there are no realms, and nobody else has the whole name. */
+export const pcKey = (c: Pc) => [pcName(c).toLowerCase(), c.game, ...(c.game === 'forever' ? [] : [(c.realm ?? '').toLowerCase()])].join('|');
+
+// <any of our tables>.pirsonCharacters["Name Surname - Realm"] = { … } (Core/Share.lua says which fields)
+function people(all: Lua | undefined): Mine['ch'] {
+	const out: Mine['ch'] = {};
+	for (const [, c] of each(all)) {
+		if (!isTable(c)) continue;
+		const pc: Pc = { name: text(c.name, 40), level: num(c.level), seen: num(c.seen), game: gameOf(num(c.build)) };
+		if (!pc.name || !pc.seen || pc.level < 1 || pc.level > 100) continue;
+		for (const k of ['surname', 'realm', 'class', 'race', 'faction', 'zone'] as const) if (text(c[k], 60)) pc[k] = text(c[k], 60);
+		for (const k of ['xp', 'xpMax', 'rested', 'money', 'ilvl', 'quests', 'played', 'playedLevel'] as const) if (typeof c[k] === 'number' && num(c[k]) >= 0) pc[k] = num(c[k]);
+		if (c.female === true) pc.female = true;
+		const skills = each(c.skills).flatMap(([id, s]) => (/^\d{1,5}$/.test(id) && isTable(s) ? [[id, [num(s[1]), num(s[2])]] as const] : []));
+		if (skills.length) pc.skills = Object.fromEntries(skills) as Pc['skills'];
+		const levels = each(c.levels).filter(([lv, at]) => +lv >= 1 && +lv <= 100 && num(at) > 0);
+		if (levels.length) pc.levels = Object.fromEntries(levels) as Pc['levels'];
+		out[pcKey(pc)] = pc;
+	}
+	return out;
+}
+
 /** What a file has for the site, by addon. `path` gives the character's name: …/<realm>/<character>/SavedVariables/<file>. */
-export function readFile(path: string, src: string): Partial<Mine> {
-	const g = parseLua(src);
+export const readFile = (path: string, src: string) => readTables(path, parseLua(src));
+
+/** The same of a code: `addons` are the tables, and the characters come apart. */
+export function readTables(path: string, g: LuaTable, characters?: Lua): Partial<Mine> {
 	const out: Partial<Mine> = {};
+	const ch = [characters, ...Object.values(g).map((v) => (isTable(v) ? v.pirsonCharacters : undefined))].map(people).reduce(JOIN.ch);
+	if (Object.keys(ch).length) out.ch = ch;
 	if (isTable(g.GatherRadarDB)) out.gr = spots(g.GatherRadarDB);
 	if (isTable(g.RotationGuideAccountDB)) out.rg = rotations(g.RotationGuideAccountDB);
 	if (isTable(g.ATT_Data)) out.tt = games(g.ATT_Data, true);
@@ -132,6 +164,22 @@ export function readFile(path: string, src: string): Partial<Mine> {
 }
 
 const JOIN: { [A in Addon]: (old: Mine[A], more: Mine[A]) => Mine[A] } = {
+	// the one seen last, with what only the other says: Battle.net does not know the hours, nor the addon what it had not seen
+	ch: (old, more) => {
+		const out = { ...old };
+		for (const [key, c] of Object.entries(more)) {
+			const o = old[key];
+			if (!o) {
+				out[key] = c;
+				continue;
+			}
+			const [now, { xp, xpMax, rested, playedLevel, ...before }] = c.seen >= o.seen ? [c, o] : [o, c];
+			const levels = { ...c.levels, ...o.levels };
+			// what is of a level is no use on another
+			out[key] = { ...before, ...(before.level === now.level && { xp, xpMax, rested, playedLevel }), ...now, ...(Object.keys(levels).length && { levels }) };
+		}
+		return out;
+	},
 	gr: (old, more) => {
 		const nodes = structuredClone(old.nodes);
 		for (const [map, own] of Object.entries(more.nodes)) for (const [id, points] of Object.entries(own)) (nodes[map] ??= {})[id] = add(nodes[map][id] ?? [], points, zones[map].yards);
@@ -159,6 +207,7 @@ export const join = <A extends Addon>(a: A, old: Mine[A] | null | undefined, mor
 
 /** How much there is, in the order the page says it. */
 export const COUNT: { [A in Addon]: (d: Mine[A]) => number[] } = {
+	ch: (d) => [Object.keys(d).length, Math.round(Object.values(d).reduce((n, c) => n + (c.played ?? 0), 0) / 3600)],
 	gr: (d) => [Object.values(d.nodes).flatMap((z) => Object.values(z)).reduce((n, p) => n + p.length / 2, 0), Object.keys(d.nodes).length],
 	rg: (d) => [Object.keys(d.chars ?? {}).length, Object.values(d.chars ?? {}).reduce((n, c) => n + c.rotations.length, 0), Object.values(d.builds ?? {}).flat().length],
 	tt: (d) => [d.length, d.filter((g) => g.result === 'W').length],

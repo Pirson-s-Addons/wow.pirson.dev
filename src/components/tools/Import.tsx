@@ -1,26 +1,33 @@
-// Brings to the site what the addons save on the player's disk: files or the whole WTF folder, dropped or chosen, read here
-// (src/lib/mine-read.ts) and shown before anything is kept. Below, what the site already has, to look at or delete.
+// Brings to the site what the addons save: their code (/pirson in the game), pasted, or the files on the player's disk or the
+// whole WTF folder, dropped or chosen. Read here (src/lib/mine-read.ts) and shown before anything is kept. Below, what the site already has, to look at or delete.
 import { useEffect, useRef, useState } from 'react';
 import { ADDONS, drop, get, kept, put, signedIn, type Addon, type Mine } from '../../lib/mine';
-import { COUNT, FILES, join, readFile, unknown } from '../../lib/mine-read';
+import { COUNT, FILES, join, readFile, readTables, unknown } from '../../lib/mine-read';
+import { readCode } from '../../lib/share';
+import { SOON } from '../../lib/soon';
 import './Import.css';
 
 type Lang = 'en' | 'es';
 const n = (k: number, one: string, many: string, lang: Lang) => `${k.toLocaleString(lang)} ${k === 1 ? one : many}`;
-const ICONS: Record<Addon, string> = { gr: '/icons/134269.webp', rg: '/icons/132147.webp', tt: '/icons/133747.webp', dq: '/icons/134247.webp' };
-const NAMES: Record<Addon, string> = { gr: 'Gather Radar', rg: 'Rotation Guide', tt: 'Azeroth Tic-Tac-Toe', dq: 'Dungeon Quest Atlas' };
+const ICONS: Record<Addon, string> = { ch: '/icons/136031.webp', gr: '/icons/134269.webp', rg: '/icons/132147.webp', tt: '/icons/133747.webp', dq: '/icons/134247.webp' };
+const NAMES: Record<Lang, Record<Addon, string>> = {
+	en: { ch: 'Your characters', gr: 'Gather Radar', rg: 'Rotation Guide', tt: 'Azeroth Tic-Tac-Toe', dq: 'Dungeon Quest Atlas' },
+	es: { ch: 'Tus personajes', gr: 'Gather Radar', rg: 'Rotation Guide', tt: 'Azeroth Tic-Tac-Toe', dq: 'Dungeon Quest Atlas' },
+};
 const PATHS = {
 	Windows: 'C:\\Program Files (x86)\\World of Warcraft\\_forever_\\WTF',
 	Mac: '/Applications/World of Warcraft/_forever_/WTF',
 };
 const SAY: Record<Lang, { [A in Addon]: (c: number[]) => string }> = {
 	en: {
+		ch: ([a, b]) => `${n(a, 'character', 'characters', 'en')}, ${n(b, 'hour', 'hours', 'en')} played`,
 		gr: ([a, b]) => `${n(a, 'spot', 'spots', 'en')} in ${n(b, 'zone', 'zones', 'en')}`,
 		rg: ([a, b, c]) => `${n(a, 'character', 'characters', 'en')}, ${n(b, 'rotation', 'rotations', 'en')} and ${n(c, 'build', 'builds', 'en')}`,
 		tt: ([a, b]) => `${n(a, 'game', 'games', 'en')}, ${n(b, 'win', 'wins', 'en')}`,
 		dq: ([a, b]) => `${n(a, 'boss', 'bosses', 'en')} beaten and ${n(b, 'dungeon run', 'dungeon runs', 'en')}`,
 	},
 	es: {
+		ch: ([a, b]) => `${n(a, 'personaje', 'personajes', 'es')}, ${n(b, 'hora jugada', 'horas jugadas', 'es')}`,
 		gr: ([a, b]) => `${n(a, 'sitio', 'sitios', 'es')} en ${n(b, 'zona', 'zonas', 'es')}`,
 		rg: ([a, b, c]) => `${n(a, 'personaje', 'personajes', 'es')}, ${n(b, 'rotación', 'rotaciones', 'es')} y ${n(c, 'build', 'builds', 'es')}`,
 		tt: ([a, b]) => `${n(a, 'partida', 'partidas', 'es')}, ${n(b, 'victoria', 'victorias', 'es')}`,
@@ -29,6 +36,8 @@ const SAY: Record<Lang, { [A in Addon]: (c: number[]) => string }> = {
 };
 const TEXT = {
 	en: {
+		code: 'Paste your code', codeWhy: 'In the game, type /pirson, make your code and copy it. It carries your characters, with their hours, and what the addons keep.' + SOON.en, codeBad: 'That is not one of our codes. Copy it whole: it starts with PA1.', codeEmpty: 'The code is right, but there is nothing in it.', read: 'Read it',
+		orFiles: 'Or bring the files', orFilesWhy: 'For the addons that do not make codes yet, and for versions of the game that cannot.',
 		steps: [
 			['Leave the game, or type /reload', 'The addons only write their files then.'],
 			['Find the WTF folder', 'It is inside the game’s own folder. On most computers:'],
@@ -37,14 +46,16 @@ const TEXT = {
 		copy: 'Copy', copied: 'Copied',
 		drop: 'Drop the WTF folder or the addons’ files here', folder: 'Choose folder', files: 'Choose files',
 		private: 'Everything is read in your browser: no file is sent. Your browser may ask whether to “upload” the folder; it only means letting this page read it.',
-		reading: 'Reading…', found: 'This is what we found', nothing: 'There is no data from our addons there. Look for GatherRadar.lua, RotationGuide.lua, AzerothTicTacToe.lua or DungeonQuestAtlas.lua, inside SavedVariables.',
+		reading: 'Reading…', found: 'This is what we found', nothing: 'There is no data from our addons there. Look inside SavedVariables for the files named after them, such as GatherRadar.lua or RotationGuide.lua.',
 		broken: (f: string) => `${f} could not be read: it may be cut short. Leave the game and try again.`, site: 'The site’s map could not be loaded to compare your spots. Check your connection and try again.',
 		none: 'Nothing new', fresh: { gr: (k: number) => `${n(k, 'is', 'are', 'en')} not on the site’s map or already yours`, other: 'New or updated' },
 		save: 'Save it', cancel: 'Discard', saved: 'Saved.', full: 'Your browser has no room to save it.', pending: 'Saved in this browser, but it could not be sent to your account. It will be tried again.',
 		yours: 'What the site has of yours', empty: 'Nothing yet.', account: 'Kept in your account.', local: 'Kept in this browser only.', signIn: 'Sign in to have it on all your devices',
-		see: { gr: 'See them on the map', rg: 'See my rotations', tt: 'See my games', dq: 'Go to the dungeons' }, del: 'Delete', sure: 'Delete it?', yes: 'Yes, delete', no: 'No', deleted: 'Deleted.', failed: 'Your account could not be reached: nothing was deleted.',
+		see: { ch: 'See my characters', gr: 'See them on the map', rg: 'See my rotations', tt: 'See my games', dq: 'Go to the dungeons' }, del: 'Delete', sure: 'Delete it?', yes: 'Yes, delete', no: 'No', deleted: 'Deleted.', failed: 'Your account could not be reached: nothing was deleted.',
 	},
 	es: {
+		code: 'Pega tu código', codeWhy: 'En el juego, escribe /pirson, crea tu código y cópialo. Lleva tus personajes, con sus horas, y lo que guardan los addons.' + SOON.es, codeBad: 'Eso no es uno de nuestros códigos. Cópialo entero: empieza por PA1.', codeEmpty: 'El código está bien, pero no trae nada.', read: 'Leerlo',
+		orFiles: 'O trae los archivos', orFilesWhy: 'Para los addons que aún no crean códigos y para las versiones del juego que no pueden.',
 		steps: [
 			['Sal del juego o escribe /reload', 'Los addons solo escriben sus archivos en ese momento.'],
 			['Busca la carpeta WTF', 'Está dentro de la carpeta del juego. En la mayoría de ordenadores:'],
@@ -53,12 +64,12 @@ const TEXT = {
 		copy: 'Copiar', copied: 'Copiado',
 		drop: 'Suelta aquí la carpeta WTF o los archivos de los addons', folder: 'Elegir carpeta', files: 'Elegir archivos',
 		private: 'Todo se lee en tu navegador: no se envía ningún archivo. Puede que el navegador te pregunte si quieres «subir» la carpeta; solo significa dejar que esta página la lea.',
-		reading: 'Leyendo…', found: 'Esto es lo que hemos encontrado', nothing: 'Ahí no hay datos de nuestros addons. Busca GatherRadar.lua, RotationGuide.lua, AzerothTicTacToe.lua o DungeonQuestAtlas.lua, dentro de SavedVariables.',
+		reading: 'Leyendo…', found: 'Esto es lo que hemos encontrado', nothing: 'Ahí no hay datos de nuestros addons. Busca dentro de SavedVariables los archivos con sus nombres, como GatherRadar.lua o RotationGuide.lua.',
 		broken: (f: string) => `No se ha podido leer ${f}: puede estar a medias. Sal del juego y prueba otra vez.`, site: 'No se ha podido cargar el mapa de la web para comparar tus sitios. Revisa la conexión y prueba otra vez.',
 		none: 'Nada nuevo', fresh: { gr: (k: number) => `${n(k, 'no está', 'no están', 'es')} en el mapa de la web ni entre los tuyos`, other: 'Nuevo o cambiado' },
 		save: 'Guardar', cancel: 'Descartar', saved: 'Guardado.', full: 'Tu navegador no tiene sitio para guardarlo.', pending: 'Guardado en este navegador, pero no se ha podido enviar a tu cuenta. Se volverá a intentar.',
 		yours: 'Lo que la web tiene tuyo', empty: 'Todavía nada.', account: 'Guardado en tu cuenta.', local: 'Guardado solo en este navegador.', signIn: 'Inicia sesión para tenerlo en todos tus dispositivos',
-		see: { gr: 'Verlos en el mapa', rg: 'Ver mis rotaciones', tt: 'Ver mis partidas', dq: 'Ir a las mazmorras' }, del: 'Borrar', sure: '¿Borrarlo?', yes: 'Sí, borrar', no: 'No', deleted: 'Borrado.', failed: 'No se ha podido llegar a tu cuenta: no se ha borrado nada.',
+		see: { ch: 'Ver mis personajes', gr: 'Verlos en el mapa', rg: 'Ver mis rotaciones', tt: 'Ver mis partidas', dq: 'Ir a las mazmorras' }, del: 'Borrar', sure: '¿Borrarlo?', yes: 'Sí, borrar', no: 'No', deleted: 'Borrado.', failed: 'No se ha podido llegar a tu cuenta: no se ha borrado nada.',
 	},
 };
 
@@ -89,6 +100,7 @@ export default function Import({ lang = 'en' }: { lang?: Lang }) {
 	const [asking, setAsking] = useState<Addon | null>(null);
 	const [os, setOs] = useState<keyof typeof PATHS>('Windows');
 	const [copied, setCopied] = useState(false);
+	const [codeBad, setCodeBad] = useState(false);
 	const result = useRef<HTMLHeadingElement>(null);
 
 	const read = async (files: [string, File][]) => {
@@ -106,6 +118,24 @@ export default function Import({ lang = 'en' }: { lang?: Lang }) {
 				broken.push(file.name);
 			}
 		}
+		await show(all, broken, t.nothing);
+	};
+
+	const readPasted = async (e: React.FormEvent<HTMLFormElement>) => {
+		e.preventDefault();
+		const box = e.currentTarget.elements.namedItem('code') as HTMLTextAreaElement;
+		setBusy(true);
+		setNote(null);
+		setFound(null);
+		const got = await readCode(box.value);
+		setCodeBad(!got);
+		if (got) return show(readTables('', got.addons, got.characters), [], t.codeEmpty);
+		setBusy(false);
+		box.focus();
+	};
+
+	// what there is, next to what was already here
+	const show = async (all: Partial<Mine>, broken: string[], nothing: string) => {
 		try {
 			const rows: Row[] = [];
 			const next: Partial<Mine> = {};
@@ -120,7 +150,7 @@ export default function Import({ lang = 'en' }: { lang?: Lang }) {
 				if (!same) (next as Record<Addon, unknown>)[a] = now;
 			}
 			setFound({ rows, next, broken });
-			if (!rows.length && !broken.length) setNote({ text: t.nothing, bad: true });
+			if (!rows.length && !broken.length) setNote({ text: nothing, bad: true });
 		} catch {
 			setNote({ text: t.site, bad: true });
 		}
@@ -138,7 +168,7 @@ export default function Import({ lang = 'en' }: { lang?: Lang }) {
 		try {
 			for (const a of ADDONS) if (found!.next[a]) await put(a, found!.next[a] as never);
 			// the home, the map and the talents start at your level: with one character there is no doubt which
-			const levels = Object.values(found!.next.rg?.chars ?? {}).map((c) => c.level).filter((l) => l >= 1 && l <= 60);
+			const levels = Object.values(found!.next.ch ?? found!.next.rg?.chars ?? {}).map((c) => c.level).filter((l) => l >= 1 && l <= 60);
 			if (levels.length && (levels.length === 1 || !localStorage.getItem('pa-level'))) localStorage.setItem('pa-level', String(Math.max(...levels)));
 			setFound(null);
 			setNote(signedIn() && !kept() ? { text: t.pending, bad: true } : { text: t.saved });
@@ -149,7 +179,7 @@ export default function Import({ lang = 'en' }: { lang?: Lang }) {
 	};
 
 	useEffect(() => {
-		const show = () => {
+		const list = () => {
 			setMine(ADDONS.flatMap((a) => {
 				const d = get(a);
 				const count = d ? COUNT[a](d as never) : [];
@@ -157,10 +187,10 @@ export default function Import({ lang = 'en' }: { lang?: Lang }) {
 			}));
 			setInAccount(kept());
 		};
-		show();
+		list();
 		if (/Mac/.test(navigator.platform)) setOs('Mac');
-		addEventListener('pa-mine', show); // the account's come after the page
-		return () => removeEventListener('pa-mine', show);
+		addEventListener('pa-mine', list); // the account's come after the page
+		return () => removeEventListener('pa-mine', list);
 	}, []);
 	useEffect(() => {
 		// it comes below what was pressed: into view, and read out
@@ -194,6 +224,7 @@ export default function Import({ lang = 'en' }: { lang?: Lang }) {
 
 	// straight to what is yours: the zone with most of your spots, the class of your rotations
 	const where = (a: Addon) => {
+		if (a === 'ch') return `${p}/tools/characters/`;
 		if (a === 'dq') return lang === 'es' ? '/es/partidas-de-mazmorra/' : '/dungeon-runs/';
 		if (a === 'tt') return `${p}/tools/tic-tac-toe/`;
 		if (a === 'gr') {
@@ -210,10 +241,22 @@ export default function Import({ lang = 'en' }: { lang?: Lang }) {
 
 	return (
 		<div className="imp">
+			<form className="imp-code" onSubmit={readPasted} noValidate>
+				<h2><label htmlFor="imp-code">{t.code}</label></h2>
+				<p id="imp-code-why">{t.codeWhy}</p>
+				<textarea id="imp-code" name="code" rows={3} spellCheck={false} autoComplete="off" autoCapitalize="off" placeholder="PA1:…" aria-invalid={codeBad || undefined} aria-describedby={codeBad ? 'imp-code-bad' : 'imp-code-why'} onInput={() => setCodeBad(false)} />
+				{codeBad && <p id="imp-code-bad">{t.codeBad}</p>}
+				<button type="submit" className="btn btn-gold" disabled={busy}>{t.read}</button>
+			</form>
+
+			<section aria-labelledby="imp-files">
+				<h2 id="imp-files">{t.orFiles}</h2>
+				<p>{t.orFilesWhy}</p>
+			</section>
 			<ol className="imp-steps">
 				{t.steps.map(([title, text], i) => (
 					<li key={i}>
-						<h2>{title}</h2>
+						<h3>{title}</h3>
 						<p>{text}</p>
 						{i === 1 && (
 							<div className="imp-path">
@@ -249,7 +292,7 @@ export default function Import({ lang = 'en' }: { lang?: Lang }) {
 							<li key={a}>
 								<img src={ICONS[a]} alt="" width="44" height="44" />
 								<div>
-									<h3>{NAMES[a]}</h3>
+									<h3>{NAMES[lang][a]}</h3>
 									<p>{SAY[lang][a](count)}</p>
 								</div>
 								<span className={fresh ? 'new' : ''}>{!fresh ? t.none : a === 'gr' ? t.fresh.gr(fresh) : t.fresh.other}</span>
@@ -273,7 +316,7 @@ export default function Import({ lang = 'en' }: { lang?: Lang }) {
 								<li key={a}>
 									<img src={ICONS[a]} alt="" width="44" height="44" />
 									<div>
-										<h3>{NAMES[a]}</h3>
+										<h3>{NAMES[lang][a]}</h3>
 										<p>{SAY[lang][a](count)}</p>
 									</div>
 									{asking === a ? (
@@ -285,7 +328,7 @@ export default function Import({ lang = 'en' }: { lang?: Lang }) {
 									) : (
 										<span className="imp-ask">
 											<a href={where(a)}>{t.see[a]}</a>
-											<button type="button" onClick={() => setAsking(a)} aria-label={`${t.del}: ${NAMES[a]}`}>{t.del}</button>
+											<button type="button" onClick={() => setAsking(a)} aria-label={`${t.del}: ${NAMES[lang][a]}`}>{t.del}</button>
 										</span>
 									)}
 								</li>

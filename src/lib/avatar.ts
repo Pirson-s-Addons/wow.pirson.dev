@@ -36,7 +36,7 @@ export async function fetchImage(url: string) {
 
 // Google's picture or the top Battle.net character, with the user's own token; null when there is none.
 // get-access-token wants Better Auth's own account id (it refreshes an expired token itself)
-async function tokenFor(provider: 'google' | 'battlenet', headers: Headers) {
+export async function tokenFor(provider: 'google' | 'battlenet', headers: Headers) {
 	const account = (await auth.api.listUserAccounts({ headers })).find((a) => a.providerId === provider);
 	return account ? (await auth.api.getAccessToken({ body: { accountId: account.id }, headers })).accessToken : null;
 }
