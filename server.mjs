@@ -25,5 +25,11 @@ const HEADERS = {
 
 createServer((req, res) => {
 	for (const [name, value] of Object.entries(HEADERS)) res.setHeader(name, value);
+	// Cloudflare lets browsers keep an answer for four hours unless told otherwise: a picture published later stayed missing
+	const { writeHead } = res;
+	res.writeHead = (status, ...rest) => {
+		if (status === 404) res.setHeader('cache-control', 'no-store');
+		return writeHead.call(res, status, ...rest);
+	};
 	handler(req, res);
 }).listen(Number(process.env.PORT ?? 4321), process.env.HOST ?? '0.0.0.0', () => console.log('listening'));

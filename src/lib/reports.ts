@@ -12,7 +12,7 @@ export const channelOf = (kind: ReportKind) => (kind === 'bug' ? process.env.DIS
 export const GAMES = ['Retail', 'Classic', 'WoW Forever'] as const;
 export const CLIENTS = ['enUS', 'enGB', 'esES', 'esMX', 'deDE', 'frFR', 'itIT', 'ptBR', 'ruRU', 'koKR', 'zhCN', 'zhTW'] as const;
 // Tags only the staff sets: never offered as a category, and what the status email reports.
-const STATUS = new Set(['voting', 'planned', 'in progress', 'released', 'declined', 'confirmed', 'fixed', 'investigating', 'need info', 'wont fix', 'duplicate']);
+const STATUS = new Set(['voting', 'planned', 'in progress', 'released', 'declined', 'confirmed', 'fixed', 'investigating', 'need info', 'not a bug', 'wont fix', 'duplicate']);
 const NEW_ADDON = 'new';
 
 // Fields of each form and their maximum length; required ones are checked on the server too.
