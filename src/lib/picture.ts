@@ -7,6 +7,9 @@ export const pictureUrl = (userId: string, kind: Kind, v: number | Date) => `/ap
 // Hosts provider pictures may come from: Google, Battle.net and WoW's character renders.
 export const allowedImageHost = (host: string) => /(^|\.)(googleusercontent\.com|blizzard\.com|battle\.net|worldofwarcraft\.com)$/.test(host);
 
+// Screenshots of a bug report or an idea: how many, and how big each (checked in the form and again on the server).
+export const SHOTS = { max: 4, bytes: 10 * 1024 * 1024 };
+
 // Which picture the user shows: one of ours, none, or an outside URL (Google's, set at sign-up before ours existed).
 export function chosen(image: string | null | undefined): Kind | 'none' | 'external' {
 	if (!image) return 'none';

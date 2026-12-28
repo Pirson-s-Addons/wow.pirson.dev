@@ -42,7 +42,7 @@ export type Fields = Record<string, string>;
 export function validate(kind: ReportKind, raw: Record<string, unknown>) {
 	const f: Fields = {};
 	for (const [k, max] of Object.entries(FIELDS[kind])) {
-		const v = String(raw[k] ?? '').trim();
+		const v = String(raw[k] ?? '').replace(/\r\n/g, '\n').trim(); // a form sends every line break as two characters
 		if (v.length > max) return { error: `${k}: too long` };
 		if (v) f[k] = v;
 	}
@@ -103,7 +103,7 @@ export async function similar(kind: ReportKind, title: string, addon: string, la
 	return rank(await forumPosts(channel), title, addonName(addon, lang)).map((t) => ({ name: t.name, url: threadUrl(t), replies: Math.max(0, (t.message_count ?? 1) - 1) }));
 }
 
-export async function createReport(kind: ReportKind, f: Fields, lang: Lang, user: { id: string; name: string; email: string }) {
+export async function createReport(kind: ReportKind, f: Fields, lang: Lang, user: { id: string; name: string; email: string }, shots: Buffer[]) {
 	const channel = channelOf(kind)!;
 	const title = postTitle(kind, f, lang);
 	const thread = await discord<Thread>(`/channels/${channel}/threads`, {
@@ -113,6 +113,7 @@ export async function createReport(kind: ReportKind, f: Fields, lang: Lang, user
 			applied_tags: await tagsFor(channel, kind, f),
 			message: { content: postContent(kind, f, lang, user.name), allowed_mentions: { parse: [] } },
 		},
+		files: shots.map((data, i) => ({ name: `${lang === 'es' ? 'captura' : 'screenshot'}-${i + 1}.webp`, data: new Uint8Array(data) })),
 	});
 	forgetPosts(channel);
 	await db.query('insert into report (kind, user_id, lang, title, thread_id, guild_id, tags) values ($1, $2, $3, $4, $5, $6, $7)', [

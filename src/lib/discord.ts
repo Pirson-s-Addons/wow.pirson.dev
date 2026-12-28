@@ -1,5 +1,5 @@
 // Discord REST with the site's bot (DISCORD_BOT_TOKEN): the bug-reports and suggestions forums. Server-only.
-// The bot needs View Channel, Send Messages, Create Posts and Read Message History on both forums,
+// The bot needs View Channel, Send Messages, Create Posts, Attach Files and Read Message History on both forums,
 // and the Message Content intent (to quote the staff's answer in the status email).
 const API = 'https://discord.com/api/v10';
 
@@ -9,13 +9,21 @@ export type Message = { id: string; content: string; author: { id: string; bot?:
 
 export const enabled = () => !!process.env.DISCORD_BOT_TOKEN;
 
-export async function discord<T>(path: string, init?: { method?: string; body?: object }): Promise<T> {
+export async function discord<T>(path: string, init?: { method?: string; body?: object; files?: { name: string; data: Uint8Array<ArrayBuffer> }[] }): Promise<T> {
+	let body: string | FormData | undefined = init?.body && JSON.stringify(init.body);
+	if (init?.files?.length) {
+		const form = new FormData();
+		form.set('payload_json', body ?? '{}');
+		init.files.forEach((f, i) => form.set(`files[${i}]`, new Blob([f.data]), f.name));
+		body = form;
+	}
 	for (let attempt = 0; ; attempt++) {
 		const res = await fetch(API + path, {
 			method: init?.method ?? 'GET',
-			headers: { authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`, 'content-type': 'application/json', 'user-agent': 'DiscordBot (https://wow.pirson.dev, 1)' },
-			body: init?.body && JSON.stringify(init.body),
-			signal: AbortSignal.timeout(15_000),
+			// with files, fetch writes the content type itself (it carries the boundary)
+			headers: { authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`, ...(typeof body === 'string' && { 'content-type': 'application/json' }), 'user-agent': 'DiscordBot (https://wow.pirson.dev, 1)' },
+			body,
+			signal: AbortSignal.timeout(init?.files?.length ? 60_000 : 15_000),
 		});
 		// rate limited: wait what Discord asks, twice at most
 		if (res.status === 429 && attempt < 2) {

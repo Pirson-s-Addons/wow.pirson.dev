@@ -2,6 +2,7 @@
 // End of each addon guide: report a bug or suggest an idea. Each opens a modal form following the Discord forum's
 // template; while the title is typed, similar posts already in the forum are shown so people vote instead of repeating.
 import addons from '../data/addons.json';
+import { SHOTS } from '../lib/picture';
 
 const { addon, lang } = Astro.props as { addon: string; lang: string };
 const es = lang === 'es';
@@ -32,6 +33,8 @@ const T = es
 			addon: 'Addon',
 			newAddon: 'Addon nuevo',
 			version: 'Versión del addon',
+			latest: 'última',
+			otherVersion: 'Otra o no lo sé',
 			game: 'Juego',
 			client: 'Idioma del juego',
 			happens: 'Qué pasa',
@@ -40,7 +43,12 @@ const T = es
 			stepsHint: '1. Abro… 2. Pulso… 3. Sale…',
 			lua: 'Error de Lua (BugSack/BugGrabber)',
 			optional: 'opcional',
-			media: 'Captura o vídeo (enlace)',
+			shots: 'Capturas',
+			shotsDrop: 'Pulsa para elegirlas, arrástralas aquí o pégalas con Ctrl+V',
+			shotsHint: `Hasta ${SHOTS.max} imágenes PNG, JPG, WebP o AVIF, de ${SHOTS.bytes >> 20} MB cada una. El juego guarda las que haces con Impr Pant en su carpeta Screenshots. Se verán en Discord: tapa lo que no quieras enseñar.`,
+			shotsBad: `Alguna no se ha añadido: han de ser PNG, JPG, WebP o AVIF de hasta ${SHOTS.bytes >> 20} MB, y ${SHOTS.max} como mucho.`,
+			remove: 'Quitar',
+			media: 'Vídeo (enlace)',
 			category: 'Categoría',
 			problem: 'Qué problema resuelve',
 			ideaText: 'Tu idea',
@@ -59,6 +67,7 @@ const T = es
 				slow: 'Has enviado muchos en poco tiempo. Prueba dentro de un rato.',
 				off: 'Los envíos no están disponibles ahora mismo. Usa el Discord, por favor.',
 				discord: 'Discord no respondió. Inténtalo de nuevo en un momento.',
+				shots: 'Alguna captura no se ha podido leer. Quítala o prueba con otra.',
 				other: 'No se pudo enviar. Revisa los campos e inténtalo de nuevo.',
 			},
 		}
@@ -80,6 +89,8 @@ const T = es
 			addon: 'Addon',
 			newAddon: 'New addon',
 			version: 'Addon version',
+			latest: 'latest',
+			otherVersion: 'Another one or not sure',
 			game: 'Game',
 			client: 'Game language',
 			happens: 'What happens',
@@ -88,7 +99,12 @@ const T = es
 			stepsHint: '1. I open… 2. I click… 3. I see…',
 			lua: 'Lua error (BugSack/BugGrabber)',
 			optional: 'optional',
-			media: 'Screenshot or video (link)',
+			shots: 'Screenshots',
+			shotsDrop: 'Click to choose them, drag them here or paste them with Ctrl+V',
+			shotsHint: `Up to ${SHOTS.max} PNG, JPG, WebP or AVIF pictures, ${SHOTS.bytes >> 20} MB each. The game keeps the ones you take with Print Screen in its Screenshots folder. They are shown on Discord: cover what you do not want to show.`,
+			shotsBad: `Some were not added: they must be PNG, JPG, WebP or AVIF of up to ${SHOTS.bytes >> 20} MB, and ${SHOTS.max} at most.`,
+			remove: 'Remove',
+			media: 'Video (link)',
 			category: 'Category',
 			problem: 'What problem does it solve',
 			ideaText: 'Your idea',
@@ -107,6 +123,7 @@ const T = es
 				slow: 'You sent several in a short time. Try again in a while.',
 				off: 'Sending is not available right now. Please use the Discord.',
 				discord: 'Discord did not answer. Try again in a moment.',
+				shots: 'One of the screenshots could not be read. Remove it or try another one.',
 				other: 'It could not be sent. Check the fields and try again.',
 			},
 		};
@@ -114,7 +131,7 @@ const next = encodeURIComponent(Astro.url.pathname + '#feedback');
 const fid = (k: string, kind: string) => `fb-${kind}-${k}`;
 ---
 
-<section id="feedback" class="feedback not-content" data-feedback data-lang={lang} data-errors={JSON.stringify(T.errors)} data-t={JSON.stringify({ sending: T.sending, send: T.send, replies: T.replies })}>
+<section id="feedback" class="feedback not-content" data-feedback data-lang={lang} data-errors={JSON.stringify(T.errors)} data-t={JSON.stringify({ sending: T.sending, send: T.send, replies: T.replies, shotsBad: T.shotsBad, remove: T.remove, latest: T.latest })}>
 	<h2>{T.head}</h2>
 	<p>{T.lead}</p>
 	<div class="feedback-actions">
@@ -164,7 +181,7 @@ const fid = (k: string, kind: string) => `fb-${kind}-${k}`;
 							<select id={fid('addon', kind)} name="addon" required>
 								{kind === 'idea' && <option value="new">{T.newAddon}</option>}
 								{addons.map((a) => (
-									<option value={a.id} selected={a.id === addon}>
+									<option value={a.id} selected={a.id === addon} data-version={a.version}>
 										{a.name}
 									</option>
 								))}
@@ -173,8 +190,10 @@ const fid = (k: string, kind: string) => `fb-${kind}-${k}`;
 						{kind === 'bug' && (
 							<div class="fb-f">
 								<label for={fid('version', kind)}>{T.version}</label>
-								<input id={fid('version', kind)} name="version" required maxlength="40" value={current.version ?? ''} data-error={fid('version-e', kind)} />
-								<p class="fb-err" id={fid('version-e', kind)}>{T.required}</p>
+								<select id={fid('version', kind)} name="version" required>
+									{current.version && <option>{current.version}</option>}
+									<option data-other>{T.otherVersion}</option>
+								</select>
 							</div>
 						)}
 						<div class="fb-f">
@@ -200,6 +219,20 @@ const fid = (k: string, kind: string) => `fb-${kind}-${k}`;
 								<select id={fid('category', kind)} name="category" />
 							</div>
 						)}
+					</div>
+
+					<div class="fb-f">
+						<label for={fid('shots', kind)}>
+							{T.shots} <small>({T.optional})</small>
+						</label>
+						<div class="fb-drop" data-drop>
+							<input id={fid('shots', kind)} type="file" accept="image/png,image/jpeg,image/webp,image/avif" multiple aria-describedby={fid('shots-h', kind)} />
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg>
+							<b>{T.shotsDrop}</b>
+							<small id={fid('shots-h', kind)}>{T.shotsHint}</small>
+						</div>
+						<ul class="fb-shots" data-shots />
+						<p class="fb-err" role="status" data-shots-error />
 					</div>
 
 					{(kind === 'bug'
@@ -254,6 +287,7 @@ const fid = (k: string, kind: string) => `fb-${kind}-${k}`;
 </section>
 
 <script>
+	import { SHOTS } from '../lib/picture';
 	const root = document.querySelector<HTMLElement>('[data-feedback]');
 	if (root) {
 		const lang = root.dataset.lang!;
@@ -323,6 +357,30 @@ const fid = (k: string, kind: string) => `fb-${kind}-${k}`;
 			field('title').addEventListener('input', search);
 			field('addon').addEventListener('change', search);
 
+			// every version published of the addon, the newest one chosen; the one of the last build until they arrive
+			const versions = form.querySelector<HTMLSelectElement>('[name=version]');
+			if (versions) {
+				const fill = (list: string[]) => {
+					const picked = versions.selectedIndex > 0 ? versions.value : '';
+					versions.replaceChildren(...list.map((v, i) => new Option(i ? v : `${v} (${t.latest})`, v)), versions.querySelector('[data-other]')!);
+					if (picked) versions.value = picked;
+					if (!picked || versions.selectedIndex < 0) versions.selectedIndex = 0;
+				};
+				const load = async () => {
+					const addon = field('addon').value;
+					const r = await fetch(`/api/versions?addon=${addon}`).catch(() => null);
+					const list = r?.ok ? ((await r.json()) as string[]) : [];
+					if (list.length && field('addon').value === addon) fill(list);
+				};
+				root.querySelector('[data-open=bug]')!.addEventListener('click', load, { once: true });
+				field('addon').addEventListener('change', (e) => {
+					const { version } = (e.target as HTMLSelectElement).selectedOptions[0].dataset;
+					versions.selectedIndex = 0; // the version chosen was another addon's
+					fill(version ? [version] : []);
+					load();
+				});
+			}
+
 			// idea categories come from the forum's tags
 			const cats = form.querySelector<HTMLElement>('[data-categories]');
 			if (cats)
@@ -335,20 +393,69 @@ const fid = (k: string, kind: string) => `fb-${kind}-${k}`;
 					})
 					.catch(() => {});
 
+			// screenshots: chosen, dropped anywhere on the dialog or pasted
+			const drop = form.querySelector<HTMLElement>('[data-drop]')!;
+			const picker = drop.querySelector('input')!;
+			const thumbs = form.querySelector<HTMLElement>('[data-shots]')!;
+			let shots: File[] = [];
+			const setShots = (next: File[]) => {
+				shots = next.filter((f) => picker.accept.split(',').includes(f.type) && f.size <= SHOTS.bytes).slice(0, SHOTS.max);
+				form.querySelector('[data-shots-error]')!.textContent = shots.length < next.length ? t.shotsBad : '';
+				thumbs.querySelectorAll('img').forEach((i) => URL.revokeObjectURL(i.src));
+				thumbs.replaceChildren(
+					...shots.map((f) => {
+						const li = document.createElement('li');
+						const x = Object.assign(document.createElement('button'), { type: 'button', textContent: '✕', title: t.remove, ariaLabel: `${t.remove} ${f.name}` });
+						x.addEventListener('click', () => (setShots(shots.filter((s) => s !== f)), picker.focus()));
+						li.append(Object.assign(new Image(), { src: URL.createObjectURL(f), alt: f.name }), x);
+						return li;
+					}),
+				);
+			};
+			picker.addEventListener('change', () => {
+				setShots([...shots, ...picker.files!]);
+				picker.value = ''; // so the same file can be chosen again after removing it
+			});
+			document.addEventListener('paste', (e) => {
+				const files = [...(e.clipboardData?.files ?? [])];
+				// text copied from an editor may bring a picture of itself: that is text
+				if (!dialog.open || form.hidden || !files.length || e.clipboardData!.types.includes('text/plain')) return;
+				e.preventDefault();
+				setShots([...shots, ...files]);
+			});
+			// on the whole dialog: a file dropped beside the box would open in the tab, and what was written would be lost
+			dialog.addEventListener('dragover', (e) => {
+				if (!e.dataTransfer?.types.includes('Files')) return;
+				e.preventDefault();
+				drop.classList.toggle('over', !form.hidden);
+			});
+			dialog.addEventListener('dragleave', (e) => !dialog.contains(e.relatedTarget as Node | null) && drop.classList.remove('over'));
+			dialog.addEventListener('drop', (e) => {
+				if (!e.dataTransfer?.files.length) return;
+				e.preventDefault();
+				drop.classList.remove('over');
+				if (!form.hidden) setShots([...shots, ...e.dataTransfer.files]);
+			});
+
 			form.addEventListener('submit', async (e) => {
 				e.preventDefault(); // only reached when the browser found every field valid
 				const btn = form.querySelector<HTMLButtonElement>('.fb-send')!;
 				btn.disabled = true;
 				btn.textContent = t.sending;
 				status.textContent = '';
-				const body = { kind, lang, ...Object.fromEntries(new FormData(form)) };
-				const r = await fetch('/api/reports', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null);
+				const body = new FormData(form);
+				body.set('kind', kind);
+				body.set('lang', lang);
+				for (const f of shots) body.append('shots', f);
+				const r = await fetch('/api/reports', { method: 'POST', body }).catch(() => null);
 				const j = r ? ((await r.json().catch(() => ({}))) as { url?: string; error?: string }) : {};
 				btn.disabled = false;
 				btn.textContent = t.send;
 				if (j.url) {
 					dialog.querySelector<HTMLAnchorElement>('[data-done-link]')!.href = j.url;
 					form.reset();
+					field('addon').dispatchEvent(new Event('change')); // back to this page's addon, and its versions
+					setShots([]);
 					box.hidden = true;
 					show(dialog, 'done');
 				} else status.textContent = errors[j.error ?? ''] ?? errors.other;
@@ -408,6 +515,8 @@ const fid = (k: string, kind: string) => `fb-${kind}-${k}`;
 	.fb-dialog {
 		width: min(44rem, calc(100vw - 2rem));
 		max-height: calc(100dvh - 2rem);
+		/* the site's reset takes away the margin that centres it */
+		margin: auto;
 		padding: 1.25rem 1.5rem 1.5rem;
 		border: 1px solid var(--sl-color-gray-5);
 		border-radius: 1rem;
@@ -455,6 +564,9 @@ const fid = (k: string, kind: string) => `fb-${kind}-${k}`;
 	.fb-gate {
 		padding: 1rem 0 0;
 	}
+	.fb-gate p {
+		margin-bottom: 1rem;
+	}
 	.fb-form {
 		display: grid;
 		gap: 0.9rem;
@@ -471,8 +583,15 @@ const fid = (k: string, kind: string) => `fb-${kind}-${k}`;
 		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
 		gap: 0.9rem;
 	}
+	/* its four lists go two by two, not three and one */
+	[data-kind='bug'] .fb-grid {
+		grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+	}
 	.fb-f {
 		display: grid;
+		/* as narrow as its column: the longest addon name does not widen it */
+		grid-template-columns: minmax(0, 1fr);
+		min-width: 0;
 		gap: 0.3rem;
 		margin: 0;
 	}
@@ -514,6 +633,83 @@ const fid = (k: string, kind: string) => `fb-${kind}-${k}`;
 		border-color: #ff7b76;
 	}
 	.fb-f :is(input, textarea):user-invalid + .fb-err {
+		display: block;
+	}
+	.fb-drop {
+		position: relative;
+		display: grid;
+		justify-items: center;
+		gap: 0.3rem;
+		padding: 1rem;
+		border: 1.5px dashed rgb(255 255 255 / 0.16);
+		border-radius: 0.6rem;
+		background: rgb(255 255 255 / 0.02);
+		font-size: var(--sl-text-sm);
+		text-align: center;
+		text-wrap: pretty;
+	}
+	.fb-drop:is(:hover, .over, :focus-within) {
+		border-color: var(--arcane);
+		background: rgb(196 127 243 / 0.08);
+	}
+	.fb-drop:has(:focus-visible) {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 1px;
+	}
+	/* over the whole box and unseen, not display: none: it keeps its place in the tab order and for screen readers */
+	.fb-drop input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		opacity: 0;
+		cursor: pointer;
+	}
+	.fb-drop svg {
+		width: 1.8rem;
+		height: 1.8rem;
+		fill: none;
+		stroke: var(--gold);
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.fb-shots {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+		gap: 0.6rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.fb-shots:empty {
+		display: none;
+	}
+	.fb-shots :global(li) {
+		position: relative;
+		margin: 0;
+	}
+	.fb-shots :global(img) {
+		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		border: 1px solid var(--line);
+		border-radius: 0.5rem;
+	}
+	.fb-shots :global(button) {
+		position: absolute;
+		top: 0.25rem;
+		right: 0.25rem;
+		width: 2.5rem;
+		height: 2.5rem;
+		color: #fff;
+		background: rgb(8 7 12 / 0.85);
+		border: 1px solid var(--line);
+		border-radius: 50%;
+		cursor: pointer;
+	}
+	/* always there, so screen readers hear it change */
+	.fb-err[data-shots-error] {
 		display: block;
 	}
 	.fb-similar {
