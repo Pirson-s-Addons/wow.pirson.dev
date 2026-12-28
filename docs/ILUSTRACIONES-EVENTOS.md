@@ -3,7 +3,7 @@
 Los eventos son lo único del atlas sin arte grande en el juego. Cada imagen se pide con **su escena + el estilo común** (en inglés, que es como mejor responden las IA de imágenes). El décimo, el saco de dormir, ya tiene la suya.
 
 - **Tamaño:** 2,5:1, como mínimo 1600 × 640 px. Si la herramienta no da ese formato, la más ancha que tenga y se recorta: lo importante, en la franja central.
-- **Nombre del archivo:** la clave del evento, por ejemplo `WINTER.png`. Al recibirlas se guardan en `public/atlas/art/<CLAVE>.webp` (640 px) y `<CLAVE>-wide.webp` (1600 px), y se enseñan en `Cards.astro` y `EventPage.astro`.
+- **Nombre del archivo:** la clave del evento, por ejemplo `WINTER.png`. Al recibirlas se guardan en `public/atlas/art/<CLAVE>.webp` (640 px) y `<CLAVE>-wide.webp` (1600 px), y se enseñan en `EventPage.astro`; la lista de eventos (`Events.astro`) y la de Inicio (`Start.astro`) llevan el icono del calendario.
 
 ## Estilo común
 

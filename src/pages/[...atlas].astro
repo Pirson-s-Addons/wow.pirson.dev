@@ -2,13 +2,21 @@
 // Every Atlas page in every language: /dungeons/…, /es/mazmorras/…, /de/dungeons/… (src/lib/atlas/data.ts
 // builds the paths). Each one is a view of the addon's window: section, crumbs and content.
 import assert from 'node:assert/strict';
-import { T, T2, T3, TODO, className, fmt, type Lang } from '../lib/atlas/i18n';
-import { pages, bossLevel, bossName, classQuests, dungeonName, factionName, questName, itemName, raidName, eventName, eventQuests, href, addon, chainOf, dungeonOfQuest, itemDrops, itemReps, itemRewards, itemSets, questReps, L, type Page } from '../lib/atlas/data';
+import { T, T2, T3, TODO, className, fmt, wow, type Lang } from '../lib/atlas/i18n';
+import { pages, byLevel, bossLevel, bossName, classQuests, dungeonName, factionName, questName, itemName, raidName, eventName, eventQuests, href, addon, chainOf, dungeonOfQuest, itemDrops, itemReps, itemRewards, itemSets, questReps, L, type Page } from '../lib/atlas/data';
 import Layout, { type Crumb, type Section } from '../components/atlas/Layout.astro';
-import { bookIcon, eventIcon, icon, sectionIcon } from '../lib/atlas/view';
 import PageHead from '../components/PageHead.astro';
-import Home from '../components/atlas/Home.astro';
-import Cards from '../components/atlas/Cards.astro';
+import { bookIcon, eventIcon, icon, sectionIcon } from '../lib/atlas/view';
+import { characterMarks } from '../lib/atlas/marks';
+import Start from '../components/atlas/Start.astro';
+import Dungeons from '../components/atlas/Dungeons.astro';
+import Raids from '../components/atlas/Raids.astro';
+import Quests from '../components/atlas/Quests.astro';
+import Events from '../components/atlas/Events.astro';
+import Loot from '../components/atlas/Loot.astro';
+import Runs from '../components/atlas/Runs.astro';
+import Book from '../components/atlas/Book.astro';
+import Jump from '../components/atlas/Jump.astro';
 import DungeonPage from '../components/atlas/DungeonPage.astro';
 import QuestPage from '../components/atlas/QuestPage.astro';
 import ItemPage from '../components/atlas/ItemPage.astro';
@@ -40,8 +48,12 @@ const t = T[lang];
 const t2 = T2[lang];
 const t3 = T3[lang];
 const raids = { label: L(lang, 'TAB_RAIDS'), href: href(lang, { kind: 'raids' }) };
-const byLevel = [...addon.Dungeons].sort((a, b) => a.minLevel - b.minLevel || a.maxLevel - b.maxLevel);
-const dungeons = { label: L(lang, 'TAB_DUNGEONS'), href: href(lang, { kind: 'home' }) };
+const dungeons = { label: L(lang, 'TAB_DUNGEONS'), href: href(lang, { kind: 'dungeons' }) };
+const quests = { label: L(lang, 'TAB_QUESTS'), href: href(lang, { kind: 'quests' }) };
+const loot = { label: L(lang, 'LOOT'), href: href(lang, { kind: 'loot' }) };
+const events = { label: t2.events, href: href(lang, { kind: 'events' }) };
+const classes = { label: t3.classes, href: href(lang, { kind: 'classes' }) };
+const reps = { label: t2.reputations, href: href(lang, { kind: 'reputations' }) };
 // a quest's book: its dungeon, its event, its chain, or just itself
 const questHome = (id: number) => {
 	const d = dungeonOfQuest.get(id)?.[0];
@@ -50,7 +62,7 @@ const questHome = (id: number) => {
 };
 // the way to a quest or an item, through the place it belongs to: dungeon, raid, event, reputation or class
 type Way = { section: Section; crumbs: Crumb[] };
-const wayToRep = (r: (typeof addon.Reputations)[number]): Way => ({ section: 'journeys', crumbs: [{ label: t2.reputations, href: href(lang, { kind: 'reputations' }) }, { label: factionName(lang, r), href: href(lang, { kind: 'reputation', r }) }] });
+const wayToRep = (r: (typeof addon.Reputations)[number]): Way => ({ section: 'character', crumbs: [reps, { label: factionName(lang, r), href: href(lang, { kind: 'reputation', r }) }] });
 const wayToDungeon = (d: (typeof addon.Dungeons)[number]): Way => ({ section: 'dungeons', crumbs: [dungeons, { label: dungeonName(lang, d), href: href(lang, { kind: 'dungeon', d }) }] });
 const wayToRaid = (r: (typeof addon.Raids)[number]): Way => ({ section: 'raids', crumbs: [raids, { label: raidName(lang, r), href: href(lang, { kind: 'raid', r }) }] });
 const wayToQuest = (id: number): Way | undefined => {
@@ -58,9 +70,9 @@ const wayToQuest = (id: number): Way | undefined => {
 	if (d) return wayToDungeon(d);
 	const r = addon.Raids.find((x) => x.quests?.some((q) => chain.includes(q)));
 	if (r) return wayToRaid(r);
-	if (e) return { section: 'events', crumbs: [{ label: t2.events, href: href(lang, { kind: 'events' }) }, { label: eventName(lang, e), href: href(lang, { kind: 'event', e }) }] };
+	if (e) return { section: 'quests', crumbs: [quests, events, { label: eventName(lang, e), href: href(lang, { kind: 'event', e }) }] };
 	const cls = Object.keys(classQuests).find((c) => classQuests[c].includes(id));
-	if (cls) return { section: 'classes', crumbs: [{ label: T3[lang].classes, href: href(lang, { kind: 'classes' }) }, { label: className(lang, cls), href: href(lang, { kind: 'class', cls }) }] };
+	if (cls) return { section: 'quests', crumbs: [quests, classes, { label: className(lang, cls), href: href(lang, { kind: 'class', cls }) }] };
 	const rep = questReps.get(id)?.[0];
 	return rep && wayToRep(rep.r);
 };
@@ -73,7 +85,7 @@ const wayToItem = (id: number): Way | undefined => {
 	const rep = itemReps.get(id)?.[0];
 	if (rep) return wayToRep(rep.r);
 	if (addon.Collectibles.some((c) => c.id === id)) return { section: 'collection', crumbs: [{ label: L(lang, 'TAB_COLLECT'), href: href(lang, { kind: 'collection' }) }] };
-	return itemSets.has(id) || addon.Legendaries.some((l) => l.id === id) ? { section: 'tiers', crumbs: [{ label: L(lang, 'TIER_TITLE'), href: href(lang, { kind: 'tiers' }) }] } : undefined;
+	return itemSets.has(id) || addon.Legendaries.some((l) => l.id === id) ? { section: 'loot', crumbs: [loot, { label: L(lang, 'LOOT_SETS'), href: href(lang, { kind: 'tiers' }) }] } : undefined;
 };
 
 // a boss page's title and description (search results): %1 boss, %2 dungeon or raid, %3 level, %4 items
@@ -90,15 +102,35 @@ const BOSS_T: Record<Lang, [string, string]> = {
 	tw: ['%1：掉落與等級 - %2 - WoW Forever', '%2中的%1（等級%3），WoW Forever：全部%4件掉落物品與機率，以及3D模型。'],
 };
 
+// what every raid or dungeon has beside its breadcrumb: the way to the others (Jump.astro)
+const others = {
+	dungeon: byLevel.map((d) => ({ name: dungeonName(lang, d), url: href(lang, { kind: 'dungeon', d }), note: `${d.minLevel}–${d.maxLevel}` })),
+	raid: addon.Raids.map((r) => ({ name: raidName(lang, r), url: href(lang, { kind: 'raid', r }), note: wow(L(lang, 'RAID_PLAYERS'), r.size) })),
+};
+
 let section: Section = 'dungeons';
 let crumbs: Crumb[] = [];
 let title = '';
 let description = '';
 const way = (w: Way | undefined, n: string) => ([section, crumbs] = [w?.section ?? section, [...(w?.crumbs ?? []), { label: n }]]);
 switch (page.kind) {
-	case 'home':
+	case 'start':
+		section = 'start';
+		[title, description] = ['Dungeon Quest Atlas - WoW Forever', t.homeDesc];
+		break;
+	case 'dungeons':
+		crumbs = [dungeons];
 		[title, description] = [t.homeTitle, t.homeDesc];
 		break;
+	case 'quests':
+	case 'loot':
+	case 'runs': {
+		const n = L(lang, { quests: 'TAB_QUESTS', loot: 'LOOT', runs: 'RUN_HISTORY' }[page.kind]);
+		section = page.kind === 'runs' ? 'character' : page.kind;
+		crumbs = [{ label: n }];
+		[title, description] = [`${n} - WoW Forever`, TODO[lang][page.kind]];
+		break;
+	}
 	case 'dungeon': {
 		const n = dungeonName(lang, page.d);
 		const lv = `${page.d.minLevel}-${page.d.maxLevel}`;
@@ -146,31 +178,31 @@ switch (page.kind) {
 	}
 	case 'event': {
 		const n = eventName(lang, page.e);
-		section = 'events';
+		section = 'quests';
 		[title, description] = [fmt(t2.eventTitle, n), fmt(t2.eventDesc, n, eventQuests(page.e).length)];
-		crumbs = [{ label: t2.events, href: href(lang, { kind: 'events' }) }, { label: n }];
+		crumbs = [quests, events, { label: n }];
 		break;
 	}
 	case 'tiers':
 		[title, description] = [`${L(lang, 'TIER_TITLE')} (Tier 0, 0.5, 1) - WoW Forever`, t2.tiersDesc];
-		section = 'tiers';
-		crumbs = [{ label: L(lang, 'TIER_TITLE') }];
+		section = 'loot';
+		crumbs = [loot, { label: L(lang, 'LOOT_SETS') }];
 		break;
 	case 'reputations':
-		section = 'journeys';
+		section = 'character';
 		[title, description] = [t2.repsTitle, t2.repsDesc];
-		crumbs = [{ label: t2.reputations }];
+		crumbs = [reps];
 		break;
 	case 'classes':
-		section = 'classes';
+		section = 'quests';
 		[title, description] = [`${T3[lang].classes} - WoW Forever`, T3[lang].classesDesc];
-		crumbs = [{ label: T3[lang].classes }];
+		crumbs = [quests, classes];
 		break;
 	case 'class': {
 		const n = className(lang, page.cls);
-		section = 'classes';
+		section = 'quests';
 		[title, description] = [fmt(T3[lang].classTitle, n), fmt(T3[lang].classDesc, n, classQuests[page.cls].length)];
-		crumbs = [{ label: T3[lang].classes, href: href(lang, { kind: 'classes' }) }, { label: n }];
+		crumbs = [quests, classes, { label: n }];
 		break;
 	}
 	case 'collection':
@@ -179,15 +211,15 @@ switch (page.kind) {
 		crumbs = [{ label: L(lang, 'TAB_COLLECT') }];
 		break;
 	case 'pvp':
-		section = 'pvp';
+		section = 'character';
 		[title, description] = [`${L(lang, 'TAB_PVP')} - WoW Forever`, T3[lang].pvpDesc];
 		crumbs = [{ label: L(lang, 'TAB_PVP') }];
 		break;
 	case 'reputation': {
 		const n = factionName(lang, page.r);
-		section = 'journeys';
+		section = 'character';
 		[title, description] = [fmt(T3[lang].repTitle, n), fmt(T3[lang].repDesc, n)];
-		crumbs = [{ label: t2.reputations, href: href(lang, { kind: 'reputations' }) }, { label: n }];
+		crumbs = [reps, { label: n }];
 		break;
 	}
 	case 'search':
@@ -201,8 +233,8 @@ switch (page.kind) {
 		[title, description] = [`${L(lang, 'TAB_RAIDS')} - WoW Forever`, fmt(t2.raidDesc, addon.Raids.map((r) => raidName(lang, r)).join(', '), '10-40')];
 		break;
 	case 'events':
-		section = 'events';
-		crumbs = [{ label: t2.events }];
+		section = 'quests';
+		crumbs = [quests, events];
 		[title, description] = [`${t2.events} - WoW Forever`, t2.eventDesc.replace('%1', t2.events).replace('%2', String(addon.EventList.reduce((n, e) => n + eventQuests(e).length, 0)))];
 		break;
 	case 'tutorials':
@@ -215,20 +247,21 @@ const q = page.kind === 'quest' ? questHome(page.id) : undefined;
 ---
 
 <Layout lang={lang} page={page} title={title} description={description} section={section} crumbs={crumbs}>
-	{page.kind === 'home' && <Home lang={lang} />}
+	{page.kind === 'dungeon' && <Jump slot="jump" lang={lang} places={others.dungeon} at={byLevel.indexOf(page.d)} words="DUNGEON" />}
+	{page.kind === 'raid' && <Jump slot="jump" lang={lang} places={others.raid} at={addon.Raids.indexOf(page.r)} words="RAID" />}
+	{page.kind === 'start' && <Start lang={lang} />}
+	{page.kind === 'dungeons' && <Dungeons lang={lang} />}
+	{page.kind === 'raids' && <Raids lang={lang} />}
+	{page.kind === 'quests' && <Quests lang={lang} />}
+	{page.kind === 'events' && <Events lang={lang} />}
+	{page.kind === 'loot' && <Loot lang={lang} />}
 	{
-		page.kind === 'raids' && (
+		page.kind === 'runs' && (
 			<>
-				<PageHead lang={lang} title={L(lang, 'TAB_RAIDS')} text={TODO[lang].raids} icon={sectionIcon('raids')} addon="dq" />
-				<Cards lang={lang} kind="raids" first />
-			</>
-		)
-	}
-	{
-		page.kind === 'events' && (
-			<>
-				<PageHead lang={lang} title={t2.events} text={TODO[lang].events} icon={sectionIcon('events')} addon="dq" />
-				<Cards lang={lang} kind="events" first />
+				<PageHead lang={lang} title={L(lang, 'RUN_HISTORY')} text={TODO[lang].runs} icon={sectionIcon('runs')} addon="dq" />
+				<Book label={L(lang, 'TAB_CHARACTER')} marks={characterMarks(lang)} at={href(lang, { kind: 'runs' })}>
+					<Runs lang={lang} />
+				</Book>
 			</>
 		)
 	}

@@ -1,23 +1,22 @@
 ---
-// Journeys (Journeys.lua): the reputations as renown cards, each to its own page, and what is coming, on the dark page.
-import { T2, TODO, LANG, wow, type Lang } from '../../lib/atlas/i18n';
-import { addon, factionName, isOpen, raidName, repZone, dungeonName, href, L } from '../../lib/atlas/data';
-import { icon, sectionIcon, upcoming } from '../../lib/atlas/view';
+// Reputations (Reputations.lua) as renown cards, each to its own page.
+import { T2, TODO, wow, type Lang } from '../../lib/atlas/i18n';
+import { addon, factionName, raidName, repZone, dungeonName, href, L } from '../../lib/atlas/data';
+import { characterMarks } from '../../lib/atlas/marks';
+import { icon, sectionIcon } from '../../lib/atlas/view';
+import Book from './Book.astro';
 import PageHead from '../PageHead.astro';
 
 interface Props {
 	lang: Lang;
 }
 const { lang } = Astro.props;
-const date = (d: string) => new Intl.DateTimeFormat(LANG[lang].html, { dateStyle: 'long' }).format(new Date(`${d}T12:00:00Z`));
-const days = (d: string) => new Intl.RelativeTimeFormat(LANG[lang].html).format(Math.ceil((new Date(`${d}T12:00:00Z`).getTime() - Date.now()) / 864e5), 'day');
 const groups = [...new Set(addon.Reputations.map((r) => r.group))];
 const gives = (r: (typeof addon.Reputations)[number]) => Object.values(r.items ?? {}).flat().length || (r.rewards ?? 0);
-const raids = addon.Raids.filter((r) => r.unlock && !isOpen(r));
 ---
 
 <PageHead lang={lang} title={T2[lang].reputations} text={TODO[lang].journeys} icon={sectionIcon('journeys')} addon="dq" />
-<div class="grid">
+<Book label={L(lang, 'TAB_CHARACTER')} marks={characterMarks(lang)} at={href(lang, { kind: 'reputations' })}>
 	<div>
 		{groups.map((group) => (
 			<Fragment>
@@ -43,26 +42,5 @@ const raids = addon.Raids.filter((r) => r.unlock && !isOpen(r));
 				</ul>
 			</Fragment>
 		))}
-		<h2 class="at-h">{L(lang, 'JOURNEY_UPCOMING')}</h2>
-		<ul class="timeline">
-			{
-				raids.map((r) => (
-					<li>
-						<span class="when">
-							{date(r.unlock!)} <span class="soon">{days(r.unlock!)}</span>
-						</span>
-						<a href={href(lang, { kind: 'raid', r })}>{raidName(lang, r)}</a>
-					</li>
-				))
-			}
-			{
-				addon.Upcoming.map((u) => (
-					<li>
-						<span class="when">{L(lang, `RAID_SEASON_${u.season}`)}</span>
-						{upcoming(lang, u).join(', ')}
-					</li>
-				))
-			}
-		</ul>
 	</div>
-</div>
+</Book>

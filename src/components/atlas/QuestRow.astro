@@ -22,7 +22,7 @@ const second = [q.minLevel && wow(L(lang, 'REQUIRES_LEVEL'), q.minLevel), zone &
 const level = (s: number) => addon.Quests[s]?.level;
 ---
 
-<li data-faction={q.faction ?? 'Both'} data-name={mates.map((m) => questName(lang, m)).join(' ')}>
+<li data-faction={q.faction ?? 'Both'} data-min={q.minLevel} data-max={q.level} data-name={mates.map((m) => questName(lang, m)).join(' ')}>
 	<a class:list={['qrow', chain && 'chain']} href={href(lang, { kind: 'quest', id })} aria-current={current ? 'page' : undefined}>
 		<span class:list={['st', q.repeatable && 'repeat']} aria-hidden="true"></span>
 		<span class="tt">{questName(lang, id)}</span>

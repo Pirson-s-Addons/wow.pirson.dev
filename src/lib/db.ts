@@ -117,6 +117,15 @@ create table if not exists staff_log (
 	action text not null,
 	target text
 );
+-- what each user brought from the game or made in the tools (src/lib/mine.ts), one row an addon. updated_at is its version:
+-- in milliseconds, as the browser sends it back
+create table if not exists game_data (
+	user_id text not null references "user"(id) on delete cascade,
+	addon text not null,             -- gr | rg | tt | dq
+	data jsonb not null,
+	updated_at timestamptz not null default date_trunc('milliseconds', now()),
+	primary key (user_id, addon)
+);
 -- images uploaded from the editor, served at /media/<id>.webp
 create table if not exists media (
 	id text primary key,

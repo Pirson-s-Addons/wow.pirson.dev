@@ -1,9 +1,11 @@
 ---
-// A raid: opening date and size, then a tab for each thing known of it: bosses with their loot, quests, tier and
+// A raid: opening date and size, then a bookmark for each thing known of it: bosses with their loot, quests, tier and
 // legendary gear, the bosses behind a gate, the attunement chain and the map.
 import { className, CLASS_COLOR, CLASS_KEYS, LANG, T2, wow, type Lang } from '../../lib/atlas/i18n';
 import { addon, isBoss, isOpen, itemDrops, raidName, href, itemName, L, type Raid } from '../../lib/atlas/data';
 import { icon, itemIcon, art } from '../../lib/atlas/view';
+import type { Mark } from '../../lib/atlas/marks';
+import Book from './Book.astro';
 import CopyMenu from './CopyMenu.astro';
 import BossTabs from './BossTabs.astro';
 import ClassSets from './ClassSets.astro';
@@ -12,7 +14,6 @@ import Gate from './Gate.astro';
 import Legendary from './Legendary.astro';
 import QuestList from './QuestList.astro';
 import Steps from './Steps.astro';
-import Tabs from './Tabs.astro';
 import PageHead from '../PageHead.astro';
 
 interface Props {
@@ -28,13 +29,14 @@ const quests = (r.quests ?? []).filter((id) => addon.Quests[id]);
 const legends = addon.Legendaries.filter((l) => l.raid === r.key);
 const tier = addon.RaidTier.tokens.flat().some((id) => itemDrops.get(id)?.some((d) => d.raid === r));
 const maps = !!addon.Maps[r.key]?.length;
-const tabs = [
-	{ key: 'bosses', label: L(lang, 'TAB_BOSSES_LOOT') },
-	...(quests.length ? [{ key: 'quests', label: L(lang, 'TAB_QUESTS') }] : []),
-	...(tier || legends.length ? [{ key: 'gear', label: L(lang, 'LOOT_SETS') }] : []),
-	...(r.gate ? [{ key: 'gate', label: L(lang, 'GATE_TAB') }] : []),
-	...(att ? [{ key: 'attune', label: L(lang, 'RAID_TAB_ATTUNE') }] : []),
-	...(maps ? [{ key: 'map', label: L(lang, 'MAP') }] : []),
+const pic = (file: string) => icon(file, 'large');
+const marks: Mark[] = [
+	{ key: 'bosses', label: L(lang, 'TAB_BOSSES_LOOT'), icon: pic('inv_misc_bone_humanskull_01'), count: bosses.filter(isBoss).length },
+	...(quests.length ? [{ key: 'quests', label: L(lang, 'TAB_QUESTS'), icon: pic('inv_misc_note_02'), count: quests.length }] : []),
+	...(tier || legends.length ? [{ key: 'gear', label: L(lang, 'LOOT_SETS'), icon: pic('inv_chest_plate16') }] : []),
+	...(r.gate ? [{ key: 'gate', label: L(lang, 'GATE_TAB'), icon: pic('inv_misc_statue_02') }] : []),
+	...(att ? [{ key: 'attune', label: L(lang, 'RAID_TAB_ATTUNE'), icon: pic('inv_misc_key_10') }] : []),
+	...(maps ? [{ key: 'map', label: L(lang, 'MAP'), icon: pic('inv_misc_map_01') }] : []),
 ];
 ---
 
@@ -43,12 +45,12 @@ const tabs = [
 		<span>{wow(L(lang, 'RAID_PLAYERS'), r.size)}</span>
 		<span>{isOpen(r) ? <b>{T2[lang].open}</b> : `${L(lang, 'JOURNEY_UPCOMING')}: ${when}`}</span>
 		<span>{L(lang, 'TAB_BOSSES')}: <b>{bosses.filter(isBoss).length}</b></span>
-		{r.isForever && <span>{L(lang, 'KIND_FOREVER')}</span>}
+		{r.isForever && <span>{L(lang, 'NEW_IN_FOREVER')}</span>}
 	</p>
 	{r.entrance && <CopyMenu slot="side" lang={lang} id={`way-entrance-${r.key}`} point={{ label: title, ...r.entrance }} button={L(lang, 'MAP_ENTRANCE')} icon="https://wow.zamimg.com/images/wow/icons/small/spell_arcane_teleportironforge.jpg" />}
 </PageHead>
 
-<Tabs of="raid" label={title} tabs={tabs} />
+<Book label={title} marks={marks} tabs="raid">
 <section class="tab-panel" data-tab-of="raid" data-tab="bosses" role="tabpanel" aria-labelledby="tab-bosses">
 	<div>
 		{!bosses.length && <p>{L(lang, 'RAID_NO_BOSSES')}</p>}
@@ -123,3 +125,4 @@ const tabs = [
 		</section>
 	)
 }
+</Book>

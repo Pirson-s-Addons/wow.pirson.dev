@@ -3,7 +3,9 @@
 // honor rank gives.
 import { className, CLASS_COLOR, CLASS_KEYS, TODO, wow, type Lang } from '../../lib/atlas/i18n';
 import { addon, factionName, gameWord, hasPage, href, itemName, L, mapName, pvpRows, standing, type Battleground } from '../../lib/atlas/data';
+import { characterMarks } from '../../lib/atlas/marks';
 import { art, levelWord, sectionIcon } from '../../lib/atlas/view';
+import Book from './Book.astro';
 import ClassSets from './ClassSets.astro';
 import CopyMenu from './CopyMenu.astro';
 import Factions from './Factions.astro';
@@ -27,6 +29,7 @@ const classes = [...CLASS_KEYS].sort((a, b) => className(lang, a).localeCompare(
 ---
 
 <PageHead lang={lang} title={L(lang, 'TAB_PVP')} text={TODO[lang].pvp} icon={sectionIcon('pvp')} addon="dq" />
+<Book label={L(lang, 'TAB_CHARACTER')} marks={characterMarks(lang)} at={href(lang, { kind: 'pvp' })}>
 <Tabs of="pvp" label={L(lang, 'TAB_PVP')} tabs={[{ key: 'grounds', label: L(lang, 'REP_GROUP_PVP') }, { key: 'sets', label: L(lang, 'PVP_SETS') }, { key: 'ranks', label: L(lang, 'PVP_HONOR') }]} />
 
 <section class="tab-panel" data-tab-of="pvp" data-tab="grounds" role="tabpanel" aria-labelledby="tab-grounds">
@@ -106,3 +109,4 @@ const classes = [...CLASS_KEYS].sort((a, b) => className(lang, a).localeCompare(
 		</div>
 	</div>
 </section>
+</Book>

@@ -2,7 +2,9 @@
 // One reputation: whose it is and where, its quartermaster, what it gives at each standing and the quests that raise it.
 import { fmt, T2, T3, type Lang } from '../../lib/atlas/i18n';
 import { addon, dungeonName, factionName, hasPage, href, L, name, raidName, repZone, standing, type Reputation } from '../../lib/atlas/data';
+import { characterMarks } from '../../lib/atlas/marks';
 import { icon } from '../../lib/atlas/view';
+import Book from './Book.astro';
 import CopyMenu from './CopyMenu.astro';
 import LootRow from './LootRow.astro';
 import PrevNext from './PrevNext.astro';
@@ -39,6 +41,7 @@ const link = (x?: Reputation) => x && { name: factionName(lang, x), href: href(l
 	{fmt(T3[lang].repDesc, n)}
 	{r.vendor && <CopyMenu slot="side" lang={lang} id="way-vendor" point={{ label: vendor!, mapID: r.vendor.mapID, x: r.vendor.x, y: r.vendor.y }} button={`${L(lang, 'PVP_VENDOR')}: ${vendor}`} />}
 </PageHead>
+<Book label={L(lang, 'TAB_CHARACTER')} marks={characterMarks(lang)} at={href(lang, { kind: 'reputations' })}>
 <div class:list={['grid', levels.length > 0 && quests.length > 0 && 'halves']}>
 	{
 		levels.length > 0 && (
@@ -75,3 +78,4 @@ const link = (x?: Reputation) => x && { name: factionName(lang, x), href: href(l
 	{!levels.length && !r.quests?.length && <p class="dim">{T2[lang].searchNone}</p>}
 </div>
 <PrevNext lang={lang} prev={link(mates[at - 1])} next={link(mates[at + 1])} />
+</Book>

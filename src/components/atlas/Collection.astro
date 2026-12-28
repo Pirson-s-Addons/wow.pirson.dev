@@ -1,14 +1,15 @@
 ---
 // The collection (Collectibles.lua): mounts, pets, toys and useful items, each with how to get it and, when it has a
-// model, its look in 3D. Filters: what it is, its faction, its name. The Undermine Reals are its other tab, as in the addon.
+// model, its look in 3D. A bookmark for each kind, and one more for the Undermine Reals, as in the addon.
 import { T2, T3, TODO, wow, type Lang } from '../../lib/atlas/i18n';
 import { addon, hasPage, href, itemName, L } from '../../lib/atlas/data';
 import { camera3d, icon, itemIcon, model3d, portrait, quality, QUALITY, sectionIcon, ways } from '../../lib/atlas/view';
+import type { Mark } from '../../lib/atlas/marks';
+import Book from './Book.astro';
 import CopyMenu from './CopyMenu.astro';
 import Factions from './Factions.astro';
 import Fill from './Fill.astro';
 import Reals from './Reals.astro';
-import Tabs from './Tabs.astro';
 import PageHead from '../PageHead.astro';
 
 const { lang } = Astro.props as { lang: Lang };
@@ -18,28 +19,29 @@ const CATS = [
 	['toy', 'inv_misc_toy_07'],
 	['useful', 'inv_misc_bag_10'],
 ] as const;
-const list = CATS.flatMap(([cat]) => addon.Collectibles.filter((c) => c.cat === cat && hasPage(c.id)).sort((a, b) => quality(lang, b.id) - quality(lang, a.id) || itemName(lang, a.id).localeCompare(itemName(lang, b.id))));
-const count = (cat: string) => list.filter((c) => c.cat === cat).length;
+const lists = CATS.map(([cat, pic]) => ({
+	cat, pic, label: L(lang, `COL_CAT_${cat.toUpperCase()}`),
+	list: addon.Collectibles.filter((c) => c.cat === cat && hasPage(c.id)).sort((a, b) => quality(lang, b.id) - quality(lang, a.id) || itemName(lang, a.id).localeCompare(itemName(lang, b.id))),
+}));
+const marks: Mark[] = [...lists.map((x) => ({ key: x.cat, label: x.label, icon: icon(x.pic, 'large'), count: x.list.length })), { key: 'reals', label: L(lang, 'TAB_REALS'), icon: icon('inv_misc_coin_16', 'large') }];
 ---
 
 <PageHead lang={lang} title={L(lang, 'TAB_COLLECT')} text={TODO[lang].collection} icon={sectionIcon('collection')} addon="dq" />
-<Tabs of="collection" label={L(lang, 'TAB_COLLECT')} tabs={[{ key: 'all', label: L(lang, 'TAB_COLLECT') }, { key: 'reals', label: L(lang, 'TAB_REALS') }]} />
-<section class="tab-panel" data-tab-of="collection" data-tab="all" role="tabpanel" aria-labelledby="tab-all">
-<div class="grid" data-grid>
+<Book label={L(lang, 'TAB_COLLECT')} marks={marks} tabs="collection">
+{lists.map((x, at) => (
+<section class="tab-panel" data-tab-of="collection" data-tab={x.cat} role="tabpanel" aria-labelledby={`tab-${x.cat}`} hidden={at ? 'until-found' : undefined}>
+<div data-grid>
 	<div class="filters">
-		<button type="button" class="round" data-filter="kind:all" aria-pressed="true"><img src="/atlas/art/logo_dqa.webp" alt="" width="32" height="32" />{L(lang, 'KIND_ALL')}</button>
-		{CATS.map(([cat, pic]) => <button type="button" class="round" data-filter={`kind:${cat}`} aria-pressed="false"><img src={icon(pic, 'large')} alt="" width="32" height="32" />{L(lang, `COL_CAT_${cat.toUpperCase()}`)} <small>{count(cat)}</small></button>)}
-		<span class="sep"></span>
 		<Factions lang={lang} />
-		<input type="search" class="at-find" data-find placeholder={T3[lang].filter} aria-label={T3[lang].filter} />
+		<input type="search" name="find" class="at-find" data-find placeholder={T3[lang].filter} aria-label={`${T3[lang].filter}: ${x.label}`} />
 	</div>
 	<ul class="collect">
 		{
-			list.map((c) => {
+			x.list.map((c) => {
 				const n = itemName(lang, c.id);
 				const model = model3d(c);
 				return (
-					<li data-faction={c.faction ?? 'Both'} data-tags={c.cat} data-name={n} style={`--qc:${QUALITY[quality(lang, c.id)]}`}>
+					<li data-faction={c.faction ?? 'Both'} data-name={n} style={`--qc:${QUALITY[quality(lang, c.id)]}`}>
 						{model ? (
 							<button type="button" class="look" data-model={model} data-name={n} data-camera={JSON.stringify(camera3d(c)).replace('"0deg ', '"35deg ') /* a mount is long: three quarters */} aria-label={`${T3[lang].in3d}: ${n}`}>
 								<img src={portrait({ name: n, display: c.display })} alt="" width="120" height="120" loading="lazy" />
@@ -53,15 +55,15 @@ const count = (cat: string) => list.filter((c) => c.cat === cat).length;
 								<a href={href(lang, { kind: 'item', id: c.id })}>{n}</a>
 								{c.faction && <span class:list={['fac', c.faction.toLowerCase()]} title={L(lang, `FACTION_${c.faction.toUpperCase()}`)} />}
 							</h2>
-							<p class="kind">{[L(lang, `COL_CAT_${c.cat.toUpperCase()}`), c.level && wow(L(lang, 'COL_LEVEL'), c.level)].filter(Boolean).join(', ')}</p>
-							<ul class="ways">
+							{c.level && <p class="kind">{wow(L(lang, 'COL_LEVEL'), c.level)}</p>}
+							<ol class="ways">
 								{ways(lang, c).map((w, i) => (
 									<li>
 										<Fill text={w.text} args={w.args} />
 										{w.points[0] && <CopyMenu lang={lang} id={`way-${c.id}-${i}`} point={w.points[0]} all={w.points} />}
 									</li>
 								))}
-							</ul>
+							</ol>
 						</div>
 					</li>
 				);
@@ -71,9 +73,11 @@ const count = (cat: string) => list.filter((c) => c.cat === cat).length;
 	<p class="empty" data-none hidden>{T2[lang].searchNone}</p>
 </div>
 </section>
+))}
 <section class="tab-panel" data-tab-of="collection" data-tab="reals" role="tabpanel" aria-labelledby="tab-reals" hidden="until-found">
 	<Reals lang={lang} />
 </section>
+</Book>
 <dialog id="look3d" class="look3d" closedby="any" aria-labelledby="look3d-name">
 	<h2 id="look3d-name"></h2>
 	<div class="boss-stage"></div>

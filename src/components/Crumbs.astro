@@ -14,7 +14,8 @@ const { label, steps } = Astro.props;
 </nav>
 
 <style>
-	ol {
+	/* with the class: the atlas resets its lists and links, and which of the two styles comes last changes in the build */
+	.way-back ol {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0 0.5rem;
@@ -32,17 +33,17 @@ const { label, steps } = Astro.props;
 		margin-right: 0.5rem;
 		color: var(--muted);
 	}
-	a {
+	.way-back a {
 		display: inline-block;
 		padding-block: 0.4rem;
 		color: var(--muted);
 		text-decoration: none;
 	}
-	a:hover {
+	.way-back a:hover {
 		color: #fff;
 		text-decoration: underline;
 	}
-	a[aria-current] {
+	.way-back a[aria-current] {
 		color: var(--text);
 	}
 	/* a long name is cut, not wrapped: it is the title right below */
@@ -59,7 +60,7 @@ const { label, steps } = Astro.props;
 	}
 	/* on a phone, the last three in one line */
 	@media (max-width: 36rem) {
-		ol {
+		.way-back ol {
 			flex-wrap: nowrap;
 			white-space: nowrap;
 		}

@@ -19,14 +19,16 @@ export const GET: APIRoute = ({ params }) => {
 	const lang = params.lang as Lang;
 	const quest = '/atlas/ui/quest-available.webp';
 	const t = T3[lang];
-	const sections: [string, Extract<Section, 'raids' | 'events' | 'tiers' | 'reputations' | 'classes' | 'collection' | 'pvp' | 'tutorials'>, string][] = [
+	const sections: [string, Extract<Section, 'raids' | 'events' | 'tiers' | 'reputations' | 'classes' | 'collection' | 'pvp' | 'tutorials' | 'quests' | 'loot' | 'runs'>, string][] = [
 		[L(lang, 'TAB_RAIDS'), 'raids', 'inv_misc_head_dragon_01'], [t.classes, 'classes', 'inv_misc_book_09'], [L(lang, 'LOOT_SETS'), 'tiers', 'inv_chest_plate16'],
+		[L(lang, 'TAB_QUESTS'), 'quests', 'inv_misc_note_02'], [L(lang, 'LOOT'), 'loot', 'inv_misc_bag_10'], [L(lang, 'RUN_HISTORY'), 'runs', 'inv_misc_pocketwatch_01'],
 		[L(lang, 'TAB_COLLECT'), 'collection', 'ability_mount_ridinghorse'], [T2[lang].reputations, 'reputations', 'achievement_reputation_01'], [L(lang, 'TAB_PVP'), 'pvp', 'inv_bannerpvp_02'],
 		[T2[lang].events, 'events', 'inv_misc_gift_01'], [t.tutorials, 'tutorials', 'inv_misc_book_07'],
 	];
 	const zones = Object.keys(world.zones).filter((id) => mapName(lang, +id));
 	const rows: Row[] = [
-		[L(lang, 'TAB_DUNGEONS'), href(lang, { kind: 'home' }), 's', null, '/atlas/art/logo_dqa.webp'],
+		['Dungeon Quest Atlas', href(lang, { kind: 'start' }), 's', null, '/atlas/art/logo_dqa.webp'],
+		[L(lang, 'TAB_DUNGEONS'), href(lang, { kind: 'dungeons' }), 's', null, 'spell_arcane_teleportironforge'],
 		...sections.map(([n, kind, pic]): Row => [n, href(lang, { kind }), 's', null, pic]),
 		...tools(lang).filter((k) => k.key !== 'atlas').map((k): Row => [k.key === 'map' ? t.worldMap : k.name, k.url, 't', t.tools, k.icon]),
 		// the class tools exist in English and Spanish only

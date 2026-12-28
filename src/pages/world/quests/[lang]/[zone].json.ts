@@ -1,8 +1,7 @@
-// Who gives the atlas's quests in a zone and where, for the world map: [x, y, side, giver, [name, url, level, note]…]
+// Who gives the atlas's quests in a zone and where, for the world map: [x, y, side, giver, [name, url, level, note, type]…]
 import type { APIRoute } from 'astro';
-import { addon, dungeonName, dungeonOfQuest, href, questName } from '../../../../lib/atlas/data';
+import { addon, href, questName, questType } from '../../../../lib/atlas/data';
 import { place } from '../../../../lib/atlas/view';
-import { className } from '../../../../lib/atlas/i18n';
 import gather from '../../../../data/gather.json';
 
 export const prerender = true;
@@ -25,9 +24,8 @@ export const GET: APIRoute = ({ params }) => {
 	for (const [id, key] of byZone.get(params.zone!) ?? []) {
 		const [q, p] = [addon.Quests[id], addon.Places[key]];
 		if (!givers.has(key)) givers.set(key, [p.x, p.y, p.faction?.[0] ?? 'B', place(lang, key).name]);
-		const where = (dungeonOfQuest.get(+id) ?? []).map((d) => dungeonName(lang, d));
-		const note = where[0] ?? q.classes?.map((c) => className(lang, c)).join(', ') ?? '';
-		givers.get(key)!.push([questName(lang, id), href(lang, { kind: 'quest', id: +id }), q.minLevel ?? q.level ?? 0, note]);
+		const { type, about } = questType(lang, +id);
+		givers.get(key)!.push([questName(lang, id), href(lang, { kind: 'quest', id: +id }), q.minLevel ?? q.level ?? 0, about, type]);
 	}
 	return Response.json([...givers.values()]);
 };

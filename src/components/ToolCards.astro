@@ -39,6 +39,11 @@ interface Props {
 	.doors li:nth-child(-n + 2) {
 		grid-column: span 3;
 	}
+	/* four left: two and two, not three and one */
+	.doors li:nth-child(3):nth-last-child(4),
+	.doors li:nth-child(3):nth-last-child(4) ~ li {
+		grid-column: span 3;
+	}
 	.doors a {
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr);

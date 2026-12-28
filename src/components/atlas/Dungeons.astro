@@ -1,0 +1,127 @@
+---
+// Every dungeon by what it is to your level (UI/Pages.lua, UI/Plan.lua): for it, later on and outleveled, as cards or as a
+// list, each with what its quests give and the level they leave you at. Written for the default level; the script moves
+// them when the visitor has said theirs.
+import { fmt, T, TODO, wow, type Lang } from '../../lib/atlas/i18n';
+import { byLevel, dungeonGain, dungeonName, href, L, mapName, questCounts } from '../../lib/atlas/data';
+import { DEFAULT, fit, gain, group, pack, type Group } from '../../lib/atlas/me';
+import type { Mark } from '../../lib/atlas/marks';
+import { art, icon, levelWord, num, sectionIcon } from '../../lib/atlas/view';
+import Book from './Book.astro';
+import Factions from './Factions.astro';
+import Level from './Level.astro';
+import PageHead from '../PageHead.astro';
+
+const { lang } = Astro.props as { lang: Lang };
+const groups = [
+	{ key: 'now', label: 'GROUP_NOW', icon: 'inv_misc_eye_01' },
+	{ key: 'later', label: 'GROUP_LATER', icon: 'inv_misc_map_01' },
+	{ key: 'past', label: 'GROUP_PAST', icon: 'inv_scroll_03' },
+] as const;
+const inside = (g: Group) => byLevel.filter((d) => group(d.minLevel, d.maxLevel, DEFAULT) === g);
+const marks: Mark[] = [
+	{ value: 'all', label: L(lang, 'KIND_ALL'), icon: icon('inv_misc_book_09', 'large'), count: byLevel.length },
+	...groups.map((g) => ({ value: g.key, label: L(lang, g.label), icon: icon(g.icon, 'large'), count: inside(g.key).length })),
+];
+// # is the number the script puts in
+const words = { xp: wow(L(lang, 'XP_CHIP'), '#'), up: wow(L(lang, 'UP_TO_LEVEL'), '#'), ...Object.fromEntries(['FIT_FROM', 'FIT_PAST', 'FIT_YOURS', 'FIT_HARD', 'FIT_EASY'].map((k) => [k, wow(L(lang, k), '#')])) };
+const first = byLevel.find((d) => group(d.minLevel, d.maxLevel, DEFAULT) === 'now');
+---
+
+<PageHead lang={lang} title={fmt(T[lang].homeTitle.split(/[:：]/)[0].trim())} text={TODO[lang].dungeons} icon={sectionIcon('dungeons')} addon="dq" />
+<Book label={L(lang, 'TAB_DUNGEONS')} marks={marks} pick>
+	<div class="filters" data-words={JSON.stringify(words)}>
+		<Level lang={lang} />
+		<Factions lang={lang} />
+		<button type="button" class="round" data-new aria-pressed="false"><img src={art('THANES', '-icon')} alt="" width="32" height="32" />{L(lang, 'KIND_FOREVER')}</button>
+		<div class="toggle views" role="group" aria-label={`${L(lang, 'VIEW_CARDS')} / ${L(lang, 'VIEW_LIST')}`}>
+			<button type="button" data-view="cards" aria-pressed="true">{L(lang, 'VIEW_CARDS')}</button>
+			<button type="button" data-view="list" aria-pressed="false">{L(lang, 'VIEW_LIST')}</button>
+		</div>
+	</div>
+	<div class="places">
+		{groups.map((g) => (
+			<details class="fold" data-group={g.key} open hidden={!inside(g.key).length}>
+				<summary>{L(lang, g.label)} <small>{inside(g.key).length}</small></summary>
+				<div class="cols" aria-hidden="true">{['TAB_DUNGEONS', 'COL_LEVELS', 'TAB_QUESTS', 'COL_XP', 'COL_ZONE'].map((k) => <span>{L(lang, k)}</span>)}</div>
+				<ul class="cards">
+					{inside(g.key).map((d) => {
+						const got = gain(dungeonGain(d), DEFAULT, 'Both');
+						return (
+							<li data-min={d.minLevel} data-max={d.maxLevel} data-faction={d.faction} data-forever={d.isForever ? 'true' : undefined} data-gain={pack(dungeonGain(d))} data-n={questCounts(d).join(' ')}>
+								<a class="card" href={href(lang, { kind: 'dungeon', d })}>
+									<img src={art(d.key)} alt="" width="512" height="256" loading={g.key === 'now' ? undefined : 'lazy'} fetchpriority={d === first ? 'high' : undefined} />
+									<span class="tags">
+										<span class="gain"><b>{words.xp.replace('#', num(lang, got.xp))}</b> <em>{words.up.replace('#', String(got.level))}</em></span>
+										{d.isForever && <span class="new">{L(lang, 'NEW_TAG')}</span>}
+										{d.faction !== 'Both' && <span class:list={['fac', d.faction.toLowerCase()]} role="img" aria-label={L(lang, `FACTION_${d.faction.toUpperCase()}`)} />}
+									</span>
+									<span class="name">{dungeonName(lang, d)}</span>
+									<span class="lv">{levelWord(lang)} {d.minLevel}–{d.maxLevel} <small>{words[fit(d.minLevel, d.maxLevel, DEFAULT) as keyof typeof words].replace('#', String(d.minLevel))}</small></span>
+									<span class="n"><img src="/atlas/ui/quest-available.webp" alt={L(lang, 'TAB_QUESTS')} width="18" height="18" /><b>{d.quests.length}</b></span>
+									<span class="zone">{d.entrance && mapName(lang, d.entrance.mapID)}</span>
+								</a>
+							</li>
+						);
+					})}
+				</ul>
+			</details>
+		))}
+	</div>
+</Book>
+
+<script>
+	import { fit, gain, group, isFor, level, MAX, ofSide, side, unpack } from '../../lib/atlas/me';
+
+	const book = document.querySelector<HTMLElement>('.book')!;
+	const words = JSON.parse(book.querySelector<HTMLElement>('[data-words]')!.dataset.words!);
+	const folds = [...book.querySelectorAll<HTMLDetailsElement>('.fold')];
+	const picks = [...book.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+	const views = [...book.querySelectorAll<HTMLButtonElement>('[data-view]')];
+	const fresh = book.querySelector<HTMLButtonElement>('[data-new]')!;
+	const all = [...book.querySelectorAll<HTMLElement>('.cards > li')].map((li) => ({ li, min: +li.dataset.min!, max: +li.dataset.max!, quests: unpack(li.dataset.gain!) }));
+	let picked = 'all';
+	const number = new Intl.NumberFormat(document.documentElement.lang);
+
+	const show = () => {
+		const [at, whose] = [level(), side()];
+		const seen: Record<string, number> = { all: 0, now: 0, later: 0, past: 0 };
+		// in level order: each goes to the end of its group
+		for (const { li, min, max, quests } of all.sort((a, b) => a.min - b.min || a.max - b.max)) {
+			const g = group(min, max, at);
+			const list = folds.find((f) => f.dataset.group === g)!.querySelector('ul')!;
+			if (li.parentElement !== list || list.lastElementChild !== li) list.append(li);
+			const got = gain(quests, at, whose);
+			const [xp, up] = li.querySelectorAll<HTMLElement>('.gain > *');
+			xp.parentElement!.hidden = !got.xp || at >= MAX;
+			xp.textContent = words.xp.replace('#', number.format(got.xp));
+			up.textContent = got.level > at ? words.up.replace('#', got.level) : '';
+			li.querySelector('.n b')!.textContent = ofSide(li.dataset.n!.split(' '), whose);
+			li.querySelector('.lv small')!.textContent = words[fit(min, max, at)].replace('#', min);
+			li.hidden = !isFor(li.dataset.faction, whose) || (fresh.ariaPressed === 'true' && !li.dataset.forever);
+			if (!li.hidden) (seen.all++, seen[g]++);
+		}
+		for (const f of folds) {
+			const n = seen[f.dataset.group!];
+			f.hidden = !n || (picked !== 'all' && picked !== f.dataset.group);
+			f.querySelector('summary small')!.textContent = String(n);
+		}
+		for (const b of picks) b.querySelector('small')!.textContent = String(seen[b.dataset.pick!]);
+	};
+	for (const b of picks)
+		b.addEventListener('click', () => {
+			picked = b.dataset.pick!;
+			for (const o of picks) o.ariaPressed = String(o === b);
+			if (picked !== 'all') folds.find((f) => f.dataset.group === picked)!.open = true;
+			show();
+		});
+	fresh.addEventListener('click', () => ((fresh.ariaPressed = String(fresh.ariaPressed !== 'true')), show()));
+	const view = (v: string) => {
+		for (const o of views) o.ariaPressed = String(o.dataset.view === v);
+		book.classList.toggle('as-list', v === 'list');
+	};
+	for (const b of views) b.addEventListener('click', () => (localStorage.setItem('pa-view', b.dataset.view!), view(b.dataset.view!)));
+	view(localStorage.getItem('pa-view') ?? 'cards');
+	addEventListener('pa-me', show);
+	show();
+</script>

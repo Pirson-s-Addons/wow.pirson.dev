@@ -20,7 +20,7 @@ const calm = (cls: string, spec: number, form: number | undefined): Situation =>
 
 export default function Rotations({ lang, data }: { lang: Lang; data: ClassData }) {
 	const t = T[lang];
-	const { spec, build, ranks, points, query, own, choose, set, official } = useBuilds(data);
+	const { spec, build, ranks, points, query, own, played, choose, set, official } = useBuilds(data);
 	const [editing, setEditing] = useState(false);
 	const [drafts, setDrafts] = useState<Record<string, Draft>>({});
 	const [form, setForm] = useState<number | undefined>(() => forms(data.specs[0].rules, data.heals)[0]);
@@ -140,7 +140,7 @@ export default function Rotations({ lang, data }: { lang: Lang; data: ClassData 
 			<Trainer data={data} t={t} rules={rules} known={known} form={here} id={`${at}${here ?? ''}`} fight={fight} setFight={go} restart={() => setFight(calm(data.cls, spec, here))} quiz={quiz} setQuiz={setQuiz} />
 
 			{editing ? (
-				<RotationEditor lang={lang} data={data} spec={spec} draft={own_ ?? { name: recommended.name, rules: recommended.rules }} keep={keep} openSpec={(s) => choose(s, 0)} />
+				<RotationEditor lang={lang} data={data} spec={spec} draft={own_ ?? { name: recommended.name, rules: recommended.rules }} keep={keep} played={played.filter((r) => r.spec === spec + 1)} openSpec={(s) => choose(s, 0)} />
 			) : (
 				<div className="rg-cols">
 					<section aria-labelledby="rg-priority">

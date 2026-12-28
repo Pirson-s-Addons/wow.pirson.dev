@@ -1,0 +1,14 @@
+---
+// The level the atlas counts with: the same one as the home's (src/lib/atlas/me.ts keeps it, Layout.astro moves it).
+import type { Lang } from '../../lib/atlas/i18n';
+import { DEFAULT, MAX } from '../../lib/atlas/me';
+import { levelWord } from '../../lib/atlas/view';
+
+const { lang } = Astro.props as { lang: Lang };
+---
+
+<label class="at-level">
+	{levelWord(lang)}
+	<input type="range" name="level" min="1" max={MAX} value={DEFAULT} data-level />
+	<output aria-hidden="true">{DEFAULT}</output>
+</label>

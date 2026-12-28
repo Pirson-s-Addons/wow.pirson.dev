@@ -1,12 +1,13 @@
 // Azeroth in one piece, to move around in. Moving it: lib/map/view.ts; its picture: tiles.ts; what is on it: scene.ts.
 // Only the zone in the middle has its resources, quests and services loaded and drawn. The view lives in the address (?at=x,y,zoom&node=…; ?zone=… opens a
 // zone and ?go=map,x,y&as=name a point of it), so it can be shared; the last one, the filters and the visitor's own marks stay in this browser.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import data from '../../data/gather.json';
 import geo from '../../data/world-map.json';
+import { get as saved } from '../../lib/mine';
 import { plan, type XY } from '../../lib/route';
 import { percent, tomtom } from '../../lib/waypoint';
-import { FROM, GLYPHS, POINTS_FROM, Painter, TINTS, fromZone, inZone, rectOf, shapes, zoneAt, type Layer, type Mark, type Scene, type Shape } from '../../lib/map/scene';
+import { FROM, GLYPHS, POINTS_FROM, Painter, QUEST_TINTS, QUEST_TYPES, TINTS, fromZone, inZone, rectOf, shapes, zoneAt, type Layer, type Mark, type QuestType, type Scene, type Shape } from '../../lib/map/scene';
 import { Tiles } from '../../lib/map/tiles';
 import { MapView, type View } from '../../lib/map/view';
 import { T, TRADES, type Lang } from './WorldMap.text';
@@ -34,7 +35,7 @@ export interface Door {
 	url: string;
 	levels: [number, number];
 }
-type Quest = [name: string, url: string, level: number, note: string];
+type Quest = [name: string, url: string, level: number, note: string, type: QuestType];
 interface Places {
 	fly: [id: number, x: number, y: number, side: string, name: string][];
 	hops: [from: number, to: number, yards: number][];
@@ -88,11 +89,17 @@ const save = (key: string, value: unknown) => {
 		localStorage.setItem(key, JSON.stringify(value));
 	} catch {}
 };
+const flip = <V,>(set: Set<V>, v: V, on: boolean) => {
+	const next = new Set(set);
+	on ? next.add(v) : next.delete(v);
+	return next;
+};
 interface Kept {
 	at?: View;
 	off: string[];
 	layers: Layer[];
 	side: '' | 'A' | 'H';
+	noQuests?: QuestType[]; // the types left out
 }
 
 // the game's colours: red is too much for you, grey is long behind you
@@ -109,6 +116,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 	const [node, setNode] = useState('');
 	const [off, setOff] = useState(() => new Set(placed.filter((n) => nodes[n].kind === 'fish')));
 	const [layers, setLayers] = useState<Set<Layer>>(() => new Set(['quest', 'door', 'fly', 'ship']));
+	const [noQuests, setNoQuests] = useState<Set<QuestType>>(() => new Set());
 	const [side, setSide] = useState<Kept['side']>('');
 	const [level, setLevel] = useState(0);
 	const [pins, setPins] = useState<Pin[]>([]);
@@ -116,6 +124,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 	const [served, setServed] = useState<Served[] | null>(null);
 	const [towns, setTowns] = useState<Town[] | null>(null);
 	const [points, setPoints] = useState<Record<string, Record<string, number[]>>>({}); // by zone, as they are visited
+	const [mine, setMine] = useState<Record<string, Record<string, number[]>>>({}); // by zone, brought from Gather Radar
 	const [quests, setQuests] = useState<Record<string, Mark[]>>({});
 	const [here, setHere] = useState('');
 	const [near, setNear] = useState(false); // near enough to see what is on the ground
@@ -174,13 +183,20 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 			}
 			for (const [id, x, y, s, name] of places.fly) flights.push({ kind: 'fly', x, y, side: s, name, data: id });
 		}
-		// the quests on offer at your level, and not long outgrown
+		// the quests on offer at your level and not long outgrown, of the types asked for
 		const fit = (quests[area] ?? []).flatMap((m) => {
-			const open = level ? (m.data as Quest[]).filter((q) => q[2] <= level && q[2] >= level - 12) : (m.data as Quest[]);
-			return open.length ? [{ ...m, data: open }] : [];
+			const open = (m.data as Quest[]).filter((q) => !noQuests.has(q[4]) && (!level || (q[2] <= level && q[2] >= level - 12)));
+			return open.length ? [{ ...m, data: open, types: QUEST_TYPES.filter((type) => open.some((q) => q[4] === type)) }] : [];
 		});
 		return [...all, ...fit, ...flights, ...gates].filter((m) => layers.has(m.kind) && mine(m)).concat(pins.map((p) => ({ kind: 'pin', ...p })));
-	}, [places, served, quests, area, layers, side, level, pins]);
+	}, [places, served, quests, area, layers, noQuests, side, level, pins]);
+	// the site's spots and yours together
+	const withMine = (zone: string) => {
+		const site = points[zone] ?? (zone && !total(zones[zone]) ? {} : undefined);
+		return site && mine[zone] ? { ...site, ...Object.fromEntries(Object.entries(mine[zone]).map(([n, p]) => [n, [...(site[n] ?? []), ...p]])) } : site;
+	};
+	const ground = useMemo(() => withMine(area), [points, mine, area]);
+	const count = (zone: string, n: string) => (zones[zone].count[n] ?? 0) + (mine[zone]?.[n]?.length ?? 0) / 2;
 	const lines = useMemo((): Scene['lines'] => {
 		if (card?.kind !== 'mark' || !places) return [];
 		if (card.mark.kind === 'ship') return [[card.x, card.y, ...(card.mark.data as { to: [number, number] }).to]];
@@ -197,7 +213,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 	);
 	const suits = (z: string) => !!level && !!zones[z].levels && zones[z].levels![0] <= level && level <= zones[z].levels![1];
 	const heat = useMemo(() => node ? Object.fromEntries(richest(node).map((z, _, all) => [z, zones[z].count[node] / zones[all[0]].count[node]])) : Object.fromEntries(Object.keys(zones).filter(suits).map((z) => [z, 0.4])), [node, level]);
-	scene.current = { labels, here: area, over, points: points[area], nodes: shown, alone: !!node, heat, hot, color: COLOR, icon: ICON, marks, card, lines, route: route?.stops ?? null };
+	scene.current = { labels, here: area, over, points: ground, mine: mine[area], nodes: shown, alone: !!node, heat, hot, color: COLOR, icon: ICON, marks, card, lines, route: route?.stops ?? null };
 	useEffect(() => map.current?.redraw());
 
 	// --- the map itself, once ---
@@ -210,7 +226,11 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 			setOff(new Set(kept.off));
 			setLayers(new Set(kept.layers));
 			setSide(kept.side);
+			setNoQuests(new Set(kept.noQuests));
 		}
+		const read = () => setMine(saved('gr')?.nodes ?? {});
+		read();
+		addEventListener('pa-mine', read); // the account's come after the page
 		const mine = Number(localStorage.getItem('pa-level')) || 0;
 		setLevel(mine);
 		setPins(load<Pin[]>('pa-pins', []));
@@ -304,7 +324,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 		setReady(true);
 
 		get<Places>('/world/places.json', setPlaces);
-		return () => (sized.disconnect(), view.destroy());
+		return () => (removeEventListener('pa-mine', read), sized.disconnect(), view.destroy());
 	}, []);
 
 	// --- what is fetched, when it is needed ---
@@ -344,8 +364,8 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 		history.replaceState(history.state, '', `?at=${at}${node && `&node=${node}`}`);
 	}, [resting, node]);
 	useEffect(() => {
-		if (ready) save('pa-map', { at: resting ?? undefined, off: [...off], layers: [...layers], side } satisfies Kept);
-	}, [ready, resting, off, layers, side]);
+		if (ready) save('pa-map', { at: resting ?? undefined, off: [...off], layers: [...layers], side, noQuests: [...noQuests] } satisfies Kept);
+	}, [ready, resting, off, layers, side, noQuests]);
 	const keepPins = (p: Pin[]) => (setPins(p), save('pa-pins', p));
 	const levelTo = (n: number) => {
 		n = Math.min(Math.max(Math.trunc(n) || 0, 0), 60);
@@ -383,7 +403,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 	const look = (n: string) => {
 		setNode(n);
 		setCard(null);
-		if (n && !zones[here]?.count[n]) flyTo(richest(n)[0]);
+		if (n && !(here && count(here, n))) flyTo(richest(n)[0]);
 	};
 	const toggle = (ids: string[], on: boolean) =>
 		setOff((o) => {
@@ -396,7 +416,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 	const titleOf = (m: Mark) => (m.kind === 'pin' ? m.name || t.pin : local(m.name));
 	const underOf = (m: Mark): string => {
 		if (m.kind === 'door') return `${t.level} ${(m.data as Door).levels[0] === 60 ? 60 : span((m.data as Door).levels)}`;
-		if (m.kind === 'quest') return t.quests((m.data as Quest[]).length);
+		if (m.kind === 'quest') return `${t.quests((m.data as Quest[]).length)}: ${m.types!.map((type) => t.questType[type].toLowerCase()).join(' / ')}`;
 		if (m.kind === 'trainer') return `${t.one.trainer}: ${classes[m.data as string] ?? TRADES[m.data as string]?.[l] ?? m.data}`;
 		if (m.kind === 'ship') return t[(m.data as { kind: 'boat' | 'zeppelin' }).kind](local((m.data as { name: string }).name));
 		return m.kind === 'pin' ? t.mine : t.one[m.kind];
@@ -437,8 +457,9 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 
 	// --- a route past what is shown in the zone in the middle ---
 	const zone = zones[area];
-	const loaded = points[here];
-	const counted = zone ? [...shown].reduce((sum, n) => sum + (zone.count[n] ?? 0), 0) : 0;
+	const loaded = withMine(here);
+	const counted = zone ? [...shown].reduce((sum, n) => sum + count(here, n), 0) : 0;
+	const yours = zone ? [...shown].reduce((sum, n) => sum + (mine[here]?.[n]?.length ?? 0) / 2, 0) : 0;
 	const makeRoute = () => {
 		const [w, h] = zone!.yards;
 		const at: XY[] = [];
@@ -468,6 +489,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 	const Glyph = ({ kind }: { kind: Layer }) => (
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d={GLYPHS[kind]} fill={TINTS[kind]} fillRule="evenodd" /></svg>
 	);
+	const Dot = ({ type }: { type: QuestType }) => <svg className="wmap-dot" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill={QUEST_TINTS[type]} /><path d={GLYPHS.quest} fill="#0b0910" transform="translate(2.4 2.4) scale(.8)" /></svg>;
 	const forYou = Object.keys(zones).filter(suits).sort((a, b) => total(zones[b]) - total(zones[a])).slice(0, 6);
 
 	const cardBody = () => {
@@ -498,7 +520,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 				{mark?.kind === 'door' && <a className="wmap-go" href={(mark.data as Door).url}>{t.openDoor}</a>}
 				{mark?.kind === 'quest' && (
 					<ul className="wmap-quests">
-						{(mark.data as Quest[]).map(([q, url, lvl, note]) => <li key={url}><a href={url}>{q}</a><span>{[lvl || '', note].filter(Boolean).join(', ')}</span></li>)}
+						{(mark.data as Quest[]).map(([q, url, lvl, note, type]) => <li key={url}><Dot type={type} /><a href={url}>{q}</a><span>{lvl > 0 && `${t.level} ${lvl}. `}{t.questType[type]}{note && `: ${note}`}</span></li>)}
 					</ul>
 				)}
 				{mark?.kind === 'fly' && places && (
@@ -589,7 +611,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 							{!zone ? t.come : (
 								<>
 									{zone.levels && <b style={{ color: levelColor(zone.levels, level) }}>{t.level} {span(zone.levels)}</b>}
-									{total(zone) ? t.found(counted) : t.none}
+									{total(zone) || counted ? t.found(counted) : t.none}{yours > 0 && `. ${t.yours(yours)}`}
 								</>
 							)}
 						</p>
@@ -609,7 +631,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 							<p>{t.paste}</p>
 						</section>
 					) : (
-						zone && total(zone) > 0 && <button type="button" className="wmap-go" onClick={makeRoute} disabled={!loaded || !counted}>{t.makeRoute}</button>
+						zone && (total(zone) > 0 || counted > 0) && <button type="button" className="wmap-go" onClick={makeRoute} disabled={!loaded || !counted}>{t.makeRoute}</button>
 					)}
 
 					{info && (
@@ -652,16 +674,28 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 						<h3>{t.see}</h3>
 						<div className="wmap-layers">
 							{LAYERS.map((k) => (
-								<label key={k}>
-									<input type="checkbox" checked={layers.has(k)} onChange={(e) => { const next = new Set(layers); e.target.checked ? next.add(k) : next.delete(k); setLayers(next); }} />
-									<Glyph kind={k} />{t.layers[k]}
-								</label>
+								<Fragment key={k}>
+									<label>
+										<input type="checkbox" checked={layers.has(k)} onChange={(e) => setLayers(flip(layers, k, e.target.checked))} />
+										<Glyph kind={k} />{t.layers[k]}
+									</label>
+									{k === 'quest' && layers.has(k) && (
+										<div className="wmap-types" role="group" aria-label={t.layers.quest}>
+											{QUEST_TYPES.map((type) => (
+												<label key={type}>
+													<input type="checkbox" checked={!noQuests.has(type)} onChange={(e) => setNoQuests(flip(noQuests, type, !e.target.checked))} />
+													<Dot type={type} />{t.questTypes[type]}
+												</label>
+											))}
+										</div>
+									)}
+								</Fragment>
 							))}
 						</div>
 					</section>
 					{!info && KINDS.map((kind) => {
 						const ids = placed.filter((n) => nodes[n].kind === kind);
-						const rows = zone ? ids.filter((n) => zone.count[n]) : [];
+						const rows = zone ? ids.filter((n) => count(here, n)) : [];
 						const on = ids.filter((n) => !off.has(n)).length;
 						return (
 							<fieldset key={kind} onPointerLeave={() => setHot('')}>
@@ -677,7 +711,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 											<input type="checkbox" checked={!off.has(n)} onChange={(e) => toggle([n], e.target.checked)} />
 											<img src={`/icons/${nodes[n].icon}.webp`} alt="" width="22" height="22" loading="lazy" style={{ outlineColor: COLOR[n] }} />
 											{nodes[n].name[l]}
-											<span>{zone!.count[n]}</span>
+											<span>{count(here, n)}</span>
 										</label>
 										<button type="button" onClick={() => look(n)} aria-label={t.onlyThis(nodes[n].name[l])} title={t.only}>
 											<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM12 2v5M12 17v5M2 12h5M17 12h5" /></svg>
@@ -688,6 +722,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 						);
 					})}
 					<details className="wmap-note"><summary>{t.aboutData}</summary><p>{t.hint}</p><p>{t.own}</p><p>{t.credits}</p></details>
+					<p><a href={`${lang === 'es' ? '/es' : ''}/tools/import/`}>{t.bring}</a></p>
 				</div>
 			</aside>
 		</div>

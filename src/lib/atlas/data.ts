@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LANGS, LANG, T, className, CLASS_KEYS, slug, type Lang, type Section } from './i18n';
 import { AREA, PRIZE_TICKET } from './area.mjs';
+import type { Gain } from './me';
 
 const DIR = join(process.cwd(), 'src/data/atlas');
 const read = (f: string) => JSON.parse(readFileSync(join(DIR, f), 'utf8'));
@@ -78,6 +79,7 @@ export const addon = read('addon.json') as {
 	Maps: Record<string, { id: number | string; pins?: [number, number, number][] }[]>;
 	Raids: Raid[];
 	EventList: GameEvent[];
+	EventByKey: Record<string, GameEvent>;
 	TierSets: TierSet[];
 	Reputations: Reputation[];
 	RaidTier: RaidTier;
@@ -182,6 +184,13 @@ export const dungeonOfQuest = new Map<number, Dungeon[]>();
 for (const d of addon.Dungeons) for (const id of d.quests) dungeonOfQuest.set(id, [...(dungeonOfQuest.get(id) ?? []), d]);
 export const raidOfQuest = (id: number) => addon.Raids.find((r) => r.quests?.includes(id));
 
+export const byLevel = [...addon.Dungeons].sort((a, b) => a.minLevel - b.minLevel || a.maxLevel - b.maxLevel);
+// what turning in a dungeon's quests can give: no class's own and no repeatable ones
+export const dungeonGain = (d: Dungeon): Gain[] =>
+	d.quests.map((id) => addon.Quests[id]).filter((q) => q?.xp && !q.classes && !q.repeatable).sort((a, b) => (a.level ?? 0) - (b.level ?? 0)).map((q) => [q.level ?? 0, q.xp!, (q.faction ?? 'Both')[0]]);
+// how many quests it has for both sides, for the Alliance and for the Horde
+export const questCounts = (d: Dungeon) => ['Both', 'Alliance', 'Horde'].map((s) => d.quests.filter((id) => s === 'Both' || [s, 'Both', undefined].includes(addon.Quests[id]?.faction)).length);
+
 // where an item drops: a boss of a dungeon or of a raid
 export type Source = { dungeon?: Dungeon; raid?: Raid; boss: Boss; chance?: number; quest?: boolean };
 export const itemDrops = new Map<number, Source[]>();
@@ -222,6 +231,29 @@ export const itemReals = new Map(addon.Reals.rewards.flatMap(([, cost, ...items]
 export const questReps = new Map<number, { r: Reputation; gain: number }[]>();
 for (const r of addon.Reputations) for (const [id, gain] of r.quests ?? []) push(questReps, id, { r, gain });
 
+// --- what a quest is for: the one type that says most about it, for the world map ---
+// the addon says which quests give a class its mount only for the epic paladin ones
+const CLASS_MOUNTS = [3631, 4487, 4488, 4489, 4490, 7631, 94971];
+const prizes = new Map<number, number[]>([...CLASS_MOUNTS, ...Object.keys(addon.Quests).map(Number).filter((id) => addon.Quests[id].rewardSpell)].map((id) => [id, []]));
+for (const c of addon.Collectibles) for (const [from, id] of c.src) if (from === 'quest' || from === 'chain') push(prizes, id, c.id);
+export type QuestType = 'dungeon' | 'class' | 'pet' | 'event' | 'rep';
+/** Its type and what it is about: the dungeon, the class, the mount… The steps before a mount or a dungeon count as theirs. */
+export function questType(lang: Lang, id: number): { type: QuestType; about: string } {
+	const q = addon.Quests[id];
+	const chain = q.chain ?? [id];
+	const ahead = chain.slice(chain.indexOf(id)); // it and the steps after it
+	const classes = q.classes?.map((c) => className(lang, c)) ?? [];
+	const prize = ahead.find((s) => prizes.has(s));
+	if (prize) return { type: 'pet', about: [...classes, ...prizes.get(prize)!.map((item) => itemName(lang, item))].join(', ') };
+	if (q.event) return { type: 'event', about: eventName(lang, addon.EventByKey[q.event]) };
+	const inside = (s: number) => dungeonOfQuest.get(s)?.map((d) => dungeonName(lang, d)) ?? (raidOfQuest(s) ? [raidName(lang, raidOfQuest(s)!)] : []);
+	if (classes.length) return { type: 'class', about: [...classes, ...inside(id)].join(', ') };
+	const to = (steps: number[]) => steps.map(inside).find((d) => d.length)?.join(', ');
+	const rep = questReps.get(id);
+	if (rep && !to(ahead)) return { type: 'rep', about: factionName(lang, rep[0].r) };
+	return { type: 'dungeon', about: to(ahead) ?? to(chain) ?? '' };
+}
+
 // the quests of one class alone (a set's quests are for several), chain by chain from the lowest level; the optional
 // ones at the front of a chain go first (UI/ClassQuests.lua)
 export const classQuests = Object.fromEntries(
@@ -261,7 +293,8 @@ export const bossPages = () => [
 
 // --- pages: kind, id and URL in each language ---
 export type Page =
-	| { kind: 'home' }
+	| { kind: 'start' }
+	| { kind: 'dungeons' }
 	| { kind: 'dungeon'; d: Dungeon }
 	| { kind: 'quest'; id: number }
 	| { kind: 'item'; id: number }
@@ -279,6 +312,9 @@ export type Page =
 	| { kind: 'class'; cls: string }
 	| { kind: 'collection' }
 	| { kind: 'pvp' }
+	| { kind: 'quests' }
+	| { kind: 'loot' }
+	| { kind: 'runs' }
 	| { kind: 'reputation'; r: Reputation };
 
 const base = (lang: Lang, section?: Section) => '/' + [lang === 'en' ? '' : lang, section && LANG[lang].sections[section]].filter(Boolean).join('/');
@@ -288,8 +324,6 @@ const at = (lang: Lang, section: Section, s: string) => `${base(lang, section)}/
 // only in English)
 export function url(lang: Lang, p: Page): string | null {
 	switch (p.kind) {
-		case 'home':
-			return base(lang, 'dungeons') + '/';
 		case 'dungeon':
 			return at(lang, 'dungeons', slug(dungeonName(lang, p.d)));
 		case 'quest':
@@ -319,6 +353,11 @@ export function url(lang: Lang, p: Page): string | null {
 		case 'classes':
 		case 'collection':
 		case 'pvp':
+		case 'start':
+		case 'dungeons':
+		case 'quests':
+		case 'loot':
+		case 'runs':
 			return base(lang, p.kind) + '/';
 		case 'class':
 			return at(lang, 'classes', slug(className(lang, p.cls)));
@@ -359,7 +398,8 @@ export const hasPage = (item: number) => paged.has(item);
 
 export function pages(): { lang: Lang; path: string; page: Page }[] {
 	const list: Page[] = [
-		{ kind: 'home' },
+		{ kind: 'start' },
+		{ kind: 'dungeons' },
 		...addon.Dungeons.map((d) => ({ kind: 'dungeon', d }) as const),
 		...Object.keys(addon.Quests).map((id) => ({ kind: 'quest', id: +id }) as const),
 		...allItems.map((id) => ({ kind: 'item', id }) as const),
@@ -377,6 +417,9 @@ export function pages(): { lang: Lang; path: string; page: Page }[] {
 		...CLASS_KEYS.map((cls) => ({ kind: 'class', cls }) as const),
 		{ kind: 'collection' },
 		{ kind: 'pvp' },
+		{ kind: 'quests' },
+		{ kind: 'loot' },
+		{ kind: 'runs' },
 		...addon.Reputations.map((r) => ({ kind: 'reputation', r }) as const),
 	];
 	const out = [];

@@ -1,8 +1,9 @@
 ---
 // The maps of a dungeon or raid, floor by floor, with everything the addon marks on them: its bosses, the entrance, the
-// stairs (they lead to their floor), where its quests start, end or happen, and its secrets.
+// stairs (they lead to their floor), where its quests start, end or happen, and its secrets. Beside each, the list of what is
+// marked: pointing at one lights it on the map (UI/PlacePage.lua). The new dungeons' maps carry their author's credit.
 import { wow, type Lang } from '../../lib/atlas/i18n';
-import { addon, bossName, hasPage, href, itemName, L, questName, type Boss } from '../../lib/atlas/data';
+import { addon, bossLevel, bossName, hasPage, href, itemName, L, questName, type Boss } from '../../lib/atlas/data';
 import { icon, itemIcon, portrait } from '../../lib/atlas/view';
 
 interface Props {
@@ -45,31 +46,49 @@ const quests = (n: number) =>
 	}).filter((s) => s.each.length);
 ---
 
-<div class="panel-box panel-pad maps">
-	{floors.map((f, n) => (
-		<figure class="floor" id={`floor-${n + 1}`}>
-			<img src={`/atlas/maps/${f.id}.webp`} alt={`${title}: ${wow(L(lang, 'MAP_FLOOR_SHORT'), n + 1)}`} width="1002" height="668" loading="lazy" />
-			{floors.length > 1 && <figcaption class="darkbox">{wow(L(lang, 'MAP_FLOOR_SHORT'), n + 1)}</figcaption>}
-			{marks(n).map((m) => {
-				const Tag = m.to ? 'a' : 'span';
-				return (
-					<Tag class:list={['mark', m.kind]} href={m.to} role={m.to ? undefined : 'img'} style={m.style} title={m.label} aria-label={m.label}>
-						{m.img ? <img src={m.img} alt="" width="24" height="24" loading="lazy" /> : m.sign}
-					</Tag>
-				);
-			})}
-			{quests(n).map((s) => (
-				<a class="mark quest" href={href(lang, { kind: 'quest', id: s.each[0].id })} style={s.style} title={`${s.who}\n${s.each.map((q) => q.text).join('\n')}`} aria-label={`${s.who}. ${s.each.map((q) => q.text).join('. ')}`}>
-					<img src={`/atlas/ui/quest-${s.starts ? 'available' : 'active'}.webp`} alt="" width="20" height="20" loading="lazy" />
-				</a>
-			))}
-			{(f.pins ?? []).map(([i, x, y]) =>
-				bosses[i - 1] ? (
-					<a class="pin" href={`#boss-${i}`} style={at(x, y)} title={bossName(lang, bosses[i - 1])}>
+{floors.map((f, n) => {
+	const [signs, asks] = [marks(n), quests(n)];
+	const pins = (f.pins ?? []).filter(([i]) => bosses[i - 1]);
+	return (
+		<div class="map-floor" id={`floor-${n + 1}`}>
+			<figure class="floor panel-box">
+				<img src={`/atlas/maps/${f.id}.webp`} alt={`${title}: ${wow(L(lang, 'MAP_FLOOR_SHORT'), n + 1)}`} width="1002" height="668" loading="lazy" />
+				{floors.length > 1 && <span class="floor-n darkbox">{wow(L(lang, 'MAP_FLOOR_SHORT'), n + 1)}</span>}
+				{signs.map((m, i) => {
+					const Tag = m.to ? 'a' : 'span';
+					return (
+						<Tag class:list={['mark', m.kind]} data-pin={`m${i}`} href={m.to} role={m.to ? undefined : 'img'} style={m.style} title={m.label} aria-label={m.label}>
+							{m.img ? <img src={m.img} alt="" width="24" height="24" loading="lazy" /> : m.sign}
+						</Tag>
+					);
+				})}
+				{asks.map((s, i) => (
+					<a class="mark quest" data-pin={`q${i}`} href={href(lang, { kind: 'quest', id: s.each[0].id })} style={s.style} title={`${s.who}\n${s.each.map((q) => q.text).join('\n')}`} aria-label={`${s.who}. ${s.each.map((q) => q.text).join('. ')}`}>
+						<img src={`/atlas/ui/quest-${s.starts ? 'available' : 'active'}.webp`} alt="" width="20" height="20" loading="lazy" />
+					</a>
+				))}
+				{pins.map(([i, x, y]) => (
+					<a class="pin" data-pin={`b${i}`} href={`#boss-${i}`} style={at(x, y)} title={bossName(lang, bosses[i - 1])}>
 						<img src={portrait(bosses[i - 1])} alt={bossName(lang, bosses[i - 1])} width="34" height="34" loading="lazy" />
 					</a>
-				) : null,
-			)}
-		</figure>
-	))}
-</div>
+				))}
+				{typeof f.id === 'string' && <figcaption class="darkbox"><a href="https://sreyesmaps.com/" rel="noopener" title={L(lang, 'MAP_CREDIT_TOOLTIP')}>{L(lang, 'MAP_CREDIT')}</a></figcaption>}
+			</figure>
+			<ul class="map-list panel-box">
+				{pins.map(([i]) => <li><a href={`#boss-${i}`} data-lights={`b${i}`}><img src={portrait(bosses[i - 1])} alt="" width="30" height="30" loading="lazy" /><span>{bossName(lang, bosses[i - 1])}</span><small>{bossLevel(bosses[i - 1])}</small></a></li>)}
+				{signs.map((m, i) => (m.to ? <li><a href={m.to} data-lights={`m${i}`}>{m.img ? <img src={m.img} alt="" width="30" height="30" loading="lazy" /> : <i>{m.sign}</i>}<span>{m.label}</span></a></li> : <li><span class="row" data-lights={`m${i}`}><i>{m.sign}</i><span>{m.label}</span></span></li>))}
+				{asks.map((s, i) => <li><a href={href(lang, { kind: 'quest', id: s.each[0].id })} data-lights={`q${i}`}><img src={`/atlas/ui/quest-${s.starts ? 'available' : 'active'}.webp`} alt="" width="22" height="22" loading="lazy" /><span>{s.each[0].text}</span></a></li>)}
+			</ul>
+		</div>
+	);
+})}
+
+<script>
+	for (const floor of document.querySelectorAll<HTMLElement>('.map-floor')) {
+		const light = (e: Event) => {
+			const key = (e.target as Element).closest<HTMLElement>('[data-lights]')?.dataset.lights;
+			for (const pin of floor.querySelectorAll<HTMLElement>('[data-pin]')) pin.classList.toggle('lit', pin.dataset.pin === key);
+		};
+		for (const type of ['pointerover', 'pointerleave', 'focusin', 'focusout']) floor.querySelector('.map-list')!.addEventListener(type, light);
+	}
+</script>

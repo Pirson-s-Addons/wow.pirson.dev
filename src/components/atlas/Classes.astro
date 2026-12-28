@@ -2,7 +2,9 @@
 // The nine classes: a card each, to its quests and sets.
 import { className, CLASS_COLOR, CLASS_KEYS, T3, TODO, type Lang } from '../../lib/atlas/i18n';
 import { classQuests, href, L } from '../../lib/atlas/data';
+import { questMarks } from '../../lib/atlas/marks';
 import { classIcon, sectionIcon } from '../../lib/atlas/view';
+import Book from './Book.astro';
 import PageHead from '../PageHead.astro';
 
 const { lang } = Astro.props as { lang: Lang };
@@ -10,7 +12,7 @@ const all = [...CLASS_KEYS].sort((a, b) => className(lang, a).localeCompare(clas
 ---
 
 <PageHead lang={lang} title={T3[lang].classes} text={TODO[lang].classes} icon={sectionIcon('classes')} addon="dq" />
-<div class="grid">
+<Book label={L(lang, 'TAB_QUESTS')} marks={questMarks(lang)} at={href(lang, { kind: 'classes' })}>
 	<ul class="tiles">
 		{
 			all.map((cls) => (
@@ -24,4 +26,4 @@ const all = [...CLASS_KEYS].sort((a, b) => className(lang, a).localeCompare(clas
 			))
 		}
 	</ul>
-</div>
+</Book>

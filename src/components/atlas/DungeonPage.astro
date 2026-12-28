@@ -1,19 +1,21 @@
 ---
-// A dungeon as the addon's book shows it (UI/PlacePage.lua): name and levels, an intro from the data, and a tab for each
+// A dungeon as the addon's book shows it (UI/PlacePage.lua): name and levels, an intro from the data, and a bookmark for each
 // part: the overview (its bosses, its best loot and what to do, step by step), its quests with the first one's sheet, the bosses
-// and their loot, the map and the item sets that drop here. Tabs are a tablist over panels hidden with hidden="until-found",
-// so their text stays in the page for search engines.
+// and their loot, the map and the item sets that drop here. The bookmarks are a tablist over panels hidden with
+// hidden="until-found", so their text stays in the page for search engines.
 import { wow, type Lang } from '../../lib/atlas/i18n';
-import { addon, bossName, isBoss, dungeonName, href, itemDrops, itemName, L, lootId, mapName, questName, realBosses, setName, sourceName, type Dungeon } from '../../lib/atlas/data';
+import { addon, bossName, isBoss, dungeonGain, dungeonName, href, itemDrops, itemName, L, lootId, mapName, questName, realBosses, setName, sourceName, type Dungeon } from '../../lib/atlas/data';
+import type { Mark } from '../../lib/atlas/marks';
+import { DEFAULT, gain, pack } from '../../lib/atlas/me';
 import { art, bossInfo, icon, intro, levelWord, num, portrait, quality } from '../../lib/atlas/view';
+import Book from './Book.astro';
 import Floors from './Floors.astro';
 import CopyMenu from './CopyMenu.astro';
 import BossTabs from './BossTabs.astro';
 import Piece from './Piece.astro';
-import PrevNext from './PrevNext.astro';
 import QuestList from './QuestList.astro';
 import QuestSheet from './QuestSheet.astro';
-import Tabs from './Tabs.astro';
+import Runs from './Runs.astro';
 import PageHead from '../PageHead.astro';
 
 interface Props {
@@ -36,15 +38,13 @@ const xp = (['Alliance', 'Horde'] as const).filter((side) => d.faction === 'Both
 	side,
 	n: quests.map((id) => addon.Quests[id]).filter((q) => (q.faction === 'Both' || q.faction === side) && !q.classes && !q.repeatable).reduce((n, q) => n + (q.xp ?? 0), 0),
 }));
-const byLevel = [...addon.Dungeons].sort((a, b) => a.minLevel - b.minLevel || a.maxLevel - b.maxLevel);
-const at = byLevel.indexOf(d);
-const link = (x?: Dungeon) => x && { name: dungeonName(lang, x), href: href(lang, { kind: 'dungeon', d: x }) };
-const tabs = [
-	{ key: 'overview', label: L(lang, 'TAB_OVERVIEW') },
-	{ key: 'quests', label: L(lang, 'TAB_QUESTS') },
-	{ key: 'bosses', label: L(lang, 'TAB_BOSSES_LOOT') },
-	...(floors.length ? [{ key: 'map', label: L(lang, 'MAP') }] : []),
-	...(sets.length ? [{ key: 'sets', label: L(lang, 'SETS_DUNGEON') }] : []),
+const up = gain(dungeonGain(d), DEFAULT, 'Both');
+const marks: Mark[] = [
+	{ key: 'overview', label: L(lang, 'TAB_OVERVIEW'), icon: icon('inv_misc_book_09', 'large') },
+	{ key: 'quests', label: L(lang, 'TAB_QUESTS'), icon: icon('inv_misc_note_02', 'large'), count: quests.length },
+	{ key: 'bosses', label: L(lang, 'TAB_BOSSES_LOOT'), icon: icon('inv_misc_bone_humanskull_01', 'large'), count: bosses.filter((b) => !b.kind).length },
+	...(floors.length ? [{ key: 'map', label: L(lang, 'MAP'), icon: icon('inv_misc_map_01', 'large') }] : []),
+	...(sets.length ? [{ key: 'sets', label: L(lang, 'LOOT_SETS'), icon: icon('inv_chest_plate16', 'large'), count: sets.length }] : []),
 ];
 ---
 
@@ -71,7 +71,7 @@ const tabs = [
 	{text.chains}
 </p>
 
-<Tabs of="dungeon" label={title} tabs={tabs} />
+<Book label={title} marks={marks} tabs="dungeon">
 
 <section class="tab-panel" data-tab-of="dungeon" data-tab="overview" role="tabpanel" aria-labelledby="tab-overview">
 	<div class="halves">
@@ -97,9 +97,11 @@ const tabs = [
 				<li><img src={icon('inv_misc_bone_humanskull_01', 'large')} alt="" width="32" height="32" /><a href="#bosses">{L(lang, 'ROUTE_3')}</a><span>{L(lang, 'TAB_BOSSES')}: {bosses.filter((b) => !b.kind).length}</span></li>
 				<li><img src="/atlas/ui/quest-active.webp" alt="" width="32" height="32" /><a href="#quests">{L(lang, 'ROUTE_4')}</a><span>{xp.filter((x) => x.n).map((x) => <><i class:list={['fac', x.side.toLowerCase()]} role="img" aria-label={L(lang, `FACTION_${x.side.toUpperCase()}`)} /> {wow(L(lang, 'XP_CHIP'), num(lang, x.n))} </>)}</span></li>
 			</ol>
+			<p class="after" data-after={pack(dungeonGain(d))} data-text={wow(L(lang, 'XP_AFTER'), '#')} hidden={up.level === DEFAULT}>{levelWord(lang)} <b>{DEFAULT}</b>. <span>{wow(L(lang, 'XP_AFTER'), String(up.level))}</span></p>
 			{reals > 0 && <p class="reals-here"><img src={icon('inv_misc_coin_16', 'large')} alt="" width="24" height="24" /> <a href={`${href(lang, { kind: 'collection' })}#reals`}>{itemName(lang, addon.Reals.item)}</a>: <b>{reals}</b></p>}
 		</div>
 	</div>
+	<Runs lang={lang} dungeon={d.key} />
 </section>
 
 <section class="tab-panel" data-tab-of="dungeon" data-tab="quests" role="tabpanel" aria-labelledby="tab-quests" hidden="until-found">
@@ -143,4 +145,21 @@ const tabs = [
 	)
 }
 
-<PrevNext lang={lang} prev={link(byLevel[at - 1])} next={link(byLevel[at + 1])} />
+</Book>
+
+<script>
+	import { gain, level, MAX, side, unpack } from '../../lib/atlas/me';
+
+	// the level its quests leave you at, from yours
+	const after = document.querySelector<HTMLElement>('[data-after]');
+	const show = () => {
+		const to = gain(unpack(after!.dataset.after!), level(), side()).level;
+		after!.querySelector('b')!.textContent = String(level());
+		after!.querySelector('span')!.textContent = after!.dataset.text!.replace('#', String(to));
+		after!.hidden = to === level() || level() >= MAX;
+	};
+	if (after) {
+		show();
+		addEventListener('pa-me', show);
+	}
+</script>

@@ -11,6 +11,7 @@ export interface Mark {
 	name: string;
 	side?: string; // A, H; anything else is for both
 	data?: unknown;
+	types?: QuestType[]; // a quest giver's
 }
 export interface Shape {
 	id: string;
@@ -25,6 +26,7 @@ export interface Scene {
 	here: string; // the zone in the middle, once near enough
 	over: string; // the zone under the pointer, or in the results
 	points: Record<string, number[]> | undefined; // the resources of `here`, the only ones there are
+	mine: Record<string, number[]> | undefined; // those of them the visitor brought from the game
 	nodes: Set<string>;
 	alone: boolean; // one resource only
 	heat: Record<string, number>; // how gold each zone is, 0 to 1: how much it has of the one resource, or suits your level
@@ -51,6 +53,10 @@ export const GLYPHS: Record<Layer, string> = {
 	spirit: 'M12 2c4 0 7 3 7 8v12l-3-2-4 2-4-2-3 2V10c0-5 3-8 7-8Z',
 	pin: 'M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Z',
 };
+// What the quests are for (questType in lib/atlas/data.ts). Checked to tell apart with every kind of colour blindness.
+export type QuestType = 'dungeon' | 'class' | 'pet' | 'event' | 'rep';
+export const QUEST_TINTS: Record<QuestType, string> = { dungeon: '#b45cff', class: '#5eb4e7', pet: '#3fe04a', event: '#f76e43', rep: '#ffefb0' };
+export const QUEST_TYPES = Object.keys(QUEST_TINTS) as QuestType[];
 export const TINTS: Record<Layer, string> = {
 	quest: '#ffd84a', door: '#c79bff', fly: '#8fe0a0', ship: '#7cc8ff', inn: '#ffb27a', bank: '#f2c467',
 	auction: '#f2c467', stable: '#d8b48a', trainer: '#b7c4ff', spirit: '#dfe6ee', pin: '#ff7b8a',
@@ -141,15 +147,23 @@ export class Painter {
 			c.drawImage(img!, -11, -11, 22, 22);
 		});
 	}
-	private badge(kind: Layer, side: string | undefined, dpr: number) {
-		const rim = side === 'A' ? '#4f8dff' : side === 'H' ? '#ff5147' : TINTS[kind];
-		return this.sprite(kind + rim, 28, dpr, (c) => {
+	private badge({ kind, side, types = [] }: Mark, dpr: number) {
+		const rim = side === 'A' ? '#4f8dff' : side === 'H' ? '#ff5147' : types.length ? '#0b0910' : TINTS[kind];
+		return this.sprite(kind + rim + types, 28, dpr, (c) => {
 			this.disc(c, 13.5, '#0b0910');
 			this.disc(c, 12.5, rim);
 			this.disc(c, 10.5, '#17131f');
+			// the quests are the filled ones, with a slice for each type the giver has
+			types.forEach((type, i) => {
+				c.beginPath();
+				c.moveTo(0, 0);
+				c.arc(0, 0, rim === '#0b0910' ? 12 : 9.5, (i / types.length - 0.25) * 2 * Math.PI, ((i + 1) / types.length - 0.25) * 2 * Math.PI);
+				c.fillStyle = QUEST_TINTS[type];
+				c.fill();
+			});
 			c.scale(0.62, 0.62);
 			c.translate(-12, -12);
-			c.fillStyle = TINTS[kind];
+			c.fillStyle = types.length ? '#0b0910' : TINTS[kind];
 			c.fill(this.glyphs[kind], 'evenodd');
 		});
 	}
@@ -171,7 +185,7 @@ export class Painter {
 			if (s < FROM[mark.kind]) continue;
 			const [x, y] = map.px(mark.x, mark.y);
 			if (x < -14 || y < -14 || x > map.w + 14 || y > map.h + 14) continue;
-			this.put(ctx, this.badge(mark.kind, mark.side, dpr), x, y, dpr, small);
+			this.put(ctx, this.badge(mark, dpr), x, y, dpr, small);
 			this.hits.push({ x, y, r: 13 * small, mark });
 		}
 		this.names(ctx, map, scene);
@@ -296,6 +310,17 @@ export class Painter {
 				const [x, y] = [x0 + (p[i] / 1000) * w * s, y0 + (p[i + 1] / 1000) * h * s];
 				if (x > -14 && y > -14 && x < wide + 14 && y < high + 14) this.put(c, img, x, y, dpr, s >= coins(scene) && s < 16 ? 0.75 : 1);
 			}
+			const own = scene.mine?.[node] ?? [];
+			c.beginPath();
+			for (let i = 0; i < own.length; i += 2) {
+				const [x, y] = [x0 + (own[i] / 1000) * w * s, y0 + (own[i + 1] / 1000) * h * s];
+				const ring = s >= coins(scene) ? (s < 16 ? 10 : 13) : r + 2;
+				c.moveTo(x + ring, y);
+				c.arc(x, y, ring, 0, 7);
+			}
+			c.lineWidth = 2;
+			c.strokeStyle = '#fff';
+			c.stroke();
 		}
 	}
 	private route(ctx: CanvasRenderingContext2D, map: MapView, route: [number, number][]) {

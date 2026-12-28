@@ -1,10 +1,11 @@
 // Game history: web games and the ones imported from the addon (`/ttt export`). Format in docs/att-export.md:
 //   ATT1:<character>:<YYYYMMDDHHMM>,<W|L|D>,<gold in copper>,<rival>;<…next game>
-// shortcut: kept in localStorage only, until accounts exist and it moves to the server (docs/att-export.md).
+// Kept as the rest of what is the visitor's own: src/lib/mine.ts.
+import { get, put } from '../mine.ts';
+
 export type Result = 'W' | 'L' | 'D';
 export type Game = { date: string; rival: string; result: Result; gold: number; source: 'web' | 'game'; character?: string };
 
-export const KEY = 'att-history';
 const MAX = 200_000; // characters; the addon keeps every game, about 30 per KB
 
 const RECORD = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2}),([WLD]),(\d{1,12}),([^,;:]{1,48})$/;
@@ -28,7 +29,8 @@ export function parse(text: string): { character: string; games: Game[] } {
 	return { character, games };
 }
 
-const key = (g: Game) => [g.source, g.character ?? '', g.date, g.rival, g.result, g.gold].join('|');
+// without the character: the addon's file does not say it, and the same game may come by code and by file
+const key = (g: Game) => [g.source, g.date, g.rival, g.result, g.gold].join('|');
 
 // Re-importing the same string adds nothing; two real games with the same minute, rival and result are both kept.
 export function merge(history: Game[], incoming: Game[]): { history: Game[]; added: number } {
@@ -44,12 +46,8 @@ export function merge(history: Game[], incoming: Game[]): { history: Game[]; add
 }
 
 export function load(): Game[] {
-	try {
-		const v = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-		return Array.isArray(v) ? v : [];
-	} catch {
-		return [];
-	}
+	const v = get('tt');
+	return Array.isArray(v) ? v : [];
 }
 
-export const save = (h: Game[]) => localStorage.setItem(KEY, JSON.stringify(h));
+export const save = (h: Game[]) => put('tt', h);

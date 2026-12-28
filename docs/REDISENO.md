@@ -6,10 +6,13 @@
 
 En otro PC: `git fetch`, `git switch feat/redesign`, `git pull` y `npm install`. Cómo arrancarla sin base de datos: al final, en «Entorno de pruebas local».
 
-El repaso de todas las vistas en Chrome está hecho (ver «Comprobado el 2026-12-28»). Quedan dos cosas de Pirson:
+**En marcha, decidido con Pirson el 2026-12-28** (detalle en «Comunidad y personajes»): rutas de farmeo que la gente publica, vota y se lleva a Gather Radar; personajes con Battle.net y con lo que exportan los addons; y la misma pieza de importar y exportar dentro de todos los addons.
+
+El repaso de todas las vistas en Chrome está hecho (ver «Comprobado el 2026-12-28»). Quedan estas cosas de Pirson:
 
 1. **Ilustraciones de los 9 eventos**, lo único sin arte grande en el juego. Los textos para la IA de imágenes están en `docs/ILUSTRACIONES-EVENTOS.md`, con el tamaño, el nombre de cada archivo y dónde se enseñan. Falta que Pirson adjunte las imágenes.
 2. **Limpieza, con el sí de Pirson:** 118 piezas de `public/atlas/ui` (418 KB) eran del marco antiguo y no las usa nadie. En uso: `boss-*`, `icon-*`, `event-icon-*`, `quest-available`, `quest-active`, `status-repeat`, `crest-*`, `faction-*`, `lfg-raid` y `pet-lock`.
+3. **Permiso de Santiago Reyes:** sus planos (los de las mazmorras nuevas y las bandas) llevan ya su nombre y su enlace, pero el permiso que consta es para el addon. Confirmar con él que vale también para la web.
 
 Después, «Falta, en este orden».
 
@@ -59,21 +62,28 @@ Después, «Falta, en este orden».
 - Cada punto con coordenadas del atlas abre el mapa del mundo en ese sitio: `/tools/map/?go=<uiMapID>,x,y&as=<nombre>`.
 - El navegador adelanta la página cuando el puntero se para en su enlace (`speculationrules`, en `GoTo.astro`).
 
-### Atlas al día con Dungeon Quest Atlas 5.01 (10 idiomas)
+### Atlas con la organización de Dungeon Quest Atlas 5.0 (10 idiomas)
+Pirson pidió adaptarlo a la ventana nueva del addon «solo en la organización»: las mismas secciones, marcapáginas y pasos, con los paneles, los colores y la letra de la web.
+
+- **Siete secciones y la ayuda** (`src/lib/atlas/marks.ts`): Inicio, Mazmorras, Bandas, Misiones, Botín, Colección y Personaje. Lo de dentro de cada una va en marcapáginas a la derecha (`Book.astro`), una fila que se desliza en pantallas estrechas. Un marcapáginas lleva a otra página, abre una pestaña o filtra la lista.
+- **Nivel y facción** (`src/lib/atlas/me.ts`): se dicen una vez y todo el atlas los sigue. Se guardan en `pa-level` (el de la portada) y `pa-side`; el evento `pa-me` de la ventana avisa del cambio. De ahí salen «Para tu nivel», la experiencia que dan las misiones de una mazmorra y el nivel al que te dejan, con las cuentas del addon (`UI/Plan.lua`, `Core/QuestStatus.lua`).
+
 | Vista | Fichero (`src/components/atlas/`) |
 | --- | --- |
-| Clases: misiones por cadenas y conjuntos de cada una | `Classes`, `ClassPage`, `ClassSets` |
-| Colección: 158 monturas, mascotas, juguetes y útiles, con filtros, cómo se consiguen y modelo 3D. Pestaña «Reales» (`#reals`): de qué mazmorras salen los reales de Minahonda y qué se compra con ellos | `Collection`, `Reals` (las fuentes, `ways()` en `lib/atlas/view.ts`) |
-| Mazmorra: resumen (caras de los jefes, mejor botín y cuatro pasos), misiones, jefes y botín, mapa y conjuntos. Enlaces directos: `#quests`, `#bosses`, `#boss-N` y `#loot` | `DungeonPage`, `BossTabs` |
-| JcJ: campos de batalla, conjuntos Premier, rangos | `Pvp` |
-| Una página por reputación (55) | `ReputationPage` |
-| Conjuntos: tier 0, 0.5 y 1 (uno por función en las clases que tienen varias), los demás conjuntos y el legendario | `Tiers`, `Legendary` |
-| Bandas: misiones, equipo y jefes tras la puerta; las anunciadas para 2027 | `RaidPage`, `Gate`, `Cards` |
-| Planos con entradas, escaleras, misiones, estatuas y objetos | `Floors` |
-| Misiones, en el orden de la ventana del addon: paso de la cadena, requisitos (antes, raza, profesión, reputación), aviso, objetivo, objetos con su origen, coste, quién la da y la recoge con su cara, recompensa y cadena numerada. Listas en grupos: por recoger, dentro y repetibles | `QuestSheet`, `QuestFacts`, `Person`, `Reward`, `Steps`, `QuestList` |
-| Jefes invocados: cómo se hacen aparecer y con qué objetos | `BossTabs`, `BossPage` |
-| Tutoriales: los pasos de la visita guiada del addon | `Tutorials` |
+| Inicio (`/es/atlas/`): la mazmorra que más te da a tu nivel con sus cuatro pasos y flechas a las otras, eventos y reales de hoy, bandas y lo que viene | `Start` |
+| Mazmorras: para tu nivel, más adelante y superadas; en tarjetas o en lista (`pa-view`) | `Dungeons` |
+| Mazmorra: resumen, misiones, jefes y botín, mapa y conjuntos. Arriba, la anterior, la siguiente y la lista. Enlaces directos: `#quests`, `#bosses`, `#boss-N`, `#map`, `#sets` y `#loot` | `DungeonPage`, `BossTabs`, `Jump` |
+| Mapa: la lista de lo que hay marcado, que lo señala en el plano. Los planos de las mazmorras nuevas y de las bandas son de Santiago Reyes y llevan su nombre y su enlace: es la condición de su permiso | `Floors` |
+| Bandas: carteles, conjuntos de tier 1, legendario y lo anunciado para 2027 | `Raids`, `RaidPage`, `Gate`, `Legendary` |
+| Misiones: de mazmorra y banda, por sitios; de clase; de eventos | `Quests`, `Classes`, `ClassPage`, `Events`, `EventPage` |
+| Ficha de misión, en el orden de la ventana del addon | `QuestSheet`, `QuestFacts`, `Person`, `Reward`, `Steps`, `QuestList` |
+| Botín (`/es/botin/`): por ranura del personaje, estadística, clase y armadura; lo más cercano a tu nivel, primero. Favoritos con la estrella (`#fav`, `pa-loot`). Conjuntos de mazmorra y de tier | `Loot`, `Tiers`, `ClassSets` |
+| Colección: monturas, mascotas, juguetes, útiles y reales (`#reals`) | `Collection`, `Reals` |
+| Personaje: reputaciones, JcJ y partidas de mazmorra (las que trae el importador) | `Journeys`, `ReputationPage`, `Pvp`, `Runs` |
+| Ayuda: los pasos de la visita guiada del addon | `Tutorials` |
 
+- **Datos del botín:** `/atlas/loot-<idioma>.json` (unos 110 KB comprimido), que la página pide al abrirse. La ranura, la clase y las estadísticas salen de la ficha en inglés (`src/lib/atlas/gear.ts`), con las reglas de `UI/BossPanel.lua` y `UI/LootSearch.lua`.
+- **Fuera a propósito:** lo que solo sabe el juego (tu registro de misiones, tus próximos pasos, el probador y «solo mejoras»).
 - **Ilustraciones:** cada mazmorra, banda y campo de batalla usa la pantalla de carga del juego, sin marco ni logotipo, en tres tamaños: ficha (640 px), cabecera (1600 px) e icono (96 px). Las saca `npm run atlas:art` y las sirve `art()`, en `lib/atlas/view.ts`. Las nuestras se han borrado (siguen en el historial de git); solo queda la del saco de dormir.
 - **Eventos:** ordenados por su próxima fecha (`eventWhen`, en `view.ts`).
 - **Fichas de objeto sin traducir:** unas 1.900 solo existen en inglés. `src/lib/atlas/phrases.ts` aprende las frases de las que sí están en los dos idiomas y traduce con ellas cerca del 90 % del texto. Los nombres de unos 830 objetos siguen en inglés: el juego los recibe del servidor y no hay fuente oficial.
@@ -96,6 +106,20 @@ Después, «Falta, en este orden».
   - Capas: misiones de mazmorra y de clase, mazmorras, vuelos con sus destinos, barcos y zepelines, posadas, bancos, subastas, establos, instructores y ángeles. Buscador, ruta de hasta 60 paradas (`src/lib/route.ts`), copia para TomTom (`src/lib/waypoint.ts`).
   - Dirección: `?at=x,y,zoom&node=…` (enlace a la vista) y `?zone=<uiMapID>`. En el navegador quedan `pa-map` (vista y filtros), `pa-pins` (marcas propias) y `pa-level` (el de la portada).
   - Comprobación de la ruta, en la consola de Chrome con el servidor de desarrollo: `(await import('/src/lib/route.check.ts')).default`.
+
+- **Importar tus datos** (`/tools/import/`), hecho el 2026-12-28, **sin publicar**. Enlazado desde la portada, el perfil, el mapa, el editor de rotaciones, el tres en raya y la ficha de cada mazmorra.
+  - `src/components/tools/Import.tsx`: archivos sueltos o la carpeta `WTF`, elegidos o soltados en cualquier punto de la página; solo abre los de nuestros addons y enseña un resumen antes de guardar.
+  - `src/lib/mine-read.ts` lee los archivos (con `lua.ts`) y junta lo nuevo con lo que hubiera. No coge nombres ajenos (grupo, botín, autor de una build); el rival del tres en raya sí, porque es el historial.
+  - `src/lib/mine.ts` guarda. Claves: `pa-mine-gr`, `pa-mine-rg`, `att-history`, `pa-mine-dq`, y `pa-mine` (de quién es la copia y qué falta por subir). Quien lo enseñe escucha el evento `pa-mine` de la ventana.
+  - Con cuenta: `/api/data` y la tabla `game_data`, 512 KB por addon. **No gana lo más reciente, como se pensó al principio:** cada escritura dice qué versión sustituye y, si otro dispositivo guardó antes, se juntan las dos. Así, entrar por primera vez desde un ordenador nuevo no borra lo que ya había en la cuenta.
+  - Se nota en: sitios con aro blanco en el mapa (cuentan para la ruta), rotaciones y builds, historial del tres en raya, partidas y jefes derrotados en cada mazmorra, y nivel en la portada.
+  - Fuera por ahora: los recursos propios de Forever que aprende Gather Radar (`GatherRadarDB.learned`), porque la web no tiene su nombre ni su dibujo.
+  - Comprobación, en la consola de Chrome con el servidor de desarrollo: `(await import('/src/lib/mine.check.ts')).default`.
+
+### Misiones por colores en el mapa del mundo
+- `questType` (`src/lib/atlas/data.ts`) da a cada misión **un** tipo: montura, mascota o juguete; evento; clase; mazmorra o banda; reputación. En ese orden, y los pasos anteriores a una montura o a una mazmorra cuentan como suyos. Quien da misiones de varios tipos sale partido en sus colores.
+- Los colores (`QUEST_TINTS`, `src/lib/map/scene.ts`) se distinguen también con daltonismo: al cambiar uno, hay que volver a comprobar todos los pares. El tipo se lee además al pasar por encima y en la ficha.
+- El addon no dice qué misiones de clase dan montura, salvo las épicas de paladín: están a mano en `CLASS_MOUNTS`.
 
 ### Datos ya generados
 | Comando | Qué genera |
@@ -152,39 +176,31 @@ Un moderador ve Usuarios, Accesos, Comentarios, Reportes y Baneos, y nunca el co
 - Azeroth Tic-Tac-Toe: la guía es la de la 1.09. El README ya cuenta la 2.00 (Azeroth Tavern Games, con damas): rehacerla cuando se publique, con el nombre, el repositorio y la carpeta nuevos.
 - **Los textos cortos no se cambian aquí**: `npm run sync` los trae del catálogo del repositorio `Pirson-s-Addons/.github` (`ADDONS` y `ONE` en `scripts/build.mjs`), y la sincronización diaria pisa lo que se escriba en `addons.json`.
 
+## Comunidad y personajes (decidido el 2026-12-28)
+
+- **Rutas de farmeo**: un usuario registrado publica la suya y sale **al momento**, con límite por día, botón de denunciar y ocultar desde el panel. Los demás la votan, la comentan y se la llevan al juego con Gather Radar.
+- **Personajes**: de Battle.net (nivel, equipo, profesiones) y del addon (horas de juego y progreso). La API de WoW Forever no está documentada por Blizzard: según el hilo https://us.forums.blizzard.com/en/blizzard/t/wow-forever-api-what-works-so-far-plus-a-ts-client/60334, el espacio de nombres es `profile-forever-{región}`, los personajes salen desde el nivel 10 y al desconectarse, y no da las horas de juego. **Sin probar con una cuenta real.**
+- **Addons**: la misma pieza (un archivo) dentro de cada uno, con la ventana de importar y exportar y la ficha del personaje. No es un addon nuevo.
+
 ## Falta, en este orden
 
-1. **Importador** (`tools/import`, clave `import`), también en el perfil y en cada herramienta:
-   - Soltar uno o varios `.lua`, o la carpeta `WTF`, y ver un resumen antes de guardar. Todo se lee en el navegador.
-   - `src/lib/mine.ts`: Gather Radar (`GatherRadarDB.nodes[tipo][mapa][coord]`, solo los que no estén ya en la web), Rotation Guide (`RotationGuideAccountDB.chars` y `builds`), tres en raya (`ATT_Data.history`) y Dungeon Quest Atlas (`DungeonQuestAtlasCharDB.runLog` y `kills`).
-   - Ruta que hay que enseñar: `World of Warcraft\_forever_\WTF\Account\TU_CUENTA\SavedVariables\`. Rotation Guide y Dungeon Quest Atlas guardan además un archivo por personaje, en `<cuenta>\<reino>\<personaje>\SavedVariables\`: por eso conviene aceptar la carpeta `WTF` entera (`webkitGetAsEntry`).
-   - Claves de `localStorage`:
-     - `pa-mine-gr`: `{nodes: {mapa: {nodo: [x, y…]}}}`. Un punto a menos de 15 yd de uno de la web cuenta como repetido.
-     - `pa-mine-rg`: personajes (clase, nivel, rotaciones propias, build) y builds.
-     - `att-history`: la que ya usa el tres en raya. Las fechas del archivo vienen como `AAAA-MM-DD HH:MM`. Quitar `character` de la clave de repetidos de `src/lib/tictactoe/history.ts`, o la misma partida importada por código y por archivo saldrá dos veces.
-     - `pa-mine-dq`: por personaje, jefes derrotados (`runLog[].bosses` y `kills`) y partidas (mazmorra, inicio, muertes, experiencia, dinero).
-   - Dónde se nota lo importado: nodos propios en el mapa, rotaciones y talentos, historial del tres en raya, jefes y partidas en el Atlas, nivel en la portada.
-   - **No guardar nombres de otros jugadores** (grupo, tiradas, dueños de botín).
-   - Sin cuenta, `localStorage`. Con cuenta, tabla `game_data(user_id, addon, data jsonb, updated_at)` en `src/lib/db.ts` y `/api/data` con GET, PUT y DELETE: sesión obligatoria, lista de addons permitida y unos 512 KB como máximo.
-   - Sincronizar al entrar, desde `AccountMenu.astro` y una vez por pestaña (gana lo más reciente, addon por addon). Al cerrar sesión, subir y borrar la copia local; si entra otra cuenta en el mismo navegador, borrar antes los datos de la anterior.
-   - Dejar una comprobación pequeña que se pueda ejecutar en Chrome.
-2. **Azeroth AI** (`tools/azeroth-ai`) y **traductor** (`tools/translator`): el Lua de cada addon con wasmoon en el navegador, cargado solo al usarlo (unos 420 KB de JS y 270 KB de wasm). La fase de compilación del `Dockerfile` ya instala las devDependencies.
-3. **Enlazar** cada guía de addon con su herramienta. Estudiar qué más se puede enseñar: reactivos (Profession Reagents), categorías de DR Tracker, emojis.
-4. **Repaso final** en Chrome: EN y ES, varias anchuras, teclado, y la vista de perfil con sesión.
+1. **Azeroth AI** (`tools/azeroth-ai`) y **traductor** (`tools/translator`): el Lua de cada addon con wasmoon en el navegador, cargado solo al usarlo (unos 420 KB de JS y 270 KB de wasm). La fase de compilación del `Dockerfile` ya instala las devDependencies.
+2. **Enlazar** cada guía de addon con su herramienta. Estudiar qué más se puede enseñar: reactivos (Profession Reagents), categorías de DR Tracker, emojis.
+3. **Repaso final** en Chrome: EN y ES, varias anchuras, teclado, y la vista de perfil con sesión.
 
 Al terminar cada herramienta: crear su página en `src/content/docs/{,es/}tools/<clave>.mdx` y quitar `soon` en `src/lib/tools.ts`.
 
 ### Detalles pendientes
 - Talentos: no se sabe a qué nivel se aprende cada hechizo del instructor, así que la rotación cuenta con todos los de nivel 60. Tampoco están los fondos de los árboles del juego. Las dos cosas habría que descargarlas de wago.tools.
-- Tres en raya: el importador sigue pidiendo el código `ATT1:`. Hay casillas de 13 × 13 px en móvil.
+- Tres en raya: hay casillas de 13 × 13 px en móvil.
 - Los iconos 626003 (Golpe Sagrado) y 615099 (Maldición de los Elementos) no están en el cliente instalado: salen del servidor de Wowhead, como los de clase (`NOT_INSTALLED` en `src/lib/rotations/data.ts`). Si `world:talents` los encuentra algún día, gana el nuestro.
 - 6 talentos salen sin descripción, porque usan fórmulas que `talents.py` no resuelve: Shifting Power, Riposte, Death Mark, Piercing Howl, Prayer of Mending y Demonic Brand.
 - `public/world/1414.webp` y `1415.webp` (continentes enteros, 157 KB cada uno) no los usa ninguna página, tampoco el mapa: se pueden borrar.
 - Azeroth AI no tiene descarga directa: su repositorio es privado.
-- `docs/att-export.md` describe la versión de la rama; revisarlo cuando exista el importador.
 
 ## Comprobado el 2026-12-28
 
+- **Atlas con la organización de la 5.0**, en Chrome con el servidor de desarrollo: 24 páginas tipo en español a 360, 820, 1130, 1440 y 1900 px, y las secciones en los otros nueve idiomas a 360 y 1130 px (320 cargas). Sin desbordes, errores de script ni textos sin traducir. Probados el nivel, las facciones, las tarjetas y la lista, los filtros de misiones y de botín, los favoritos, las partidas con datos de mentira, las flechas de Inicio y los marcapáginas con teclado. Compilación reducida en una copia (1.122 páginas: todas las secciones en los 10 idiomas y una muestra del resto), servida con las cabeceras de producción: mismas medidas que en desarrollo. **Sin hacer:** la compilación completa con estos cambios, Safari, Firefox y móviles reales.
 - Atlas con los datos de Dungeon Quest Atlas 5.01: 1.759 misiones, 957 lugares, 55 reputaciones, 301 cadenas y 278 jefes, 276 con modelo. Nombres en los 10 idiomas pedidos a Wowhead desde Chrome: ninguna misión ni PNJ sin nombre. Seis objetos siguen en inglés en portugués, porque Wowhead no responde por ellos.
 - Páginas del atlas sin errores ni textos sin traducir (claves, `undefined`, `%s`): en español, todas las misiones y cadenas (2.035 páginas) y un tercio de los objetos (1.710); en los otros nueve idiomas, 446 páginas de mazmorras, jefes, reputaciones y secciones (en francés e italiano, sobre la web compilada), y en ruso 1.382. Quedan sin pasar 1.099 páginas rusas.
 - En Chrome, 128 páginas tipo de la web y del atlas en español, alemán y ruso, de 360 a 1440 px (las españolas, hasta 3440), y 210 en los otros siete idiomas a 360, 1130 y 3440 px: sin desbordes ni errores de consola.

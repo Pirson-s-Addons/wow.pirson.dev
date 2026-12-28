@@ -46,7 +46,7 @@ const html = tooltipHtml(lang, id);
 					{kept && <p><a href={href(lang, { kind: 'collection' })}>{L(lang, 'TAB_COLLECT')}</a></p>}
 					{sets.map((s) => <p><a href={`${href(lang, { kind: 'tiers' })}#set-${s[0]}`}>{setName(lang, s)}</a></p>)}
 					{reals && <p><a href={`${href(lang, { kind: 'collection' })}#reals`}>{L(lang, 'TAB_REALS')}</a>: {wow(L(lang, 'PVP_COST'), reals)}</p>}
-					{legend && <p><a href={`${href(lang, { kind: 'tiers' })}#legend`}>{L(lang, 'LEGEND_HOWTO')}</a></p>}
+					{legend && <p><a href={`${href(lang, { kind: 'raids' })}#legend`}>{L(lang, 'LEGEND_HOWTO')}</a></p>}
 				</div>
 			)
 		}

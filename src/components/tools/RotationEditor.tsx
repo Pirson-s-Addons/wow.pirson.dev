@@ -21,9 +21,10 @@ interface Props {
 	spec: number;
 	draft: Draft;
 	keep: (d: Draft | undefined, where?: string) => void;
+	played: (Draft & { who: string })[]; // this tree's, brought from the game
 	openSpec: (spec: number) => void;
 }
-export default function RotationEditor({ lang, data, spec, draft, keep, openSpec }: Props) {
+export default function RotationEditor({ lang, data, spec, draft, keep, played, openSpec }: Props) {
 	const t = T[lang];
 	const [sel, setSel] = useState<number | null>(null);
 	const [asking, setAsking] = useState(false);
@@ -90,8 +91,19 @@ export default function RotationEditor({ lang, data, spec, draft, keep, openSpec
 					<button type="button" onClick={() => setAsking(true)}>{t.resetRot}</button>
 				)}
 			</div>
+			{played.length > 0 && (
+				<div className="rg-pick" role="group" aria-label={t.played}>
+					<b>{t.played}</b>
+					{played.map((r, i) => (
+						<button key={i} type="button" onClick={() => (keep({ name: r.name, rules: r.rules }), setSel(null), setMsg({ text: fmt(t.openedCode, r.name, r.rules.length) }))}>
+							{r.name} <small>{r.who}</small>
+						</button>
+					))}
+				</div>
+			)}
 			<details className="rg-fold">
 				<summary>{t.import}</summary>
+				<p className="rg-help"><a href={`${lang === 'es' ? '/es' : ''}/tools/import/`}>{t.files}</a></p>
 				<textarea value={paste} placeholder={`RG1:${data.cls}:${spec + 1}:…`} rows={3} onChange={(e) => setPaste(e.target.value)} aria-label={t.import} />
 				<button type="button" onClick={open}>{t.load}</button>
 			</details>

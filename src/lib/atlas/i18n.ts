@@ -4,19 +4,19 @@
 
 export const LANGS = ['en', 'es', 'de', 'fr', 'it', 'pt', 'ru', 'ko', 'zh', 'tw'] as const;
 export type Lang = (typeof LANGS)[number];
-export type Section = 'dungeons' | 'quests' | 'items' | 'chains' | 'raids' | 'events' | 'tiers' | 'reputations' | 'search' | 'tutorials' | 'classes' | 'collection' | 'pvp';
+export type Section = 'dungeons' | 'quests' | 'items' | 'chains' | 'raids' | 'events' | 'tiers' | 'reputations' | 'search' | 'tutorials' | 'classes' | 'collection' | 'pvp' | 'start' | 'loot' | 'runs';
 
 export const LANG: Record<Lang, { name: string; html: string; og: string; sections: Record<Section, string> }> = {
-	en: { name: 'English', html: 'en', og: 'en_US', sections: { dungeons: 'dungeons', quests: 'quests', items: 'items', chains: 'quest-chains', raids: 'raids', events: 'events', tiers: 'tier-sets', reputations: 'reputations', search: 'search', tutorials: 'tutorials', classes: 'classes', collection: 'collection', pvp: 'pvp' } },
-	es: { name: 'Español', html: 'es', og: 'es_ES', sections: { dungeons: 'mazmorras', quests: 'misiones', items: 'objetos', chains: 'cadenas', raids: 'bandas', events: 'eventos', tiers: 'conjuntos-de-tier', reputations: 'reputaciones', search: 'buscar', tutorials: 'tutoriales', classes: 'clases', collection: 'coleccion', pvp: 'jcj' } },
-	de: { name: 'Deutsch', html: 'de', og: 'de_DE', sections: { dungeons: 'dungeons', quests: 'quests', items: 'gegenstaende', chains: 'questreihen', raids: 'schlachtzuege', events: 'weltereignisse', tiers: 'tier-sets', reputations: 'ruf', search: 'suche', tutorials: 'anleitungen', classes: 'klassen', collection: 'sammlung', pvp: 'pvp' } },
-	fr: { name: 'Français', html: 'fr', og: 'fr_FR', sections: { dungeons: 'donjons', quests: 'quetes', items: 'objets', chains: 'suites-de-quetes', raids: 'raids', events: 'evenements', tiers: 'ensembles-de-tier', reputations: 'reputations', search: 'recherche', tutorials: 'tutoriels', classes: 'classes', collection: 'collection', pvp: 'jcj' } },
-	it: { name: 'Italiano', html: 'it', og: 'it_IT', sections: { dungeons: 'spedizioni', quests: 'missioni', items: 'oggetti', chains: 'catene', raids: 'incursioni', events: 'eventi', tiers: 'set-tier', reputations: 'reputazioni', search: 'cerca', tutorials: 'tutorial', classes: 'classi', collection: 'collezione', pvp: 'pvp' } },
-	pt: { name: 'Português', html: 'pt-BR', og: 'pt_BR', sections: { dungeons: 'masmorras', quests: 'missoes', items: 'itens', chains: 'cadeias', raids: 'raides', events: 'eventos', tiers: 'conjuntos-de-tier', reputations: 'reputacoes', search: 'busca', tutorials: 'tutoriais', classes: 'classes', collection: 'colecao', pvp: 'jxj' } },
-	ru: { name: 'Русский', html: 'ru', og: 'ru_RU', sections: { dungeons: 'подземелья', quests: 'задания', items: 'предметы', chains: 'цепочки', raids: 'рейды', events: 'события', tiers: 'комплекты-тира', reputations: 'репутация', search: 'поиск', tutorials: 'обучение', classes: 'классы', collection: 'коллекция', pvp: 'pvp' } },
-	ko: { name: '한국어', html: 'ko', og: 'ko_KR', sections: { dungeons: '던전', quests: '퀘스트', items: '아이템', chains: '연계-퀘스트', raids: '공격대', events: '이벤트', tiers: '티어-세트', reputations: '평판', search: '검색', tutorials: '튜토리얼', classes: '직업', collection: '수집품', pvp: 'pvp' } },
-	zh: { name: '简体中文', html: 'zh-CN', og: 'zh_CN', sections: { dungeons: '地下城', quests: '任务', items: '物品', chains: '任务链', raids: '团队副本', events: '节日活动', tiers: '套装', reputations: '声望', search: '搜索', tutorials: '教程', classes: '职业', collection: '收藏', pvp: 'pvp' } },
-	tw: { name: '繁體中文', html: 'zh-TW', og: 'zh_TW', sections: { dungeons: '地城', quests: '任務', items: '物品', chains: '任務鏈', raids: '團隊副本', events: '節慶活動', tiers: '套裝', reputations: '聲望', search: '搜尋', tutorials: '教學', classes: '職業', collection: '收藏', pvp: 'pvp' } },
+	en: { name: 'English', html: 'en', og: 'en_US', sections: { dungeons: 'dungeons', quests: 'quests', items: 'items', chains: 'quest-chains', raids: 'raids', events: 'events', tiers: 'tier-sets', reputations: 'reputations', search: 'search', tutorials: 'tutorials', classes: 'classes', collection: 'collection', pvp: 'pvp', start: 'atlas', loot: 'loot', runs: 'dungeon-runs' } },
+	es: { name: 'Español', html: 'es', og: 'es_ES', sections: { dungeons: 'mazmorras', quests: 'misiones', items: 'objetos', chains: 'cadenas', raids: 'bandas', events: 'eventos', tiers: 'conjuntos-de-tier', reputations: 'reputaciones', search: 'buscar', tutorials: 'tutoriales', classes: 'clases', collection: 'coleccion', pvp: 'jcj', start: 'atlas', loot: 'botin', runs: 'partidas-de-mazmorra' } },
+	de: { name: 'Deutsch', html: 'de', og: 'de_DE', sections: { dungeons: 'dungeons', quests: 'quests', items: 'gegenstaende', chains: 'questreihen', raids: 'schlachtzuege', events: 'weltereignisse', tiers: 'tier-sets', reputations: 'ruf', search: 'suche', tutorials: 'anleitungen', classes: 'klassen', collection: 'sammlung', pvp: 'pvp', start: 'atlas', loot: 'beute', runs: 'dungeondurchlaeufe' } },
+	fr: { name: 'Français', html: 'fr', og: 'fr_FR', sections: { dungeons: 'donjons', quests: 'quetes', items: 'objets', chains: 'suites-de-quetes', raids: 'raids', events: 'evenements', tiers: 'ensembles-de-tier', reputations: 'reputations', search: 'recherche', tutorials: 'tutoriels', classes: 'classes', collection: 'collection', pvp: 'jcj', start: 'atlas', loot: 'butin', runs: 'parties-de-donjon' } },
+	it: { name: 'Italiano', html: 'it', og: 'it_IT', sections: { dungeons: 'spedizioni', quests: 'missioni', items: 'oggetti', chains: 'catene', raids: 'incursioni', events: 'eventi', tiers: 'set-tier', reputations: 'reputazioni', search: 'cerca', tutorials: 'tutorial', classes: 'classi', collection: 'collezione', pvp: 'pvp', start: 'atlas', loot: 'bottino', runs: 'partite' } },
+	pt: { name: 'Português', html: 'pt-BR', og: 'pt_BR', sections: { dungeons: 'masmorras', quests: 'missoes', items: 'itens', chains: 'cadeias', raids: 'raides', events: 'eventos', tiers: 'conjuntos-de-tier', reputations: 'reputacoes', search: 'busca', tutorials: 'tutoriais', classes: 'classes', collection: 'colecao', pvp: 'jxj', start: 'atlas', loot: 'saque', runs: 'partidas' } },
+	ru: { name: 'Русский', html: 'ru', og: 'ru_RU', sections: { dungeons: 'подземелья', quests: 'задания', items: 'предметы', chains: 'цепочки', raids: 'рейды', events: 'события', tiers: 'комплекты-тира', reputations: 'репутация', search: 'поиск', tutorials: 'обучение', classes: 'классы', collection: 'коллекция', pvp: 'pvp', start: 'atlas', loot: 'добыча', runs: 'забеги' } },
+	ko: { name: '한국어', html: 'ko', og: 'ko_KR', sections: { dungeons: '던전', quests: '퀘스트', items: '아이템', chains: '연계-퀘스트', raids: '공격대', events: '이벤트', tiers: '티어-세트', reputations: '평판', search: '검색', tutorials: '튜토리얼', classes: '직업', collection: '수집품', pvp: 'pvp', start: 'atlas', loot: '전리품', runs: '던전-기록' } },
+	zh: { name: '简体中文', html: 'zh-CN', og: 'zh_CN', sections: { dungeons: '地下城', quests: '任务', items: '物品', chains: '任务链', raids: '团队副本', events: '节日活动', tiers: '套装', reputations: '声望', search: '搜索', tutorials: '教程', classes: '职业', collection: '收藏', pvp: 'pvp', start: 'atlas', loot: '掉落', runs: '地下城记录' } },
+	tw: { name: '繁體中文', html: 'zh-TW', og: 'zh_TW', sections: { dungeons: '地城', quests: '任務', items: '物品', chains: '任務鏈', raids: '團隊副本', events: '節慶活動', tiers: '套裝', reputations: '聲望', search: '搜尋', tutorials: '教學', classes: '職業', collection: '收藏', pvp: 'pvp', start: 'atlas', loot: '掉落', runs: '地城紀錄' } },
 };
 
 type Texts = {
@@ -338,7 +338,7 @@ export const T2: Record<Lang, Texts2> = {
 		raidDesc: '%1, the %2-player WoW Forever raid: when it opens, its bosses, their loot and the attunement.',
 		eventTitle: '%1: every quest (WoW Forever)',
 		eventDesc: 'The %2 quests of %1 in WoW Forever: levels, rewards and where each one starts.',
-		tiersDesc: 'Tier 0, 0.5 and 1 sets of every class in WoW Forever, the other item sets and the legendary items: each piece and where it comes from.',
+		tiersDesc: 'Tier 0, 0.5 and 1 sets of every class in WoW Forever and the other item sets: each piece and where it comes from.',
 		repsTitle: 'WoW Forever reputations',
 		repsDesc: 'The 55 reputations of WoW Forever: where to earn them, their side, their quartermaster and their rewards.',
 		searchTitle: 'Search the atlas',
@@ -358,7 +358,7 @@ export const T2: Record<Lang, Texts2> = {
 		raidDesc: '%1, la banda de %2 jugadores de WoW Forever: cuándo abre, sus jefes, su botín y el requisito para entrar.',
 		eventTitle: '%1: todas las misiones (WoW Forever)',
 		eventDesc: 'Las %2 misiones de %1 en WoW Forever: niveles, recompensas y dónde empieza cada una.',
-		tiersDesc: 'Conjuntos de Tier 0, 0.5 y 1 de cada clase en WoW Forever, los demás conjuntos y los objetos legendarios: cada pieza y de dónde sale.',
+		tiersDesc: 'Conjuntos de Tier 0, 0.5 y 1 de cada clase en WoW Forever y los demás conjuntos: cada pieza y de dónde sale.',
 		repsTitle: 'Reputaciones de WoW Forever',
 		repsDesc: 'Las 55 reputaciones de WoW Forever: dónde se consiguen, de qué facción son, su intendente y sus recompensas.',
 		searchTitle: 'Buscar en el atlas',
@@ -576,7 +576,6 @@ type Texts3 = {
 	home: string;
 	guides: string;
 	tutorials: string;
-	classic: string;
 };
 export const T3: Record<Lang, Texts3> = {
 	en: {
@@ -601,7 +600,6 @@ export const T3: Record<Lang, Texts3> = {
 		home: 'Home',
 		guides: 'Guides',
 		tutorials: 'Tutorials',
-		classic: 'Classic',
 	},
 	es: {
 		classes: 'Clases',
@@ -625,7 +623,6 @@ export const T3: Record<Lang, Texts3> = {
 		home: 'Inicio',
 		guides: 'Guías',
 		tutorials: 'Tutoriales',
-		classic: 'Clásicas',
 	},
 	de: {
 		classes: 'Klassen',
@@ -649,7 +646,6 @@ export const T3: Record<Lang, Texts3> = {
 		home: 'Start',
 		guides: 'Anleitungen',
 		tutorials: 'Tutorials',
-		classic: 'Klassisch',
 	},
 	fr: {
 		classes: 'Classes',
@@ -673,7 +669,6 @@ export const T3: Record<Lang, Texts3> = {
 		home: 'Accueil',
 		guides: 'Guides',
 		tutorials: 'Didacticiels',
-		classic: 'Classiques',
 	},
 	it: {
 		classes: 'Classi',
@@ -697,7 +692,6 @@ export const T3: Record<Lang, Texts3> = {
 		home: 'Inizio',
 		guides: 'Guide',
 		tutorials: 'Tutorial',
-		classic: 'Classiche',
 	},
 	pt: {
 		classes: 'Classes',
@@ -721,7 +715,6 @@ export const T3: Record<Lang, Texts3> = {
 		home: 'Início',
 		guides: 'Guias',
 		tutorials: 'Tutoriais',
-		classic: 'Clássicas',
 	},
 	ru: {
 		classes: 'Классы',
@@ -745,7 +738,6 @@ export const T3: Record<Lang, Texts3> = {
 		home: 'Главная',
 		guides: 'Руководства',
 		tutorials: 'Обучение',
-		classic: 'Классические',
 	},
 	ko: {
 		classes: '직업',
@@ -769,7 +761,6 @@ export const T3: Record<Lang, Texts3> = {
 		home: '홈',
 		guides: '가이드',
 		tutorials: '튜토리얼',
-		classic: '클래식',
 	},
 	zh: {
 		classes: '职业',
@@ -793,7 +784,6 @@ export const T3: Record<Lang, Texts3> = {
 		home: '首页',
 		guides: '指南',
 		tutorials: '教程',
-		classic: '经典',
 	},
 	tw: {
 		classes: '職業',
@@ -817,15 +807,14 @@ export const T3: Record<Lang, Texts3> = {
 		home: '首頁',
 		guides: '指南',
 		tutorials: '教學',
-		classic: '經典',
 	},
 };
 
 // What there is to do in each section: the line under its title
-type Todo = 'dungeons' | 'raids' | 'classes' | 'tiers' | 'collection' | 'events' | 'journeys' | 'pvp' | 'tutorials' | 'search';
+type Todo = 'dungeons' | 'raids' | 'classes' | 'tiers' | 'collection' | 'events' | 'journeys' | 'pvp' | 'tutorials' | 'search' | 'quests' | 'loot' | 'runs';
 export const TODO: Record<Lang, Record<Todo, string>> = {
 	en: {
-		dungeons: 'Choose a dungeon to see its quests, bosses, loot and map. The filters leave only the new ones, or those of your faction.',
+		dungeons: 'Say your level and faction: these are the dungeons that suit you, what their quests give and the level they leave you at. Open one for its bosses, loot and map.',
 		raids: 'Choose a raid to see when it opens, its bosses, their loot and what you need to get in.',
 		classes: 'Choose your class to see its quests, chain by chain, and its sets.',
 		tiers: 'Every piece of every set. Point at one to read its stats and which boss drops it, or open it for the details.',
@@ -835,9 +824,12 @@ export const TODO: Record<Lang, Record<Todo, string>> = {
 		pvp: 'What each battleground’s vendor sells, the PvP sets of your class and what every honor rank gives.',
 		tutorials: 'How to use the Dungeon Quest Atlas addon inside the game, one thing at a time.',
 		search: 'Type part of the name of a dungeon, a boss, a quest or an item.',
+		quests: 'Every dungeon and raid quest, place by place. Say your level and faction to leave only the ones you can do now.',
+		loot: 'Pick a slot to see everything there is for it, whoever drops it. The star keeps what you want to get.',
+		runs: 'Your dungeon runs, recorded by the addon: time, bosses, experience and gold, and your best time in each dungeon.',
 	},
 	es: {
-		dungeons: 'Elige una mazmorra para ver sus misiones, sus jefes, su botín y su mapa. Con los filtros dejas solo las nuevas o las de tu facción.',
+		dungeons: 'Di tu nivel y tu facción: estas son las mazmorras que te convienen, lo que dan sus misiones y el nivel al que te dejan. Abre una para ver sus jefes, su botín y su mapa.',
 		raids: 'Elige una banda para ver cuándo abre, sus jefes, su botín y qué necesitas para entrar.',
 		classes: 'Elige tu clase para ver sus misiones, cadena a cadena, y sus conjuntos.',
 		tiers: 'Todas las piezas de cada conjunto. Señala una para leer sus estadísticas y qué jefe la suelta, o ábrela para ver los detalles.',
@@ -847,9 +839,12 @@ export const TODO: Record<Lang, Record<Todo, string>> = {
 		pvp: 'Qué vende el intendente de cada campo de batalla, los conjuntos de JcJ de tu clase y lo que da cada rango de honor.',
 		tutorials: 'Cómo usar el addon Dungeon Quest Atlas dentro del juego, cosa por cosa.',
 		search: 'Escribe parte del nombre de una mazmorra, un jefe, una misión o un objeto.',
+		quests: 'Todas las misiones de mazmorra y de banda, sitio a sitio. Di tu nivel y tu facción para dejar solo las que puedes hacer ahora.',
+		loot: 'Pulsa una ranura y verás todo lo que hay para ella, caiga donde caiga. La estrella guarda lo que quieras conseguir.',
+		runs: 'Tus partidas de mazmorra, tal como las guarda el addon: tiempo, jefes, experiencia y oro, y tu mejor tiempo en cada una.',
 	},
 	de: {
-		dungeons: 'Wähle einen Dungeon und sieh dir seine Quests, Bosse, Beute und Karte an. Die Filter zeigen nur die neuen oder die deiner Fraktion.',
+		dungeons: 'Stell deine Stufe und Fraktion ein: Das sind die Dungeons, die zu dir passen, was ihre Quests geben und auf welche Stufe sie dich bringen. Öffne einen für Bosse, Beute und Karte.',
 		raids: 'Wähle einen Schlachtzug: wann er öffnet, seine Bosse, ihre Beute und was du für den Zugang brauchst.',
 		classes: 'Wähle deine Klasse und sieh dir ihre Quests, Reihe für Reihe, und ihre Sets an.',
 		tiers: 'Alle Teile jedes Sets. Zeige auf eines, um seine Werte und den Boss zu sehen, der es fallen lässt, oder öffne es für die Details.',
@@ -859,9 +854,12 @@ export const TODO: Record<Lang, Record<Todo, string>> = {
 		pvp: 'Was der Händler jedes Schlachtfelds verkauft, die PvP-Sets deiner Klasse und die Belohnungen jedes Ehrenrangs.',
 		tutorials: 'So benutzt du das Addon Dungeon Quest Atlas im Spiel, Schritt für Schritt.',
 		search: 'Gib einen Teil des Namens eines Dungeons, Bosses, Gegenstands oder einer Quest ein.',
+		quests: 'Alle Quests der Dungeons und Schlachtzüge, Ort für Ort. Stell deine Stufe und Fraktion ein, um nur die zu sehen, die du jetzt machen kannst.',
+		loot: 'Wähle einen Platz und sieh alles, was es dafür gibt, egal wer es fallen lässt. Der Stern merkt sich, was du haben willst.',
+		runs: 'Deine Dungeondurchläufe, wie das Addon sie speichert: Zeit, Bosse, Erfahrung und Gold, und deine Bestzeit in jedem Dungeon.',
 	},
 	fr: {
-		dungeons: 'Choisissez un donjon pour voir ses quêtes, ses boss, son butin et sa carte. Les filtres ne gardent que les nouveaux ou ceux de votre faction.',
+		dungeons: 'Indiquez votre niveau et votre faction : voici les donjons qui vous conviennent, ce que donnent leurs quêtes et le niveau que vous atteignez. Ouvrez-en un pour ses boss, son butin et sa carte.',
 		raids: 'Choisissez un raid pour voir quand il ouvre, ses boss, leur butin et ce qu’il faut pour y entrer.',
 		classes: 'Choisissez votre classe pour voir ses quêtes, suite par suite, et ses ensembles.',
 		tiers: 'Toutes les pièces de chaque ensemble. Survolez-en une pour lire ses statistiques et quel boss la donne, ou ouvrez-la pour les détails.',
@@ -871,9 +869,12 @@ export const TODO: Record<Lang, Record<Todo, string>> = {
 		pvp: 'Ce que vend l’intendant de chaque champ de bataille, les ensembles JcJ de votre classe et ce que donne chaque rang d’honneur.',
 		tutorials: 'Comment utiliser l’addon Dungeon Quest Atlas dans le jeu, point par point.',
 		search: 'Tapez une partie du nom d’un donjon, d’un boss, d’une quête ou d’un objet.',
+		quests: 'Toutes les quêtes de donjon et de raid, lieu par lieu. Indiquez votre niveau et votre faction pour ne garder que celles que vous pouvez faire.',
+		loot: 'Choisissez un emplacement pour voir tout ce qui existe, quel que soit le boss. L’étoile garde ce que vous voulez obtenir.',
+		runs: 'Vos parties de donjon, enregistrées par l’addon : temps, boss, expérience et or, et votre meilleur temps dans chaque donjon.',
 	},
 	it: {
-		dungeons: 'Scegli una spedizione per vedere missioni, boss, bottino e mappa. I filtri mostrano solo le nuove o quelle della tua fazione.',
+		dungeons: 'Indica livello e fazione: ecco le spedizioni adatte a te, cosa danno le loro missioni e il livello a cui ti portano. Aprine una per vedere boss, bottino e mappa.',
 		raids: 'Scegli un’incursione per vedere quando apre, i suoi boss, il bottino e cosa serve per entrare.',
 		classes: 'Scegli la tua classe per vedere le sue missioni, catena per catena, e i suoi set.',
 		tiers: 'Tutti i pezzi di ogni set. Passa sopra a uno per leggere le statistiche e quale boss lo lascia, o aprilo per i dettagli.',
@@ -883,9 +884,12 @@ export const TODO: Record<Lang, Record<Todo, string>> = {
 		pvp: 'Cosa vende il venditore di ogni campo di battaglia, i set PvP della tua classe e cosa dà ogni grado d’onore.',
 		tutorials: 'Come usare l’addon Dungeon Quest Atlas dentro il gioco, una cosa alla volta.',
 		search: 'Scrivi parte del nome di una spedizione, un boss, una missione o un oggetto.',
+		quests: 'Tutte le missioni di spedizioni e incursioni, luogo per luogo. Indica livello e fazione per vedere solo quelle che puoi fare ora.',
+		loot: 'Scegli uno slot e vedrai tutto ciò che esiste, chiunque lo rilasci. La stella salva ciò che vuoi ottenere.',
+		runs: 'Le tue partite nelle spedizioni, salvate dall’addon: tempo, boss, esperienza e oro, e il tuo tempo migliore in ognuna.',
 	},
 	pt: {
-		dungeons: 'Escolha uma masmorra para ver missões, chefes, saque e mapa. Os filtros deixam só as novas ou as da sua facção.',
+		dungeons: 'Diga seu nível e sua facção: estas são as masmorras que servem para você, o que as missões dão e o nível em que elas te deixam. Abra uma para ver chefes, saque e mapa.',
 		raids: 'Escolha uma raide para ver quando abre, os chefes, o saque e o que é preciso para entrar.',
 		classes: 'Escolha sua classe para ver as missões, cadeia por cadeia, e os conjuntos.',
 		tiers: 'Todas as peças de cada conjunto. Aponte para uma para ler os atributos e qual chefe a larga, ou abra para ver os detalhes.',
@@ -895,9 +899,12 @@ export const TODO: Record<Lang, Record<Todo, string>> = {
 		pvp: 'O que vende o intendente de cada campo de batalha, os conjuntos JxJ da sua classe e o que cada posto de honra dá.',
 		tutorials: 'Como usar o addon Dungeon Quest Atlas dentro do jogo, uma coisa de cada vez.',
 		search: 'Digite parte do nome de uma masmorra, um chefe, uma missão ou um item.',
+		quests: 'Todas as missões de masmorras e raides, lugar por lugar. Diga seu nível e sua facção para deixar só as que você pode fazer agora.',
+		loot: 'Escolha um espaço para ver tudo o que há para ele, seja qual for o chefe. A estrela guarda o que você quer conseguir.',
+		runs: 'Suas partidas em masmorras, gravadas pelo addon: tempo, chefes, experiência e ouro, e seu melhor tempo em cada uma.',
 	},
 	ru: {
-		dungeons: 'Выберите подземелье, чтобы увидеть его задания, боссов, добычу и карту. Фильтры оставят только новые или подземелья вашей фракции.',
+		dungeons: 'Укажите уровень и фракцию: вот подземелья, которые вам подходят, что дают их задания и до какого уровня они вас доведут. Откройте любое, чтобы увидеть боссов, добычу и карту.',
 		raids: 'Выберите рейд: когда он откроется, его боссы, их добыча и что нужно для входа.',
 		classes: 'Выберите класс, чтобы увидеть его задания по цепочкам и его комплекты.',
 		tiers: 'Все части каждого комплекта. Наведите на часть, чтобы узнать её характеристики и босса, или откройте её страницу.',
@@ -907,9 +914,12 @@ export const TODO: Record<Lang, Record<Todo, string>> = {
 		pvp: 'Что продаёт торговец каждого поля боя, PvP-комплекты вашего класса и награды каждого звания.',
 		tutorials: 'Как пользоваться аддоном Dungeon Quest Atlas в игре, шаг за шагом.',
 		search: 'Введите часть названия подземелья, босса, задания или предмета.',
+		quests: 'Все задания подземелий и рейдов по местам. Укажите уровень и фракцию, чтобы остались только те, что можно выполнить сейчас.',
+		loot: 'Выберите ячейку и увидите всё, что для неё есть, с кого бы оно ни падало. Звезда сохраняет то, что вы хотите получить.',
+		runs: 'Ваши забеги в подземелья, записанные аддоном: время, боссы, опыт и золото, а также лучшее время в каждом подземелье.',
 	},
 	ko: {
-		dungeons: '던전을 선택하면 퀘스트, 우두머리, 전리품, 지도를 볼 수 있습니다. 필터로 신규 던전이나 내 진영 던전만 볼 수 있습니다.',
+		dungeons: '레벨과 진영을 정하세요. 지금 맞는 던전과 퀘스트 경험치, 도달하는 레벨을 볼 수 있습니다. 던전을 열면 우두머리, 전리품, 지도가 나옵니다.',
 		raids: '공격대를 선택하면 개방 시기, 우두머리, 전리품, 입장 조건을 볼 수 있습니다.',
 		classes: '직업을 선택하면 연계별 퀘스트와 세트를 볼 수 있습니다.',
 		tiers: '모든 세트의 모든 부위입니다. 부위를 가리키면 능력치와 획득처가 보이고, 열면 자세한 내용을 볼 수 있습니다.',
@@ -919,9 +929,12 @@ export const TODO: Record<Lang, Record<Todo, string>> = {
 		pvp: '전장별 병참장교의 판매 물품, 직업별 PvP 세트, 명예 계급별 보상입니다.',
 		tutorials: '게임에서 Dungeon Quest Atlas 애드온을 사용하는 방법을 하나씩 설명합니다.',
 		search: '던전, 우두머리, 퀘스트, 아이템 이름의 일부를 입력하세요.',
+		quests: '모든 던전과 공격대 퀘스트를 장소별로. 레벨과 진영을 정하면 지금 할 수 있는 퀘스트만 남습니다.',
+		loot: '칸을 고르면 누가 떨어뜨리든 그 칸에 맞는 모든 아이템을 볼 수 있습니다. 별표는 얻고 싶은 것을 저장합니다.',
+		runs: '애드온이 기록한 던전 진행: 시간, 우두머리, 경험치, 골드와 던전별 최고 기록.',
 	},
 	zh: {
-		dungeons: '选择一个地下城，查看它的任务、首领、战利品和地图。用筛选只看新地下城或你阵营的地下城。',
+		dungeons: '选择等级和阵营：这里是适合你的地下城、任务给的经验，以及做完后的等级。点开可查看首领、战利品和地图。',
 		raids: '选择一个团队副本，查看开放时间、首领、战利品和进入条件。',
 		classes: '选择你的职业，按任务链查看职业任务和套装。',
 		tiers: '每个套装的全部部件。指向部件可查看属性和掉落首领，点开可查看详情。',
@@ -931,9 +944,12 @@ export const TODO: Record<Lang, Record<Todo, string>> = {
 		pvp: '每个战场军需官出售的物品、各职业的 PvP 套装和每个荣誉军衔的奖励。',
 		tutorials: '逐项说明如何在游戏中使用 Dungeon Quest Atlas 插件。',
 		search: '输入地下城、首领、任务或物品名称的一部分。',
+		quests: '所有地下城和团队副本任务，按地点排列。选择等级和阵营，只看现在能做的任务。',
+		loot: '选择一个部位，查看所有适合它的物品，不论由谁掉落。星标可保存你想要的物品。',
+		runs: '插件记录的地下城通关：时间、首领、经验和金币，以及每个地下城的最快用时。',
 	},
 	tw: {
-		dungeons: '選擇一個地城，查看它的任務、首領、戰利品和地圖。用篩選只看新地城或你陣營的地城。',
+		dungeons: '選擇等級和陣營：這裡是適合你的地城、任務給的經驗，以及做完後的等級。點開可查看首領、戰利品和地圖。',
 		raids: '選擇一個團隊副本，查看開放時間、首領、戰利品和進入條件。',
 		classes: '選擇你的職業，依任務鏈查看職業任務和套裝。',
 		tiers: '每個套裝的全部部件。指向部件可查看屬性和掉落首領，點開可查看詳情。',
@@ -943,5 +959,8 @@ export const TODO: Record<Lang, Record<Todo, string>> = {
 		pvp: '每個戰場軍需官販售的物品、各職業的 PvP 套裝和每個榮譽軍階的獎勵。',
 		tutorials: '逐項說明如何在遊戲中使用 Dungeon Quest Atlas 插件。',
 		search: '輸入地城、首領、任務或物品名稱的一部分。',
+		quests: '所有地城和團隊副本任務，按地點排列。選擇等級和陣營，只看現在能做的任務。',
+		loot: '選擇一個部位，查看所有適合它的物品，不論由誰掉落。星號可保存你想要的物品。',
+		runs: '插件記錄的地城通關：時間、首領、經驗和金錢，以及每個地城的最快用時。',
 	},
 };

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ADJACENT, aiMove, apply, moves, PIECES, winner, type Board, type Cell } from '../../lib/tictactoe/ai';
 import './TicTacToe.css';
 import { load, merge, parse, save, type Game, type Result } from '../../lib/tictactoe/history';
+import { signedIn } from '../../lib/mine';
 
 const AI = 'Azeroth AI';
 const AI_DELAY = 800; // ms the rival "thinks", like AI_DELAY in the addon
@@ -19,7 +20,7 @@ const TEXT = {
 		import: 'Import your in-game games', importHelp: 'In the game type /ttt export, copy the code and paste it here.', importBtn: 'Import',
 		imported: (n: number) => (n ? `${n} games imported.` : 'Nothing new to import.'),
 		errors: { empty: 'Paste the code first.', long: 'That code is too long.', format: 'That is not an Azeroth Tic-Tac-Toe code (it starts with ATT1:).', record: 'The code is damaged: copy it again from the game.' },
-		local: 'Saved in this browser.',
+		local: 'Saved in this browser.', account: 'Saved in your account.', files: 'Or bring all of them at once, from the addon’s file',
 		cta: 'Play it in game', ctaText: 'Challenge other players for gold, or type /ttt ai to face Azeroth AI.', download: 'Download the addon',
 	},
 	es: {
@@ -32,7 +33,7 @@ const TEXT = {
 		import: 'Importa tus partidas del juego', importHelp: 'En el juego escribe /ttt export, copia el código y pégalo aquí.', importBtn: 'Importar',
 		imported: (n: number) => (n ? `${n} partidas importadas.` : 'No hay nada nuevo que importar.'),
 		errors: { empty: 'Pega primero el código.', long: 'El código es demasiado largo.', format: 'Eso no es un código de Azeroth Tic-Tac-Toe (empieza por ATT1:).', record: 'El código está dañado: vuelve a copiarlo en el juego.' },
-		local: 'Guardado en este navegador.',
+		local: 'Guardado en este navegador.', account: 'Guardado en tu cuenta.', files: 'O trae todas de una vez, desde el archivo del addon',
 		cta: 'Juégalo en el juego', ctaText: 'Reta a otros jugadores apostando oro, o escribe /ttt ai para enfrentarte a Azeroth AI.', download: 'Descargar el addon',
 	},
 };
@@ -53,7 +54,12 @@ export default function TicTacToe({ lang = 'en' }: { lang?: 'en' | 'es' }) {
 	const [note, setNote] = useState('');
 	const timer = useRef<number>(undefined);
 
-	useEffect(() => setHistory(load()), []);
+	useEffect(() => {
+		const read = () => setHistory(load());
+		read();
+		addEventListener('pa-mine', read); // the account's come after the page
+		return () => removeEventListener('pa-mine', read);
+	}, []);
 	useEffect(() => () => clearTimeout(timer.current), []);
 
 	const record = (result: Result) => {
@@ -190,12 +196,13 @@ export default function TicTacToe({ lang = 'en' }: { lang?: 'en' | 'es' }) {
 						</tbody>
 					</table>
 				) : <p>{t.none}</p>}
-				<p className="ttt-small">{t.local}</p>
+				<p className="ttt-small">{history.length > 0 && signedIn() ? t.account : t.local}</p>
 
 				<h3>{t.import}</h3>
 				<p className="ttt-small">{t.importHelp}</p>
 				<textarea value={code} onChange={(e) => setCode(e.target.value)} rows={3} spellCheck={false} aria-label={t.import} placeholder="ATT1:…" />
 				<button type="button" className="btn btn-gold" onClick={doImport}>{t.importBtn}</button>
+				<p className="ttt-small"><a href={`${lang === 'es' ? '/es' : ''}/tools/import/`}>{t.files}</a></p>
 				{note && <p className="ttt-small" role="status">{note}</p>}
 			</section>
 		</div>

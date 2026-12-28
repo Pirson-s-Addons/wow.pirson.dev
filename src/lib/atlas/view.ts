@@ -315,10 +315,11 @@ export function ways(lang: Lang, c: Collectible): Way[] {
 export const upcoming = (lang: Lang, { raids, dungeons }: (typeof addon.Upcoming)[number]) =>
 	[typeof raids[0] === 'number' ? wow(L(lang, 'JOURNEY_NEW_RAIDS'), raids.length, raids.join(' / ')) : L(lang, 'JOURNEY_REVAMP_RAIDS'), wow(L(lang, 'JOURNEY_NEW_DUNGEONS'), dungeons)];
 
-// The picture of each section, in the sections' bar and over its page
+// The picture of each section, in the sections' bar and over its pages
 export const SECTION_ICON = {
-	dungeons: 'spell_arcane_teleportironforge', raids: 'inv_misc_head_dragon_01', classes: 'inv_misc_book_11', tiers: 'inv_chest_plate16', collection: 'ability_mount_ridinghorse',
-	events: 'inv_misc_ticket_tarot_madness', journeys: 'inv_misc_note_02', pvp: 'inv_bannerpvp_02', tutorials: 'inv_misc_book_09', search: 'inv_misc_spyglass_03',
+	start: 'inv_misc_rune_01', dungeons: 'spell_arcane_teleportironforge', raids: 'inv_misc_head_dragon_01', quests: 'inv_misc_note_02', loot: 'inv_misc_bag_10', collection: 'ability_mount_ridinghorse',
+	character: 'inv_misc_head_human_01', classes: 'inv_misc_book_11', tiers: 'inv_chest_plate16', events: 'inv_misc_ticket_tarot_madness', journeys: 'achievement_reputation_01', pvp: 'inv_bannerpvp_02',
+	runs: 'inv_misc_pocketwatch_01', tutorials: 'inv_misc_questionmark', search: 'inv_misc_spyglass_03',
 };
 export const sectionIcon = (key: keyof typeof SECTION_ICON) => icon(SECTION_ICON[key], 'large');
 export const levelWord = (lang: Lang) => L(lang, 'COL_LEVELS');

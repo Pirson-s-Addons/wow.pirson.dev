@@ -1,0 +1,233 @@
+/* Bring your game data (src/components/tools/Import.tsx) */
+.imp {
+	display: grid;
+	gap: 2rem;
+	margin-top: 1.5rem;
+	line-height: 1.55;
+}
+.imp > * {
+	min-width: 0;
+}
+.imp :is(h2, h3, p, ul, ol) {
+	margin: 0;
+	padding: 0;
+}
+.imp h2 {
+	font: 400 var(--sl-text-h3) / 1.2 var(--display);
+	color: #fff;
+	text-wrap: balance;
+}
+.imp h2:focus {
+	scroll-margin-top: 6rem;
+	outline: none; /* the heading takes the focus so it is read out: it is not a control */
+}
+.imp p {
+	color: var(--sl-color-gray-2);
+	text-wrap: pretty;
+}
+.imp-steps {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1.5rem 2rem;
+	list-style: none;
+	counter-reset: step;
+}
+.imp-steps li {
+	margin: 0;
+	counter-increment: step;
+}
+.imp-steps h2 {
+	margin-bottom: 0.4rem;
+}
+.imp-steps h2::before {
+	content: counter(step) '. ';
+	color: var(--gold);
+}
+.imp-path {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+	margin-top: 0.75rem;
+}
+.imp-path code {
+	flex: 1 1 100%;
+	order: 1;
+	padding: 0.6rem 0.75rem;
+	font-size: 0.82rem;
+	overflow-wrap: anywhere;
+	background: var(--night);
+	border: 1px solid var(--line);
+	border-radius: 8px;
+}
+.imp-path > button {
+	margin-left: auto;
+}
+.imp :is(.imp-path, .imp-ask) :is(button, a) {
+	display: inline-grid;
+	place-items: center;
+	min-height: 2.5rem;
+	padding: 0.35rem 0.9rem;
+	font: inherit;
+	font-size: 0.92rem;
+	color: var(--text);
+	text-decoration: none;
+	background: var(--field);
+	border: 1px solid var(--field-line);
+	border-radius: 8px;
+	cursor: pointer;
+}
+.imp-path [role='group'] {
+	display: flex;
+	gap: 0.35rem;
+}
+.imp :is(.imp-path, .imp-ask) :is(button, a):hover,
+.imp-path button[aria-pressed='true'] {
+	border-color: var(--gold);
+}
+.imp :is(button, a):focus-visible {
+	outline: 2px solid var(--arcane);
+	outline-offset: 2px;
+}
+.imp-drop {
+	display: grid;
+	justify-items: center;
+	gap: 1rem;
+	padding: 2.5rem 1.5rem;
+	text-align: center;
+	background: rgb(255 255 255 / 0.02);
+	border: 2px dashed rgb(255 255 255 / 0.18);
+	border-radius: 14px;
+	transition:
+		background 0.15s,
+		border-color 0.15s;
+}
+.imp-drop[data-over] {
+	background: rgb(196 127 243 / 0.1);
+	border-color: var(--arcane);
+}
+.imp-drop > svg {
+	width: 3rem;
+	height: 3rem;
+	fill: none;
+	stroke: var(--gold);
+	stroke-width: 1.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.imp-drop > strong {
+	font-size: 1.15rem;
+	color: #fff;
+	text-wrap: balance;
+}
+.imp-drop > p {
+	max-width: 70ch;
+	font-size: 0.92rem;
+	color: var(--muted);
+	text-wrap: balance;
+}
+.imp-btns {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+.imp-drop .imp-btns {
+	justify-content: center;
+}
+.imp .btn {
+	position: relative;
+	margin: 0;
+	cursor: pointer;
+}
+.imp button.btn {
+	border: 0;
+}
+.imp button.btn-glass {
+	border: 1px solid rgb(255 255 255 / 0.16);
+}
+/* over its button and unseen, not display: none: it keeps its place in the tab order and for screen readers */
+.imp .btn input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	opacity: 0;
+	cursor: pointer;
+}
+.imp .btn:has(:focus-visible) {
+	outline: 2px solid var(--arcane);
+	outline-offset: 2px;
+}
+.imp .btn:has(:disabled),
+.imp .btn:disabled {
+	opacity: 0.55;
+}
+.imp .imp-note:empty {
+	display: none;
+}
+.imp .imp-note {
+	padding: 0.8rem 1rem;
+	background: rgb(95 220 106 / 0.1);
+	border-radius: 10px;
+}
+.imp .imp-note[data-bad] {
+	background: rgb(255 81 71 / 0.12);
+}
+.imp section {
+	display: grid;
+	gap: 1rem;
+}
+.imp-found {
+	padding: 1.5rem;
+	background: var(--panel);
+	border: 1px solid rgb(242 196 103 / 0.4);
+	border-radius: 14px;
+}
+.imp-list {
+	list-style: none;
+}
+.imp-list li {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	gap: 0.5rem 1rem;
+	align-items: center;
+	margin: 0;
+	padding: 0.9rem 0;
+	border-top: 1px solid var(--line);
+}
+.imp-list img {
+	border-radius: 6px;
+	box-shadow: var(--frame);
+}
+.imp-list h3 {
+	font: 700 1.02rem/1.3 var(--sl-font);
+	color: #fff;
+}
+.imp-list li > span {
+	max-width: 22rem;
+	text-align: right;
+	color: var(--muted);
+}
+.imp-list li > .new {
+	font-weight: 700;
+	color: var(--gold);
+}
+.imp-ask {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+	justify-content: flex-end;
+}
+@media (max-width: 50rem) {
+	.imp-steps {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.imp-list li {
+		grid-template-columns: auto minmax(0, 1fr);
+	}
+	.imp-list li > span {
+		grid-column: 1 / -1;
+		justify-content: flex-start;
+		text-align: left;
+	}
+}

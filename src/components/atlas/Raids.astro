@@ -1,0 +1,67 @@
+---
+// The raids as posters (UI/Pages.lua raids): picture, players, zone and one skull per boss, and what is still to come. Their
+// Tier 1 sets and the legendary items are the other two bookmarks.
+import { className, CLASS_COLOR, CLASS_KEYS, LANG, T2, TODO, wow, type Lang } from '../../lib/atlas/i18n';
+import { addon, href, isBoss, isOpen, L, mapName, raidName } from '../../lib/atlas/data';
+import type { Mark } from '../../lib/atlas/marks';
+import { art, icon, sectionIcon, upcoming } from '../../lib/atlas/view';
+import Book from './Book.astro';
+import ClassSets from './ClassSets.astro';
+import Legendary from './Legendary.astro';
+import PageHead from '../PageHead.astro';
+
+const { lang } = Astro.props as { lang: Lang };
+const classes = [...CLASS_KEYS].sort((a, b) => className(lang, a).localeCompare(className(lang, b)));
+const date = (d: string) => new Intl.DateTimeFormat(LANG[lang].html, { dateStyle: 'long' }).format(new Date(`${d}T12:00:00Z`));
+const marks: Mark[] = [
+	{ key: 'raids', label: L(lang, 'TAB_RAIDS'), icon: sectionIcon('raids'), count: addon.Raids.length },
+	{ key: 'tier', label: L(lang, 'RAIDTIER_TITLE'), icon: icon('inv_helmet_08', 'large') },
+	{ key: 'legend', label: L(lang, 'LEGEND_TITLE'), icon: icon('inv_hammer_unique_sulfuras', 'large') },
+];
+---
+
+<PageHead lang={lang} title={L(lang, 'TAB_RAIDS')} text={TODO[lang].raids} icon={sectionIcon('raids')} addon="dq" />
+<Book label={L(lang, 'TAB_RAIDS')} marks={marks} tabs="raids">
+	<section class="tab-panel" data-tab-of="raids" data-tab="raids" role="tabpanel" aria-labelledby="tab-raids">
+		<ul class="posters">
+			{addon.Raids.map((r, i) => {
+				const bosses = (r.bosses ?? []).filter(isBoss).length;
+				return (
+					<li class:list={['panel-box', !isOpen(r) && 'shut']}>
+						<img src={art(r.key)} alt="" width="512" height="256" fetchpriority={i ? undefined : 'high'} />
+						<div>
+							<h2><a class="cover" href={href(lang, { kind: 'raid', r })}>{raidName(lang, r)}</a></h2>
+							<p class="dim">{[wow(L(lang, 'RAID_PLAYERS'), r.size), r.entrance && mapName(lang, r.entrance.mapID)].filter(Boolean).join(', ')}</p>
+							<p>{isOpen(r) ? <b class="gold">{T2[lang].open}</b> : r.unlock && date(r.unlock)}</p>
+							<p class="skulls"><span>{L(lang, 'TAB_BOSSES')}: {bosses}</span>{Array.from({ length: bosses }, () => <i />)}</p>
+							<span class="abtn" aria-hidden="true">{L(lang, 'SEE_RAID')}</span>
+						</div>
+					</li>
+				);
+			})}
+		</ul>
+		<h2 class="at-h">{L(lang, 'JOURNEY_UPCOMING')}</h2>
+		<ul class="timeline">
+			{addon.Upcoming.map((u) => <li><span class="when">{L(lang, `RAID_SEASON_${u.season}`)}</span>{upcoming(lang, u).join(', ')}</li>)}
+		</ul>
+	</section>
+	<section class="tab-panel" data-tab-of="raids" data-tab="tier" role="tabpanel" aria-labelledby="tab-tier" hidden="until-found">
+		<div>
+			<p class="lead">{L(lang, 'RAIDTIER_DESC')}</p>
+			<ul class="tier-list">
+				{classes.map((cls) => (
+					<li>
+						<h2><a href={`${href(lang, { kind: 'class', cls })}#sets`} style={`color:${CLASS_COLOR[cls]}`}>{className(lang, cls)}</a></h2>
+						<ClassSets lang={lang} cls={cls} raidOnly />
+					</li>
+				))}
+			</ul>
+		</div>
+	</section>
+	<section class="tab-panel" data-tab-of="raids" data-tab="legend" role="tabpanel" aria-labelledby="tab-legend" hidden="until-found">
+		<div>
+			<p class="lead">{wow(L(lang, 'LEGEND_DESC'))}</p>
+			{addon.Legendaries.map((l) => <Legendary lang={lang} l={l} />)}
+		</div>
+	</section>
+</Book>

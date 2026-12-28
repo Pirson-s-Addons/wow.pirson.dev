@@ -1,0 +1,47 @@
+---
+// A page as the addon's window has it: what is inside the section or the place as bookmarks on the right (a row to swipe
+// on narrow screens), and beside them the chosen one. The marks are links to other pages, the tabs of this one (`tabs`, the
+// group of its [data-tab-of] panels) or what it shows of a list (`pick`).
+import type { Mark } from '../../lib/atlas/marks';
+
+interface Props {
+	label: string;
+	marks: Mark[];
+	at?: string; // the link this page is, or is under
+	tabs?: string;
+	pick?: boolean;
+	grid?: boolean; // the filters inside work on the whole page (Layout.astro)
+}
+const { label, marks, at, tabs, pick, grid } = Astro.props;
+---
+
+<div class="book" data-grid={grid}>
+	{
+		tabs ? (
+			<div class="marks" data-tabs={tabs} focusgroup="tablist nomemory" aria-label={label}>
+				{marks.map((m, i) => (
+					<button type="button" id={`tab-${m.key}`} data-tab={m.key} aria-selected={i ? 'false' : 'true'} focusgroupstart={i ? undefined : ''}>
+						<img src={m.icon} alt="" width="32" height="32" /><span>{m.label}</span>{m.count != null && <small>{m.count}</small>}
+					</button>
+				))}
+			</div>
+		) : pick ? (
+			<div class="marks" role="group" aria-label={label}>
+				{marks.map((m, i) => (
+					<button type="button" data-pick={m.value} aria-pressed={i ? 'false' : 'true'}>
+						<img src={m.icon} alt="" width="32" height="32" /><span>{m.label}</span><small>{m.count}</small>
+					</button>
+				))}
+			</div>
+		) : (
+			<nav class="marks" aria-label={label}>
+				{marks.map((m) => (
+					<a href={m.href} aria-current={m.href === at ? (at === Astro.url.pathname ? 'page' : 'true') : undefined}>
+						<img src={m.icon} alt="" width="32" height="32" /><span>{m.label}</span>{m.count != null && <small>{m.count}</small>}
+					</a>
+				))}
+			</nav>
+		)
+	}
+	<div class="book-page"><slot /></div>
+</div>

@@ -51,9 +51,9 @@ const entries: Entry[] = [
 		text: ['Horde against Alliance, on a 3 × 3 board', 'Horda contra Alianza, en un tablero de 3 × 3'],
 	},
 	{
-		key: 'import', icon: 133633, soon: true,
+		key: 'import', icon: 133633, art: 1,
 		task: ['Bring your game data', 'Trae tus datos del juego'], name: ['Import your data', 'Importar tus datos'],
-		text: ['Your nodes, rotations, kills and games, from the addons', 'Tus nodos, rotaciones, jefes y partidas, desde los addons'],
+		text: ['Your spots, rotations, bosses and games, from the addons', 'Tus sitios, rotaciones, jefes y partidas, desde los addons'],
 	},
 ];
 
@@ -77,7 +77,7 @@ export const tools = (lang: string | undefined): Tool[] => {
 		task: e.task[l],
 		name: e.name[l],
 		text: e.text[l],
-		url: e.key === 'atlas' ? (l ? '/es/mazmorras/' : '/dungeons/') : href(lang, `tools/${e.key}`),
+		url: href(lang, e.key === 'atlas' ? 'atlas' : `tools/${e.key}`),
 	}));
 };
 export const ADDONS_ICON = '/icons/136243.webp';

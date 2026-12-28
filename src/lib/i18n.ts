@@ -45,8 +45,8 @@ export const otherLang = (path: string, lang: Lang) => {
 
 // The atlas's sections, for the pages outside it
 const ATLAS = [
-	['dungeons', 'Dungeons', 'Mazmorras'], ['raids', 'Raids', 'Bandas'], ['classes', 'Classes', 'Clases'], ['tiers', 'Item sets', 'Conjuntos'], ['collection', 'Collection', 'Colección'],
-	['reputations', 'Reputations', 'Reputaciones'], ['pvp', 'PvP', 'JcJ'], ['events', 'Events', 'Eventos'], ['tutorials', 'Tutorials', 'Tutoriales'],
+	['start', 'Atlas', 'Atlas'], ['dungeons', 'Dungeons', 'Mazmorras'], ['raids', 'Raids', 'Bandas'], ['quests', 'Quests', 'Misiones'], ['loot', 'Loot', 'Botín'], ['collection', 'Collection', 'Colección'],
+	['reputations', 'Character', 'Personaje'], ['tutorials', 'Tutorials', 'Tutoriales'],
 ] as const;
 export const atlasPlaces = (lang: string | undefined): Place[] => {
 	const es = lang === 'es';

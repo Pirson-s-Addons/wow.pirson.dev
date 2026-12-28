@@ -1,0 +1,144 @@
+---
+// The visitor's own dungeon runs, brought from Dungeon Quest Atlas (tools/import): the totals and best times, and every run,
+// newest first (UI/ExtraPages.lua CreateRuns). On a dungeon's page, only the ones there and a mark on the bosses beaten.
+// The page is static: the browser fills it in.
+import { wow, type Lang } from '../../lib/atlas/i18n';
+import { byLevel, dungeonName, href, L } from '../../lib/atlas/data';
+import { tools } from '../../lib/tools';
+
+interface Props {
+	lang: Lang;
+	dungeon?: string;
+}
+const { lang, dungeon } = Astro.props;
+const bring = tools(lang).find((t) => t.key === 'import');
+const names = dungeon ? {} : Object.fromEntries(byLevel.map((d) => [d.key, [dungeonName(lang, d), href(lang, { kind: 'dungeon', d })]]));
+const head = [L(lang, 'RUN_STATS_RUNS'), !dungeon && L(lang, 'TAB_DUNGEONS'), L(lang, 'TAB_CHARACTER'), L(lang, 'RUN_TIME'), L(lang, 'RUN_BOSSES'), L(lang, 'RUN_DEATHS'), L(lang, 'COL_XP'), L(lang, 'RUN_GOLD')].filter(Boolean);
+const totals = ['RUN_STATS_RUNS', 'RUN_TIME', 'RUN_BOSSES', 'RUN_DEATHS', 'COL_XP', 'RUN_GOLD'];
+---
+
+<div data-runs={dungeon ?? ''} data-names={JSON.stringify(names)} data-done={wow(L(lang, 'RUN_STATS_RUNS_VALUE'), '#', '$')} data-beaten={L(lang, 'BOSS_KILLED')}>
+	{!dungeon && (
+		<div class="panel-box panel-pad" data-empty>
+			<p>{L(lang, 'RUN_NONE')}</p>
+			{bring && <p><a class="btn btn-gold" href={bring.url}>{bring.name}</a></p>}
+		</div>
+	)}
+	<div data-full hidden>
+		{!dungeon && (
+			<div class="halves">
+				<section class="panel-box panel-pad">
+					<h2 class="at-h">{L(lang, 'RUN_STATS_TOTAL')}</h2>
+					<dl class="run-totals">{totals.map((k) => <div><dt>{L(lang, k)}</dt><dd data-sum={k}></dd></div>)}</dl>
+				</section>
+				<section class="panel-box panel-pad">
+					<h2 class="at-h">{L(lang, 'RUN_BEST')}</h2>
+					<dl class="run-totals" data-best></dl>
+				</section>
+			</div>
+		)}
+		<section class="panel-box panel-pad" aria-labelledby="my-runs">
+			<h2 class="at-h" id="my-runs">{L(lang, 'RUN_HISTORY')} <small data-count></small></h2>
+			<div class="scroll" tabindex="0" role="region" aria-labelledby="my-runs">
+				<table>
+					<thead><tr>{head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+					<tbody></tbody>
+				</table>
+			</div>
+			{bring && <p class="dim"><a href={bring.url}>{bring.task}</a></p>}
+		</section>
+	</div>
+</div>
+
+<script>
+	import { get, type Run } from '../../lib/mine';
+
+	const box = document.querySelector<HTMLElement>('[data-runs]');
+	const lang = document.documentElement.lang;
+	const when = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' });
+	const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 2 });
+	const time = (s: number) => [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].slice(s < 3600 ? 1 : 0).map((n, i) => (i ? String(n).padStart(2, '0') : n)).join(':');
+	const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]>) => Object.assign(document.createElement(tag), props);
+
+	const show = () => {
+		const here = box!.dataset.runs!;
+		const names: Record<string, [string, string]> = JSON.parse(box!.dataset.names!);
+		const place = (key: string) => (names[key] ? el('a', { textContent: names[key][0], href: names[key][1] }) : key);
+		const all = Object.entries(get('dq') ?? {});
+		const runs = all.flatMap(([who, c]) => c.runs.filter((r) => !here || r.key === here).map((r): Run & { who: string } => ({ ...r, who }))).sort((a, b) => b.at - a.at);
+		box!.querySelector<HTMLElement>('[data-full]')!.hidden = !runs.length;
+		const empty = box!.querySelector<HTMLElement>('[data-empty]');
+		if (empty) empty.hidden = runs.length > 0;
+		box!.querySelector('[data-count]')!.textContent = String(runs.length);
+		// shortcut: the newest 200, when somebody brings more add pages
+		box!.querySelector('tbody')!.replaceChildren(
+			...runs.slice(0, here ? 10 : 200).map((r) => {
+				const tr = document.createElement('tr');
+				for (const x of [when.format(r.at * 1000), ...(here ? [] : [place(r.key)]), r.who.split(' - ')[0] || '–', time(r.secs), r.bosses, r.deaths, number.format(r.xp), number.format(r.money / 10_000)]) tr.insertCell().append(x instanceof Node ? x : String(x));
+				return tr;
+			}),
+		);
+		if (!here) {
+			const sum = (f: (r: Run) => number) => runs.reduce((n, r) => n + f(r), 0);
+			const total: Record<string, string> = {
+				RUN_STATS_RUNS: box!.dataset.done!.replace('#', String(runs.length)).replace('$', String(runs.filter((r) => r.done).length)),
+				RUN_TIME: time(sum((r) => r.secs)), RUN_BOSSES: number.format(sum((r) => r.bosses)), RUN_DEATHS: number.format(sum((r) => r.deaths)), COL_XP: number.format(sum((r) => r.xp)), RUN_GOLD: number.format(sum((r) => r.money) / 10_000),
+			};
+			for (const dd of box!.querySelectorAll<HTMLElement>('[data-sum]')) dd.textContent = total[dd.dataset.sum!];
+			const best = new Map<string, number>();
+			for (const r of runs) if (r.done && r.secs && r.secs < (best.get(r.key) ?? Infinity)) best.set(r.key, r.secs);
+			box!.querySelector('[data-best]')!.replaceChildren(
+				...[...best].sort((a, b) => a[1] - b[1]).map(([key, secs]) => {
+					const [div, dt] = [el('div', {}), el('dt', {})];
+					dt.append(place(key));
+					div.append(dt, el('dd', { textContent: time(secs) }));
+					return div;
+				}),
+			);
+			return;
+		}
+		const beaten = new Set(all.flatMap(([, c]) => c.kills[here] ?? []));
+		for (const b of document.querySelectorAll<HTMLElement>('.boss-row[data-boss]')) {
+			b.querySelector('.beaten')?.remove();
+			if (beaten.has(b.dataset.boss!)) b.append(el('span', { className: 'beaten', textContent: box!.dataset.beaten! }));
+		}
+	};
+	if (box) {
+		show();
+		addEventListener('pa-mine', show); // the account's come after the page
+	}
+</script>
+
+<style>
+	.scroll {
+		overflow-x: auto;
+	}
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.92rem;
+		font-variant-numeric: tabular-nums;
+	}
+	th,
+	table :global(td) {
+		padding: 0.45rem 0.75rem 0.45rem 0;
+		text-align: left;
+		white-space: nowrap;
+		border-bottom: 1px solid var(--line);
+	}
+	th {
+		font-weight: 600;
+		color: var(--muted);
+	}
+	table :global(a:hover) {
+		color: var(--gold);
+	}
+	:global(.boss-row .beaten) {
+		grid-column: 2;
+		font-weight: 700;
+		color: #5fdc6a;
+	}
+	:global(.boss-row:has(.beaten) > img) {
+		grid-row: span 3;
+	}
+</style>

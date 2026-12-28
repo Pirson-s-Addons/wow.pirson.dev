@@ -1,0 +1,141 @@
+---
+// The loot of every dungeon and raid (UI/LootPage.lua): on the left the character's slots and the other filters, on the right
+// what there is, the nearest to your level first. The star keeps an item in the favourites, which are the other bookmark.
+import { className, CLASS_KEYS, T2, T3, TODO, type Lang } from '../../lib/atlas/i18n';
+import { allItems, gameWord, href, L, tip } from '../../lib/atlas/data';
+import { ARMOR, gear, SLOTS, STATS } from '../../lib/atlas/gear';
+import { lootMarks } from '../../lib/atlas/marks';
+import { icon, itemType, sectionIcon } from '../../lib/atlas/view';
+import Book from './Book.astro';
+import Level from './Level.astro';
+import PageHead from '../PageHead.astro';
+
+const { lang } = Astro.props as { lang: Lang };
+const word = (k: string) => gameWord(lang, k) ?? L(lang, k);
+// the kinds of armour by their name on an item of each, "Chest, Cloth"
+const armor = ARMOR.map((_, i) => itemType(lang, allItems.find((id) => gear(tip('en', `item:${id}`)?.t ?? '').armor === i + 1 && itemType(lang, id).includes(', '))!).split(', ').at(-1));
+const classes = CLASS_KEYS.map((c, i) => ({ i, name: className(lang, c) })).sort((a, b) => a.name.localeCompare(b.name));
+const words = { all: L(lang, 'LOOT_ALL'), fav: L(lang, 'LOOT_FAVORITES'), none: L(lang, 'LOOT_NO_RESULTS'), noFav: L(lang, 'LOOT_FAV_EMPTY'), star: L(lang, 'LOOT_FAVORITES') };
+---
+
+<PageHead lang={lang} title={L(lang, 'LOOT')} text={TODO[lang].loot} icon={sectionIcon('loot')} addon="dq" />
+<Book label={L(lang, 'LOOT')} marks={lootMarks(lang)} at={href(lang, { kind: 'loot' })}>
+	<div class="split finder" data-loot={`/atlas/loot-${lang}.json`} data-words={JSON.stringify(words)}>
+		<form class="panel-box panel-pad doll">
+			<fieldset>
+				<legend>{L(lang, 'LOOT_DOLL_HINT')}</legend>
+				{SLOTS.map(([k, pic], i) => <button type="button" data-slot={i} aria-pressed="false"><img src={icon(pic, 'large')} alt="" width="40" height="40" /><span>{word(k)}</span></button>)}
+			</fieldset>
+			<Level lang={lang} />
+			<select name="stat" data-by="stat" aria-label={L(lang, 'LOOT_STAT_ANY')}>
+				<option value="">{L(lang, 'LOOT_STAT_ANY')}</option>
+				{STATS.map(([k], i) => <option value={i}>{word(k)}</option>)}
+			</select>
+			<select name="use" data-by="use" aria-label={L(lang, 'LOOT_CLASS_ALL')}>
+				<option value="">{L(lang, 'LOOT_CLASS_ALL')}</option>
+				{classes.map((c) => <option value={c.i}>{c.name}</option>)}
+			</select>
+			<select name="armor" data-by="armor" aria-label={L(lang, 'LOOT_ARMOR_ANY')}>
+				<option value="">{L(lang, 'LOOT_ARMOR_ANY')}</option>
+				{armor.map((n, i) => <option value={i + 1}>{n}</option>)}
+			</select>
+			<input type="search" name="find" class="at-find" data-find placeholder={T3[lang].filter} aria-label={T3[lang].filter} />
+		</form>
+		<section aria-labelledby="loot-title">
+			<div class="loot-head">
+				<h2 class="at-h" id="loot-title"><span data-title>{L(lang, 'LOOT_ALL')}</span> <small data-total role="status"></small></h2>
+				<button type="button" class="abtn" data-clear hidden>{L(lang, 'LOOT_CLEAR')}</button>
+			</div>
+			<ul class="at-loot" data-list></ul>
+			<p class="empty" data-none></p>
+			<p><button type="button" class="abtn" data-more hidden>{T2[lang].more}</button></p>
+		</section>
+	</div>
+</Book>
+
+<script>
+	import { QUALITY, fold } from '../../lib/find';
+	import { level } from '../../lib/atlas/me';
+
+	type Item = [id: number, name: string, url: string, q: number, icon: string, type: string, slot: number, armor: number, use: number, stats: number, place: number, who: string, chance: number, more: number];
+	const box = document.querySelector<HTMLElement>('[data-loot]')!;
+	const words = JSON.parse(box.dataset.words!);
+	const $ = <T extends HTMLElement>(q: string) => box.querySelector<T>(q)!;
+	const slots = [...box.querySelectorAll<HTMLButtonElement>('[data-slot]')];
+	const [stat, use, armor] = ['stat', 'use', 'armor'].map((k) => $<HTMLSelectElement>(`[data-by="${k}"]`));
+	const find = $<HTMLInputElement>('[data-find]');
+	const marks = [...document.querySelectorAll<HTMLAnchorElement>('.marks a')];
+	const PAGE = 60;
+	let items: Item[] = [];
+	let places: [name: string, min: number, max: number][] = [];
+	let slot = -1;
+	let most = PAGE;
+
+	const favourites = () => new Set<number>(JSON.parse(localStorage.getItem('pa-loot') ?? '[]'));
+	const has = (bits: number, i: string | number) => (bits >> Number(i)) & 1;
+	const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]>, ...inside: Node[]) => {
+		const e = Object.assign(document.createElement(tag), props);
+		e.append(...inside);
+		return e;
+	};
+	const row = ([id, name, url, q, icon, type, , , , , place, who, chance, more]: Item, starred: boolean) => {
+		const a = el('a', { className: 'at-row', href: url }, el('span', { className: 'icon40' }, el('img', { src: `https://wow.zamimg.com/images/wow/icons/large/${icon || 'inv_misc_questionmark'}.jpg`, alt: '', width: 40, height: 40, loading: 'lazy' })), el('span', { className: `nm q${q}`, textContent: name }), el('span', { className: 'ty', textContent: type }), el('span', { className: 'from', textContent: `${who}${more ? ` +${more}` : ''}, ${places[place][0]}` }));
+		if (chance) a.append(el('span', { className: 'rt', textContent: `${chance}%` }));
+		a.style.setProperty('--qc', QUALITY[q]);
+		const star = el('button', { type: 'button', className: 'star', ariaPressed: String(starred), ariaLabel: `${words.star}: ${name}` });
+		star.dataset.star = String(id);
+		return el('li', {}, a, star);
+	};
+	const show = () => {
+		const onlyFav = location.hash === '#fav';
+		const fav = favourites();
+		const text = fold(find.value.trim());
+		const far = places.map(([, min, max]) => Math.max(0, min - level(), level() - max));
+		const found = items
+			.filter((x) => (!onlyFav || fav.has(x[0])) && (slot < 0 || has(x[6], slot)) && (!stat.value || has(x[9], stat.value)) && (!use.value || has(x[8], use.value)) && (!armor.value || x[7] === +armor.value) && (!text || fold(x[1]).includes(text)))
+			// the nearest to your level first, what is worn before the rest, the best before
+			.sort((a, b) => far[a[10]] - far[b[10]] || a[10] - b[10] || Number(!a[6]) - Number(!b[6]) || b[3] - a[3]);
+		$('[data-title]').textContent = slot >= 0 ? slots[slot].textContent : onlyFav ? words.fav : words.all;
+		$('[data-total]').textContent = String(found.length);
+		$('[data-clear]').hidden = slot < 0 && !stat.value && !use.value && !armor.value && !text;
+		$('[data-list]').replaceChildren(...found.slice(0, most).map((x) => row(x, fav.has(x[0]))));
+		$('[data-more]').hidden = found.length <= most;
+		$('[data-none]').textContent = found.length ? '' : onlyFav && !fav.size ? words.noFav : words.none;
+		for (const s of slots) s.ariaPressed = String(+s.dataset.slot! === slot);
+		for (const m of marks.slice(0, 2)) (m.hash === '#fav') === onlyFav ? m.setAttribute('aria-current', 'page') : m.removeAttribute('aria-current');
+	};
+	const again = () => ((most = PAGE), show());
+	for (const s of slots) s.addEventListener('click', () => ((slot = slot === +s.dataset.slot! ? -1 : +s.dataset.slot!), again()));
+	for (const c of [stat, use, armor]) c.addEventListener('change', again);
+	find.addEventListener('input', again);
+	$('[data-clear]').addEventListener('click', () => {
+		slot = -1;
+		stat.value = use.value = armor.value = find.value = '';
+		again();
+		slots[0].focus();
+	});
+	$('[data-more]').addEventListener('click', () => {
+		const next = most;
+		most += PAGE;
+		show();
+		// the keyboard goes on from the first of the new ones
+		$('[data-list]').children[next]?.querySelector('a')?.focus();
+	});
+	$('[data-list]').addEventListener('click', (e) => {
+		const star = (e.target as Element).closest<HTMLElement>('[data-star]');
+		if (!star) return;
+		const [fav, id] = [favourites(), Number(star.dataset.star)];
+		if (!fav.delete(id)) fav.add(id);
+		localStorage.setItem('pa-loot', JSON.stringify([...fav]));
+		star.ariaPressed = String(fav.has(id));
+	});
+	box.querySelector('form')!.addEventListener('submit', (e) => e.preventDefault());
+	addEventListener('hashchange', again);
+	addEventListener('pa-me', again);
+	fetch(box.dataset.loot!)
+		.then((r) => r.json())
+		.then((data) => {
+			({ items, places } = data);
+			show();
+		});
+</script>

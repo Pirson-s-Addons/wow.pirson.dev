@@ -1,0 +1,28 @@
+---
+// The world events in the order they come (UI/QuestPage.lua EventRows): each opens on its quests.
+import { T2, TODO, type Lang } from '../../lib/atlas/i18n';
+import { addon, eventName, eventQuests, href, L } from '../../lib/atlas/data';
+import { questMarks } from '../../lib/atlas/marks';
+import { eventIcon, eventWhen, sectionIcon } from '../../lib/atlas/view';
+import Book from './Book.astro';
+import Factions from './Factions.astro';
+import QuestRow from './QuestRow.astro';
+import PageHead from '../PageHead.astro';
+
+const { lang } = Astro.props as { lang: Lang };
+const events = addon.EventList.map((e) => ({ e, ids: eventQuests(e).sort((a, b) => (addon.Quests[a].level ?? 0) - (addon.Quests[b].level ?? 0)), when: eventWhen(lang, e) }))
+	.filter((x) => x.ids.length)
+	.sort((a, b) => a.when.at - b.when.at);
+---
+
+<PageHead lang={lang} title={T2[lang].events} text={TODO[lang].events} icon={sectionIcon('events')} addon="dq" />
+<Book label={L(lang, 'TAB_QUESTS')} marks={questMarks(lang)} at={href(lang, { kind: 'events' })} grid>
+	<div class="filters"><Factions lang={lang} /></div>
+	{events.map(({ e, ids, when }, i) => (
+		<details class="fold place" open={i === 0}>
+			<summary><img src={eventIcon(e)} alt="" width="36" height="36" loading="lazy" /><span>{eventName(lang, e)}<em>{when.text}</em></span> <small>{ids.length}</small></summary>
+			<ul class="quest-list wide">{ids.map((id) => <QuestRow lang={lang} id={id} fold={false} />)}</ul>
+			<p><a class="abtn" href={href(lang, { kind: 'event', e })}>{eventName(lang, e)}</a></p>
+		</details>
+	))}
+</Book>

@@ -62,7 +62,7 @@ const methods = [
 		</div>
 		<div class="hero-actions">
 			{isStaff(user.role) && <a class="btn primary" href="/admin/">{t('Admin panel', 'Panel de administración')}</a>}
-			<button type="button" data-signout={`${p}/`}>{t('Sign out', 'Cerrar sesión')}</button>
+			<button type="button" data-signout={`${p}/`} data-user={user.id}>{t('Sign out', 'Cerrar sesión')}</button>
 		</div>
 	</header>
 
@@ -243,6 +243,14 @@ const methods = [
 						})
 					}
 				</ul>
+			</section>
+
+			<section>
+				<div class="card-head">
+					<h2>{t('Game data', 'Datos del juego')}</h2>
+					<p class="muted">{t('Your spots, rotations, bosses and games, from the addons. Kept in your account, on any device.', 'Tus sitios, rotaciones, jefes y partidas, desde los addons. Se guardan en tu cuenta, para cualquier dispositivo.')}</p>
+				</div>
+				<a class="btn" href={`${p}/tools/import/`}>{t('Import or delete', 'Importar o borrar')}</a>
 			</section>
 
 			<TwoStep es={es} hasPassword={hasPassword} />
@@ -556,6 +564,7 @@ const methods = [
 
 <script>
 	import { alertBox, form, post, say, socialButtons } from '../../lib/auth-client';
+	import { leave, wipe } from '../../lib/mine';
 
 	const reload = () => location.reload();
 	const here = location.pathname;
@@ -627,8 +636,8 @@ const methods = [
 	});
 	click('[data-resend]', (b) => post('/api/auth/send-verification-email', { email: b.dataset.resend, callbackURL: here + '?verified=1' }), (b) => (b.textContent = say('Sent', 'Enviado')));
 	click('[data-unlink]', (b) => post('/api/auth/unlink-account', { providerId: b.dataset.unlink }));
-	click('[data-signout]', () => post('/api/auth/sign-out'), (b) => (location.href = b.dataset.signout!));
+	click('[data-signout]', async (b) => (await leave(b.dataset.user!), post('/api/auth/sign-out')), (b) => (location.href = b.dataset.signout!));
 	click('[data-close]', (b) => post('/api/profile/session', { id: b.dataset.close }));
 	click('[data-revoke]', () => post('/api/auth/revoke-other-sessions'));
-	click('[data-delete]', () => post('/api/auth/delete-user', {}), (b) => (location.href = b.dataset.delete!));
+	click('[data-delete]', () => post('/api/auth/delete-user', {}), (b) => (wipe(), (location.href = b.dataset.delete!)));
 </script>

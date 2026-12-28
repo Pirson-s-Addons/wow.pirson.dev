@@ -1,11 +1,12 @@
 ---
-// Sets (TierSets.lua, RaidExtras.lua, ItemSets.lua): the tier sets of every class, the other item sets and the
-// legendary items with the known steps to get them.
-import { className, CLASS_COLOR, CLASS_KEYS, TODO, wow, type Lang } from '../../lib/atlas/i18n';
+// Item sets (TierSets.lua, RaidExtras.lua, ItemSets.lua): the tier sets of every class and the other item sets. The
+// legendary items are with the raids (Raids.astro).
+import { className, CLASS_COLOR, CLASS_KEYS, TODO, type Lang } from '../../lib/atlas/i18n';
 import { addon, bossName, dungeonName, href, itemDrops, L, raidName, setName, tierPieces } from '../../lib/atlas/data';
 import { sectionIcon } from '../../lib/atlas/view';
+import { lootMarks } from '../../lib/atlas/marks';
+import Book from './Book.astro';
 import ClassSets from './ClassSets.astro';
-import Legendary from './Legendary.astro';
 import Piece from './Piece.astro';
 import Tabs from './Tabs.astro';
 import PageHead from '../PageHead.astro';
@@ -22,7 +23,8 @@ const sets = addon.ItemSets.filter((s) => !tier.has(s[1]));
 ---
 
 <PageHead lang={lang} title={L(lang, 'LOOT_SETS')} text={TODO[lang].tiers} icon={sectionIcon('tiers')} addon="dq" />
-<Tabs of="sets" label={L(lang, 'LOOT_SETS')} tabs={[{ key: 'tier', label: L(lang, 'TIER_TITLE') }, { key: 'sets', label: L(lang, 'LOOT_SETS') }, { key: 'legend', label: L(lang, 'LEGEND_TITLE') }]} />
+<Book label={L(lang, 'LOOT')} marks={lootMarks(lang)} at={href(lang, { kind: 'tiers' })}>
+<Tabs of="sets" label={L(lang, 'LOOT_SETS')} tabs={[{ key: 'tier', label: L(lang, 'TIER_TITLE') }, { key: 'sets', label: L(lang, 'SETS_DUNGEON') }]} />
 <section class="tab-panel" data-tab-of="sets" data-tab="tier" role="tabpanel" aria-labelledby="tab-tier">
 	<div>
 		<p class="lead">{L(lang, 'RAIDTIER_DESC')}</p>
@@ -52,9 +54,4 @@ const sets = addon.ItemSets.filter((s) => !tier.has(s[1]));
 		</ul>
 	</div>
 </section>
-<section class="tab-panel" data-tab-of="sets" data-tab="legend" role="tabpanel" aria-labelledby="tab-legend" hidden="until-found">
-	<div>
-		<p class="lead">{wow(L(lang, 'LEGEND_DESC'))}</p>
-		{addon.Legendaries.map((l) => <Legendary lang={lang} l={l} />)}
-	</div>
-</section>
+</Book>

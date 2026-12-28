@@ -1,0 +1,37 @@
+---
+// The dungeons' and raids' quests, a group for each place (UI/QuestPage.lua); the classes' and the events' have their own
+// pages, the other two bookmarks.
+import { T2, T3, TODO, type Lang } from '../../lib/atlas/i18n';
+import { addon, byLevel, dungeonName, href, L, raidName } from '../../lib/atlas/data';
+import { questMarks } from '../../lib/atlas/marks';
+import { bookIcon, icon, levelWord, sectionIcon } from '../../lib/atlas/view';
+import Book from './Book.astro';
+import Factions from './Factions.astro';
+import Level from './Level.astro';
+import QuestRow from './QuestRow.astro';
+import PageHead from '../PageHead.astro';
+
+const { lang } = Astro.props as { lang: Lang };
+const places = [
+	...byLevel.map((d) => ({ name: dungeonName(lang, d), url: href(lang, { kind: 'dungeon', d }), pic: bookIcon(d.key), note: `${levelWord(lang)} ${d.minLevel}–${d.maxLevel}`, ids: d.quests })),
+	...addon.Raids.map((r) => ({ name: raidName(lang, r), url: href(lang, { kind: 'raid', r }), pic: bookIcon(r.key), note: L(lang, 'TAB_RAIDS'), ids: r.quests ?? [] })),
+].map((p) => ({ ...p, ids: p.ids.filter((id) => addon.Quests[id]).sort((a, b) => (addon.Quests[a].level ?? 0) - (addon.Quests[b].level ?? 0)) })).filter((p) => p.ids.length);
+---
+
+<PageHead lang={lang} title={L(lang, 'TAB_QUESTS')} text={TODO[lang].quests} icon={sectionIcon('quests')} addon="dq" />
+<Book label={L(lang, 'TAB_QUESTS')} marks={questMarks(lang)} at={href(lang, { kind: 'quests' })} grid>
+	<div class="filters">
+		<Level lang={lang} />
+		<Factions lang={lang} />
+		<button type="button" class="round" data-only="now" aria-pressed="false"><img src={icon('inv_misc_eye_01', 'large')} alt="" width="32" height="32" />{L(lang, 'GROUP_NOW')}</button>
+		<input type="search" name="find" class="at-find" data-find placeholder={T3[lang].filter} aria-label={T3[lang].filter} />
+	</div>
+	{places.map((p, i) => (
+		<details class="fold place" open={i === 0}>
+			<summary><img src={p.pic} alt="" width="36" height="36" loading="lazy" /><span>{p.name}<em>{p.note}</em></span> <small>{p.ids.length}</small></summary>
+			<ul class="quest-list wide">{p.ids.map((id) => <QuestRow lang={lang} id={id} fold={false} />)}</ul>
+			<p><a class="abtn" href={p.url}>{L(lang, p.note === L(lang, 'TAB_RAIDS') ? 'SEE_RAID' : 'SEE_DUNGEON')}</a></p>
+		</details>
+	))}
+	<p class="empty" data-none hidden>{T2[lang].searchNone}</p>
+</Book>

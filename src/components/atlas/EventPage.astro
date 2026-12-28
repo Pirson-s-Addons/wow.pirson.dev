@@ -1,8 +1,10 @@
 ---
 // A world event of the Traveler's Log: its next dates, its quests, and the first quest's sheet.
 import { T2, fmt, type Lang } from '../../lib/atlas/i18n';
-import { addon, eventName, eventQuests, type GameEvent } from '../../lib/atlas/data';
+import { addon, eventName, eventQuests, href, L, type GameEvent } from '../../lib/atlas/data';
+import { questMarks } from '../../lib/atlas/marks';
 import { eventIcon, eventWhen } from '../../lib/atlas/view';
+import Book from './Book.astro';
 import QuestList from './QuestList.astro';
 import QuestSheet from './QuestSheet.astro';
 import PageHead from '../PageHead.astro';
@@ -19,7 +21,9 @@ const when = eventWhen(lang, e).text;
 <PageHead lang={lang} title={eventName(lang, e)} text={fmt(T2[lang].eventDesc, eventName(lang, e), quests.length)} icon={eventIcon(e)}>
 	{when && <p slot="meta" class="facts"><span><b>{when}</b></span></p>}
 </PageHead>
+<Book label={L(lang, 'TAB_QUESTS')} marks={questMarks(lang)} at={href(lang, { kind: 'events' })}>
 <div class="split">
 	<div class="list-col"><QuestList lang={lang} ids={quests} current={quests[0]} /></div>
 	<div class="stay">{quests[0] && <QuestSheet lang={lang} id={quests[0]} />}</div>
 </div>
+</Book>

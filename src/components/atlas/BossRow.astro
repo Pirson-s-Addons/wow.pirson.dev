@@ -19,7 +19,7 @@ const Tag = href ? 'a' : 'button';
 const attrs = href ? { href } : { type: 'button', id: `boss-tab-${index}`, 'data-tab': String(index), 'aria-selected': String(tab === 'selected'), focusgroupstart: tab === 'selected' ? '' : undefined };
 ---
 
-<Tag class="boss-row" {...attrs}>
+<Tag class="boss-row" data-boss={boss.name} {...attrs}>
 	{pic ? <img class="creature" src={pic} alt="" width="128" height="64" loading="lazy" /> : <img class:list={['face', boss.kind === 'rare' && 'rare']} src={portrait(boss)} alt="" width="48" height="48" loading="lazy" />}
 	<span class="label">{bossName(lang, boss)}</span>
 	<span class="meta">{bossInfo(lang, boss)}</span>

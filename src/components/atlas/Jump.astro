@@ -1,0 +1,26 @@
+---
+// Beside the breadcrumb, as in the addon's bar: the place before, the list of all of them and the one after.
+import type { Lang } from '../../lib/atlas/i18n';
+import { L } from '../../lib/atlas/data';
+
+type Place = { name: string; url: string; note?: string };
+interface Props {
+	lang: Lang;
+	places: Place[];
+	at: number;
+	words: 'DUNGEON' | 'RAID';
+}
+const { lang, places, at, words } = Astro.props;
+const [prev, next] = [places[at - 1], places[at + 1]];
+---
+
+<nav class="jump" aria-label={L(lang, `TAB_${words}S`)}>
+	{prev && <a href={prev.url} rel="prev" aria-label={`${L(lang, `PREV_${words}`)}: ${prev.name}`} title={prev.name}>‹</a>}
+	<details class="drop">
+		<summary>{L(lang, `TAB_${words}S`)}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
+		<ul>
+			{places.map((p, i) => <li><a href={p.url} aria-current={i === at ? 'page' : undefined}>{p.name} <small>{p.note}</small></a></li>)}
+		</ul>
+	</details>
+	{next && <a href={next.url} rel="next" aria-label={`${L(lang, `NEXT_${words}`)}: ${next.name}`} title={next.name}>›</a>}
+</nav>
