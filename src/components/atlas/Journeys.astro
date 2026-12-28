@@ -2,7 +2,7 @@
 // Journeys (Journeys.lua): the reputations as renown cards, each to its own page, and what is coming, on the dark page.
 import { T2, TODO, LANG, wow, type Lang } from '../../lib/atlas/i18n';
 import { addon, factionName, isOpen, raidName, repZone, dungeonName, href, L } from '../../lib/atlas/data';
-import { icon, sectionIcon, upcomingRaid } from '../../lib/atlas/view';
+import { icon, sectionIcon, upcoming } from '../../lib/atlas/view';
 import PageHead from '../PageHead.astro';
 
 interface Props {
@@ -10,10 +10,10 @@ interface Props {
 }
 const { lang } = Astro.props;
 const date = (d: string) => new Intl.DateTimeFormat(LANG[lang].html, { dateStyle: 'long' }).format(new Date(`${d}T12:00:00Z`));
-const days = (d: string) => Math.ceil((new Date(`${d}T12:00:00Z`).getTime() - Date.now()) / 864e5);
+const days = (d: string) => new Intl.RelativeTimeFormat(LANG[lang].html).format(Math.ceil((new Date(`${d}T12:00:00Z`).getTime() - Date.now()) / 864e5), 'day');
 const groups = [...new Set(addon.Reputations.map((r) => r.group))];
 const gives = (r: (typeof addon.Reputations)[number]) => Object.values(r.items ?? {}).flat().length || (r.rewards ?? 0);
-const upcoming = addon.Raids.filter((r) => r.unlock && !isOpen(r));
+const raids = addon.Raids.filter((r) => r.unlock && !isOpen(r));
 ---
 
 <PageHead lang={lang} title={T2[lang].reputations} text={TODO[lang].journeys} icon={sectionIcon('journeys')} addon="dq" />
@@ -32,9 +32,9 @@ const upcoming = addon.Raids.filter((r) => r.unlock && !isOpen(r));
 									<img src={icon(r.icons?.[0] ?? 'achievement_reputation_01', 'large')} alt="" width="40" height="40" loading="lazy" />
 									{r.side && <span class:list={['fac', r.side.toLowerCase()]} />}
 									<strong><a class="cover" href={href(lang, { kind: 'reputation', r })}>{factionName(lang, r)}</a></strong>
-									{repZone(lang, r) && <small>{wow(L(lang, 'JOURNEY_ZONE'), repZone(lang, r))}</small>}
-									{d && <small>{wow(L(lang, 'JOURNEY_LINKED_DUNGEON'), dungeonName(lang, d))}</small>}
-									{raid && <small>{wow(L(lang, 'JOURNEY_LINKED_RAID'), raidName(lang, raid))}</small>}
+									{repZone(lang, r) && <small>{repZone(lang, r)}</small>}
+									{d && <small>{dungeonName(lang, d)}</small>}
+									{raid && <small>{raidName(lang, raid)}</small>}
 									{gives(r) > 0 && <small>{wow(L(lang, 'JOURNEY_REWARDS'), gives(r))}</small>}
 								</li>
 							);
@@ -46,10 +46,10 @@ const upcoming = addon.Raids.filter((r) => r.unlock && !isOpen(r));
 		<h2 class="at-h">{L(lang, 'JOURNEY_UPCOMING')}</h2>
 		<ul class="timeline">
 			{
-				upcoming.map((r) => (
+				raids.map((r) => (
 					<li>
 						<span class="when">
-							{date(r.unlock!)} {days(r.unlock!) > 0 && <span class="soon">{wow(L(lang, 'JOURNEY_IN_DAYS'), days(r.unlock!))}</span>}
+							{date(r.unlock!)} <span class="soon">{days(r.unlock!)}</span>
 						</span>
 						<a href={href(lang, { kind: 'raid', r })}>{raidName(lang, r)}</a>
 					</li>
@@ -59,7 +59,7 @@ const upcoming = addon.Raids.filter((r) => r.unlock && !isOpen(r));
 				addon.Upcoming.map((u) => (
 					<li>
 						<span class="when">{L(lang, `RAID_SEASON_${u.season}`)}</span>
-						{[...u.raids.map((x) => upcomingRaid(lang, x)), wow(L(lang, 'JOURNEY_NEW_DUNGEONS'), u.dungeons)].join(', ')}
+						{upcoming(lang, u).join(', ')}
 					</li>
 				))
 			}

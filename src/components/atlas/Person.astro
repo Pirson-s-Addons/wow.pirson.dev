@@ -1,0 +1,27 @@
+---
+// Who gives or takes a quest, or sells something: the face, the name, the zone and the coordinates, with the menu to copy
+// the point or see it on the map (UI/QuestPage.lua Person).
+import type { Lang } from '../../lib/atlas/i18n';
+import type { Spot } from '../../lib/atlas/view';
+import type { Point } from '../../lib/waypoint';
+import CopyMenu from './CopyMenu.astro';
+
+interface Props {
+	lang: Lang;
+	label: string;
+	spot: Spot;
+	id: string; // of its menu
+	all?: Point[];
+}
+const { lang, label, spot: s, id, all } = Astro.props;
+---
+
+<div class="person">
+	<img class:list={[s.face && 'face']} src={s.pic} alt="" width="48" height="48" loading="lazy" />
+	<div>
+		<small>{label}</small>
+		<strong>{s.href ? <a href={s.href}>{s.name}</a> : s.name}</strong>
+		<span>{s.whereHref ? <a href={s.whereHref}>{s.where}</a> : s.where}{s.coords && <> <b>{s.coords}</b></>}</span>
+	</div>
+	{s.point && <CopyMenu lang={lang} id={id} point={s.point} all={all} />}
+</div>

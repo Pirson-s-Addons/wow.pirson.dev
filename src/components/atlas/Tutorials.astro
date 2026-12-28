@@ -1,46 +1,30 @@
 ---
-// Tutorials (Tutorials.lua): the addon's pages, art on the left and text on the right, one under the other.
-import { TODO, wow, type Lang } from '../../lib/atlas/i18n';
+// How to use the addon, in the words of its own tour (UI/Tour.lua STOPS): a picture on the left and the text on the right, one
+// stop under the other.
+import { T3, TODO, wow, type Lang } from '../../lib/atlas/i18n';
 import { L } from '../../lib/atlas/data';
 import { art, sectionIcon } from '../../lib/atlas/view';
 import PageHead from '../PageHead.astro';
 
-interface Props {
-	lang: Lang;
-}
-const { lang } = Astro.props;
-const pages = [
-	['DUNGEONS', 'DM'],
-	['MARK', 'WC'],
-	['MAP', 'SFK'],
-	['BOSSES', 'BRD'],
-	['LOOT', 'SCHOLO'],
-	['RAIDS', 'HYJAL'],
-	['REPUTATIONS', 'THANES'],
-	['COLLECT', 'MARA'],
-	['WARDROBE', 'STRAT_LIVE'],
-	['JOURNEYS', 'ZF'],
-	['PROGRESS', 'RFC'],
-	['RUNS', 'STOCKS'],
-	['WORLDMAP', 'ST'],
-	['COMMANDS', null],
-] as const;
-const paras = (s: string) => wow(s).split(/\n+/).filter(Boolean);
+const { lang } = Astro.props as { lang: Lang };
+// the stops, without its hello and goodbye, each with a place's picture
+const STOPS = [
+	['SECTIONS', ''], ['HOME', 'DM'], ['NEXT', 'WC'], ['GROUPS', 'SFK'], ['CARD', 'RFC'], ['BOOK', 'THANES'], ['BOSSES', 'BRD'], ['MAP', 'ST'], ['RAIDS', 'HYJAL'],
+	['QUESTS', 'ZF'], ['LOOT', 'SCHOLO'], ['FITTING', 'STRAT_LIVE'], ['COLLECTION', 'MARA'], ['CHARACTER', 'STOCKS'], ['SEARCH', 'ULDA'], ['FACTION', 'DALARAN'], ['BAR', 'GNOMER'],
+];
 ---
 
-<PageHead lang={lang} title={L(lang, 'TAB_TUTORIALS')} text={TODO[lang].tutorials} icon={sectionIcon('tutorials')} addon="dq" />
+<PageHead lang={lang} title={T3[lang].tutorials} text={TODO[lang].tutorials} icon={sectionIcon('tutorials')} addon="dq" />
 <div class="grid">
 	{
-		pages.map(([k, key], i) => (
+		STOPS.map(([stop, key], i) => (
 			<section class="tutorial">
 				<div class="art">
 					<img src={key ? art(key) : '/atlas/art/logo_dqa.webp'} alt="" width="304" height="201" loading={i ? 'lazy' : undefined} />
 				</div>
 				<div class="txt">
-					<h2>{wow(L(lang, `TUT_${k}_TITLE`))}</h2>
-					{paras(L(lang, `TUT_${k}_TEXT`)).map((p) => (
-						<p>{p}</p>
-					))}
+					<h2>{wow(L(lang, `TOUR_${stop}`))}</h2>
+					<p>{wow(L(lang, `TOUR_${stop}_TEXT`))}</p>
 				</div>
 			</section>
 		))

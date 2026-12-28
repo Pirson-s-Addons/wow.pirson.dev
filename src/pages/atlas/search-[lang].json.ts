@@ -22,7 +22,7 @@ export const GET: APIRoute = ({ params }) => {
 	const sections: [string, Extract<Section, 'raids' | 'events' | 'tiers' | 'reputations' | 'classes' | 'collection' | 'pvp' | 'tutorials'>, string][] = [
 		[L(lang, 'TAB_RAIDS'), 'raids', 'inv_misc_head_dragon_01'], [t.classes, 'classes', 'inv_misc_book_09'], [L(lang, 'LOOT_SETS'), 'tiers', 'inv_chest_plate16'],
 		[L(lang, 'TAB_COLLECT'), 'collection', 'ability_mount_ridinghorse'], [T2[lang].reputations, 'reputations', 'achievement_reputation_01'], [L(lang, 'TAB_PVP'), 'pvp', 'inv_bannerpvp_02'],
-		[T2[lang].events, 'events', 'inv_misc_gift_01'], [L(lang, 'TAB_TUTORIALS'), 'tutorials', 'inv_misc_book_07'],
+		[T2[lang].events, 'events', 'inv_misc_gift_01'], [t.tutorials, 'tutorials', 'inv_misc_book_07'],
 	];
 	const zones = Object.keys(world.zones).filter((id) => mapName(lang, +id));
 	const rows: Row[] = [

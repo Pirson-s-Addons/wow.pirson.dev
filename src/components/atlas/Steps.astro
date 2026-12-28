@@ -1,0 +1,33 @@
+---
+// The steps of a chain, numbered as the addon does: the optional ones only lead to the next and have no number, and the ones
+// that count as each other share theirs. In a chain of both sides, each step says whose it is.
+import type { Lang } from '../../lib/atlas/i18n';
+import { addon, href, L, numberSteps, questName } from '../../lib/atlas/data';
+
+interface Props {
+	lang: Lang;
+	steps: number[];
+	current?: number;
+}
+const { lang, steps, current } = Astro.props;
+const { number } = numberSteps(steps);
+const mixed = new Set(steps.map((s) => addon.Quests[s].faction)).size > 1;
+---
+
+<ol class="chain-links">
+	{
+		steps.map((s) => {
+			const { breadcrumb, faction } = addon.Quests[s];
+			const Tag = s === current ? 'span' : 'a';
+			return (
+				<li>
+					<Tag class="step" href={s === current ? undefined : href(lang, { kind: 'quest', id: s })} aria-current={s === current ? 'step' : undefined}>
+						<b>{number.has(s) && `${number.get(s)}.`}</b> {questName(lang, s)}
+						{breadcrumb && <em>{L(lang, 'BREADCRUMB_TAG')}</em>}
+						{mixed && (faction === 'Alliance' || faction === 'Horde') && <i class:list={['fac', faction.toLowerCase()]} role="img" aria-label={L(lang, `FACTION_${faction.toUpperCase()}`)} />}
+					</Tag>
+				</li>
+			);
+		})
+	}
+</ol>

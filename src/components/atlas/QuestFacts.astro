@@ -1,0 +1,18 @@
+---
+// The line under a quest's name: its level and the one to get it, its side, its class and where it belongs.
+import { className, wow, type Lang } from '../../lib/atlas/i18n';
+import { addon, L } from '../../lib/atlas/data';
+import { questLevels } from '../../lib/atlas/view';
+
+const { lang, id } = Astro.props as { lang: Lang; id: number };
+const q = addon.Quests[id];
+const levels = questLevels(lang, id);
+---
+
+<p class="facts">
+	{levels && <span>{levels}</span>}
+	{(q.faction === 'Alliance' || q.faction === 'Horde') && <span><i class:list={['fac', q.faction.toLowerCase()]} /> {L(lang, `FACTION_${q.faction.toUpperCase()}`)}</span>}
+	{q.classes && <span>{wow(L(lang, 'CLASS_ONLY'), q.classes.map((c) => className(lang, c)).join(', '))}</span>}
+	{q.repeatable && <span>{L(lang, 'GROUP_AGAIN')}</span>}
+	<slot />
+</p>

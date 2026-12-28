@@ -1,12 +1,14 @@
 ---
 // The collection (Collectibles.lua): mounts, pets, toys and useful items, each with how to get it and, when it has a
-// model, its look in 3D. Filters: what it is, its faction, its name.
+// model, its look in 3D. Filters: what it is, its faction, its name. The Undermine Reals are its other tab, as in the addon.
 import { T2, T3, TODO, wow, type Lang } from '../../lib/atlas/i18n';
 import { addon, hasPage, href, itemName, L } from '../../lib/atlas/data';
 import { camera3d, icon, itemIcon, model3d, portrait, quality, QUALITY, sectionIcon, ways } from '../../lib/atlas/view';
 import CopyMenu from './CopyMenu.astro';
 import Factions from './Factions.astro';
 import Fill from './Fill.astro';
+import Reals from './Reals.astro';
+import Tabs from './Tabs.astro';
 import PageHead from '../PageHead.astro';
 
 const { lang } = Astro.props as { lang: Lang };
@@ -21,6 +23,8 @@ const count = (cat: string) => list.filter((c) => c.cat === cat).length;
 ---
 
 <PageHead lang={lang} title={L(lang, 'TAB_COLLECT')} text={TODO[lang].collection} icon={sectionIcon('collection')} addon="dq" />
+<Tabs of="collection" label={L(lang, 'TAB_COLLECT')} tabs={[{ key: 'all', label: L(lang, 'TAB_COLLECT') }, { key: 'reals', label: L(lang, 'TAB_REALS') }]} />
+<section class="tab-panel" data-tab-of="collection" data-tab="all" role="tabpanel" aria-labelledby="tab-all">
 <div class="grid" data-grid>
 	<div class="filters">
 		<button type="button" class="round" data-filter="kind:all" aria-pressed="true"><img src="/atlas/art/logo_dqa.webp" alt="" width="32" height="32" />{L(lang, 'KIND_ALL')}</button>
@@ -66,6 +70,10 @@ const count = (cat: string) => list.filter((c) => c.cat === cat).length;
 	</ul>
 	<p class="empty" data-none hidden>{T2[lang].searchNone}</p>
 </div>
+</section>
+<section class="tab-panel" data-tab-of="collection" data-tab="reals" role="tabpanel" aria-labelledby="tab-reals" hidden="until-found">
+	<Reals lang={lang} />
+</section>
 <dialog id="look3d" class="look3d" closedby="any" aria-labelledby="look3d-name">
 	<h2 id="look3d-name"></h2>
 	<div class="boss-stage"></div>

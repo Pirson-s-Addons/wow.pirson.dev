@@ -11,3 +11,5 @@ export const AREA = {
 	ONYXIA: 2159,
 };
 
+// The Darkmoon Faire's quests pay in the game's currency 515, which has no tooltip on Wowhead: its item does.
+export const PRIZE_TICKET = 19182;

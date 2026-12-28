@@ -1,8 +1,10 @@
 ---
 // A list of quests as the addon draws it: one row per chain, with every step under it, and the loose quests between
-// them. A chain's row is its last quest of the list, or the one being read.
+// them. A chain's row is its last quest of the list, or the one being read. By groups, what can be picked up before going in
+// comes first (UI/QuestPage.lua).
 import { type Lang } from '../../lib/atlas/i18n';
-import { addon } from '../../lib/atlas/data';
+import { addon, chainOf, L } from '../../lib/atlas/data';
+import { insideQuest } from '../../lib/atlas/view';
 import QuestRow from './QuestRow.astro';
 
 interface Props {
@@ -10,21 +12,32 @@ interface Props {
 	ids: number[];
 	current?: number;
 	wide?: boolean; // alone on the page: in columns
+	grouped?: boolean; // a dungeon's: to pick up outside, found inside, repeatable
 }
-const { lang, ids, current, wide } = Astro.props;
-const groups = new Map<string, number[]>();
+const { lang, ids, current, wide, grouped } = Astro.props;
+const chains = new Map<string, number[]>();
 for (const id of ids) {
-	const c = addon.Quests[id]?.chain;
-	const key = Array.isArray(c) && c.length > 1 ? c.join() : String(id);
-	groups.set(key, [...(groups.get(key) ?? []), id]);
+	const key = chainOf(id)?.join() ?? String(id);
+	chains.set(key, [...(chains.get(key) ?? []), id]);
 }
-const rows = [...groups.values()].map((mates) => {
-	const c = addon.Quests[mates[0]]?.chain;
-	const order = Array.isArray(c) ? [...mates].sort((a, b) => c.indexOf(a) - c.indexOf(b)) : mates;
-	return { id: current && mates.includes(current) ? current : order.at(-1)!, mates };
+const rows = [...chains.values()].map((mates) => {
+	const c = chainOf(mates[0]);
+	const order = c ? [...mates].sort((a, b) => c.indexOf(a) - c.indexOf(b)) : mates;
+	const id = current && mates.includes(current) ? current : order.at(-1)!;
+	// a chain starts where its first step does
+	const group = addon.Quests[id].repeatable ? 'GROUP_AGAIN' : insideQuest(c?.find((s) => !addon.Quests[s].breadcrumb) ?? id) ? 'GROUP_INSIDE' : 'GROUP_PICK';
+	return { id, mates, group };
 });
+const groups = grouped ? ['GROUP_PICK', 'GROUP_INSIDE', 'GROUP_AGAIN'].map((g) => ({ title: L(lang, g), rows: rows.filter((r) => r.group === g) })).filter((g) => g.rows.length) : [{ title: '', rows }];
 ---
 
-<ul class:list={['quest-list', wide && 'wide']}>
-	{rows.map(({ id, mates }) => <QuestRow lang={lang} id={id} mates={mates} current={id === current} />)}
-</ul>
+{
+	groups.map((g) => (
+		<>
+			{groups.length > 1 && <h3 class="at-h">{g.title} <small>{g.rows.length}</small></h3>}
+			<ul class:list={['quest-list', wide && 'wide']}>
+				{g.rows.map(({ id, mates }) => <QuestRow lang={lang} id={id} mates={mates} current={id === current} />)}
+			</ul>
+		</>
+	))
+}

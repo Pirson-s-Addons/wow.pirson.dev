@@ -1,15 +1,15 @@
 ---
-// A dungeon, as foreverjournal.pro lays it out: name and levels, an intro from the data, and tabs for
-// Quests (the list and the first quest's sheet), Bosses (each Journal boss button with its loot), Loot
-// (the whole dungeon) and Map (every floor with the bosses pinned). Tabs are a tablist over panels
-// hidden with hidden="until-found", so their text stays in the page for search engines.
-import { type Lang } from '../../lib/atlas/i18n';
-import { addon, isBoss, dungeonName, name, href, questName, itemName, L, lootId, lootChance, type Boss } from '../../lib/atlas/data';
-import { art, intro, levelWord, quality } from '../../lib/atlas/view';
+// A dungeon as the addon's book shows it (UI/PlacePage.lua): name and levels, an intro from the data, and a tab for each
+// part: the overview (its bosses, its best loot and what to do, step by step), its quests with the first one's sheet, the bosses
+// and their loot, the map and the item sets that drop here. Tabs are a tablist over panels hidden with hidden="until-found",
+// so their text stays in the page for search engines.
+import { wow, type Lang } from '../../lib/atlas/i18n';
+import { addon, bossName, isBoss, dungeonName, href, itemDrops, itemName, L, lootId, mapName, questName, realBosses, setName, sourceName, type Dungeon } from '../../lib/atlas/data';
+import { art, bossInfo, icon, intro, levelWord, num, portrait, quality } from '../../lib/atlas/view';
 import Floors from './Floors.astro';
 import CopyMenu from './CopyMenu.astro';
 import BossTabs from './BossTabs.astro';
-import LootRow from './LootRow.astro';
+import Piece from './Piece.astro';
 import PrevNext from './PrevNext.astro';
 import QuestList from './QuestList.astro';
 import QuestSheet from './QuestSheet.astro';
@@ -18,33 +18,42 @@ import PageHead from '../PageHead.astro';
 
 interface Props {
 	lang: Lang;
-	d: (typeof addon.Dungeons)[number];
+	d: Dungeon;
 }
 const { lang, d } = Astro.props;
-const bosses = (addon.Bosses[d.key] ?? []) as (Boss & { display?: number })[];
+const bosses = addon.Bosses[d.key] ?? [];
+const faces = bosses.filter(isBoss);
 const floors = addon.Maps[d.key] ?? [];
-const quests = [...d.quests].filter((id) => addon.Quests[id]).sort((a, b) => (addon.Quests[a].level ?? 0) - (addon.Quests[b].level ?? 0));
-const bossName = (b: Boss) => (b.kind === 'trash' ? L(lang, 'TRASH') : b.kind === 'recipes' ? L(lang, 'RECIPES') : b.npcID ? name(lang, `npc:${b.npcID}`, b.name) : b.name);
-const loot = bosses
-	.flatMap((b, i) => (b.loot ?? []).map((e) => ({ id: lootId(e), chance: lootChance(e), boss: i + 1, from: bossName(b) })))
-	.sort((a, b) => quality(lang, b.id) - quality(lang, a.id));
+const quests = [...d.quests].sort((a, b) => (addon.Quests[a].level ?? 0) - (addon.Quests[b].level ?? 0));
 const title = dungeonName(lang, d);
 const text = intro(lang, d);
+const here = (id: number) => itemDrops.get(id)?.find((s) => s.dungeon === d && !s.quest);
+const sets = addon.ItemSets.filter((s) => (s.slice(2) as number[]).some(here));
+const best = [...new Set(bosses.flatMap((b) => (b.loot ?? []).map(lootId)))].filter((id) => quality(lang, id) > 2).sort((a, b) => quality(lang, b) - quality(lang, a)).slice(0, 14);
+const reals = realBosses(d).reduce((n, b) => n + b.n, 0);
+// what turning them all in gives each side: no class's own and no repeatable ones
+const xp = (['Alliance', 'Horde'] as const).filter((side) => d.faction === 'Both' || d.faction === side).map((side) => ({
+	side,
+	n: quests.map((id) => addon.Quests[id]).filter((q) => (q.faction === 'Both' || q.faction === side) && !q.classes && !q.repeatable).reduce((n, q) => n + (q.xp ?? 0), 0),
+}));
 const byLevel = [...addon.Dungeons].sort((a, b) => a.minLevel - b.minLevel || a.maxLevel - b.maxLevel);
 const at = byLevel.indexOf(d);
-const link = (x?: typeof d) => x && { name: dungeonName(lang, x), href: href(lang, { kind: 'dungeon', d: x }) };
+const link = (x?: Dungeon) => x && { name: dungeonName(lang, x), href: href(lang, { kind: 'dungeon', d: x }) };
 const tabs = [
+	{ key: 'overview', label: L(lang, 'TAB_OVERVIEW') },
 	{ key: 'quests', label: L(lang, 'TAB_QUESTS') },
-	{ key: 'bosses', label: L(lang, 'TAB_BOSSES') },
-	{ key: 'loot', label: L(lang, 'LOOT') },
+	{ key: 'bosses', label: L(lang, 'TAB_BOSSES_LOOT') },
 	...(floors.length ? [{ key: 'map', label: L(lang, 'MAP') }] : []),
+	...(sets.length ? [{ key: 'sets', label: L(lang, 'SETS_DUNGEON') }] : []),
 ];
 ---
 
 <PageHead lang={lang} title={title} art={art(d.key, '-wide')}>
 	<p slot="meta" class="facts">
 		<span>{levelWord(lang)} <b>{d.minLevel}–{d.maxLevel}</b></span>
+		{d.entrance && <span>{mapName(lang, d.entrance.mapID)}</span>}
 		{d.faction !== 'Both' && <span><i class:list={['fac', d.faction.toLowerCase()]} /> {L(lang, `FACTION_${d.faction.toUpperCase()}`)}</span>}
+		{d.isForever && <span>{L(lang, 'NEW_IN_FOREVER')}</span>}
 	</p>
 	{d.entrance && <CopyMenu slot="side" lang={lang} id={`way-entrance-${d.key}`} point={{ label: title, ...d.entrance }} button={L(lang, 'MAP_ENTRANCE')} icon="https://wow.zamimg.com/images/wow/icons/small/spell_arcane_teleportironforge.jpg" />}
 </PageHead>
@@ -64,10 +73,39 @@ const tabs = [
 
 <Tabs of="dungeon" label={title} tabs={tabs} />
 
-<section class="tab-panel" data-tab-of="dungeon" data-tab="quests" role="tabpanel" aria-labelledby="tab-quests">
+<section class="tab-panel" data-tab-of="dungeon" data-tab="overview" role="tabpanel" aria-labelledby="tab-overview">
+	<div class="halves">
+		<div class="panel-box panel-pad">
+			<h2 class="at-h">{L(lang, 'TAB_BOSSES')}</h2>
+			<ul class="faces">
+				{faces.map((b) => (
+					<li><a href={href(lang, { kind: 'boss', d, b })} title={bossInfo(lang, b)}><img class:list={['face', b.kind]} src={portrait(b)} alt="" width="64" height="64" loading="lazy" /><span>{bossName(lang, b)}</span></a></li>
+				))}
+			</ul>
+			{best.length > 0 && (
+				<>
+					<h2 class="at-h">{L(lang, 'LOOT')}</h2>
+					<span class="pieces">{best.map((id) => <Piece lang={lang} id={id} src={L(lang, 'DROPS_FROM').replace('%s', bossName(lang, itemDrops.get(id)!.find((s) => s.dungeon === d)!.boss))} />)}</span>
+				</>
+			)}
+		</div>
+		<div class="panel-box panel-pad">
+			<h2 class="at-h">{L(lang, 'PLACE_STEPS')}</h2>
+			<ol class="route">
+				<li><img src="/atlas/ui/quest-available.webp" alt="" width="32" height="32" /><a href="#quests">{L(lang, 'ROUTE_1')}</a><span>{L(lang, 'TAB_QUESTS')}: {quests.length}</span></li>
+				<li><img src={icon('spell_arcane_teleportironforge', 'large')} alt="" width="32" height="32" /><strong>{L(lang, 'ROUTE_2')}</strong>{d.entrance && <span>{mapName(lang, d.entrance.mapID)} {d.entrance.x}, {d.entrance.y} <CopyMenu lang={lang} id="way-step" point={{ label: title, ...d.entrance }} /></span>}</li>
+				<li><img src={icon('inv_misc_bone_humanskull_01', 'large')} alt="" width="32" height="32" /><a href="#bosses">{L(lang, 'ROUTE_3')}</a><span>{L(lang, 'TAB_BOSSES')}: {bosses.filter((b) => !b.kind).length}</span></li>
+				<li><img src="/atlas/ui/quest-active.webp" alt="" width="32" height="32" /><a href="#quests">{L(lang, 'ROUTE_4')}</a><span>{xp.filter((x) => x.n).map((x) => <><i class:list={['fac', x.side.toLowerCase()]} role="img" aria-label={L(lang, `FACTION_${x.side.toUpperCase()}`)} /> {wow(L(lang, 'XP_CHIP'), num(lang, x.n))} </>)}</span></li>
+			</ol>
+			{reals > 0 && <p class="reals-here"><img src={icon('inv_misc_coin_16', 'large')} alt="" width="24" height="24" /> <a href={`${href(lang, { kind: 'collection' })}#reals`}>{itemName(lang, addon.Reals.item)}</a>: <b>{reals}</b></p>}
+		</div>
+	</div>
+</section>
+
+<section class="tab-panel" data-tab-of="dungeon" data-tab="quests" role="tabpanel" aria-labelledby="tab-quests" hidden="until-found">
 	<div class="split">
-		<QuestList lang={lang} ids={quests} current={quests[0]} />
-		<div class="stay">{quests[0] && <QuestSheet lang={lang} id={quests[0]} />}</div>
+		<div class="list-col"><QuestList lang={lang} ids={quests} current={quests[0]} grouped /></div>
+		<div class="stay">{quests[0] && <QuestSheet lang={lang} id={quests[0]} from={title} />}</div>
 	</div>
 </section>
 
@@ -77,18 +115,30 @@ const tabs = [
 	</div>
 </section>
 
-<section class="tab-panel" data-tab-of="dungeon" data-tab="loot" role="tabpanel" aria-labelledby="tab-loot" hidden="until-found">
-	<div>
-		<ul class="at-loot">
-			{loot.map((l) => <li><LootRow lang={lang} id={l.id} right={l.chance ? `${l.chance}%` : undefined} from={l.from} src={L(lang, 'DROPS_FROM').replace('%s', l.from)} /></li>)}
-		</ul>
-	</div>
-</section>
-
 {
 	floors.length > 0 && (
 		<section class="tab-panel" data-tab-of="dungeon" data-tab="map" role="tabpanel" aria-labelledby="tab-map" hidden="until-found">
 			<Floors lang={lang} of={d.key} title={title} bosses={bosses} />
+		</section>
+	)
+}
+
+{
+	sets.length > 0 && (
+		<section class="tab-panel" data-tab-of="dungeon" data-tab="sets" role="tabpanel" aria-labelledby="tab-sets" hidden="until-found">
+			<ul class="tier-list">
+				{sets.map((s) => (
+					<li>
+						<h2><a href={`${href(lang, { kind: 'tiers' })}#set-${s[0]}`}>{setName(lang, s)}</a></h2>
+						<span class="pieces">
+							{(s.slice(2) as number[]).map((id) => {
+								const from = here(id) ?? itemDrops.get(id)?.[0];
+								return <Piece lang={lang} id={id} src={from ? L(lang, 'DROPS_FROM').replace('%s', `${bossName(lang, from.boss)} - ${sourceName(lang, from)}`) : L(lang, 'TIER_NO_SOURCE')} />;
+							})}
+						</span>
+					</li>
+				))}
+			</ul>
 		</section>
 	)
 }

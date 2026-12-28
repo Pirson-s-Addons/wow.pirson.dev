@@ -1,7 +1,7 @@
 ---
 // One reputation: whose it is and where, its quartermaster, what it gives at each standing and the quests that raise it.
-import { fmt, T2, T3, wow, type Lang } from '../../lib/atlas/i18n';
-import { addon, dungeonName, factionName, hasPage, href, L, raidName, repZone, standing, type Reputation } from '../../lib/atlas/data';
+import { fmt, T2, T3, type Lang } from '../../lib/atlas/i18n';
+import { addon, dungeonName, factionName, hasPage, href, L, name, raidName, repZone, standing, type Reputation } from '../../lib/atlas/data';
 import { icon } from '../../lib/atlas/view';
 import CopyMenu from './CopyMenu.astro';
 import LootRow from './LootRow.astro';
@@ -15,6 +15,7 @@ interface Props {
 }
 const { lang, r } = Astro.props;
 const n = factionName(lang, r);
+const vendor = r.vendor && (r.vendor.npcID ? name(lang, `npc:${r.vendor.npcID}`, r.vendor.name) : r.vendor.name);
 const zone = repZone(lang, r);
 const d = addon.Dungeons.find((x) => x.key === r.dungeon);
 const raid = addon.Raids.find((x) => x.key === r.raid);
@@ -30,19 +31,19 @@ const link = (x?: Reputation) => x && { name: factionName(lang, x), href: href(l
 	<p slot="meta" class="facts">
 		<span>{L(lang, `REP_GROUP_${r.group.toUpperCase()}`)}</span>
 		{r.side && <span><i class:list={['fac', r.side.toLowerCase()]} /> {L(lang, `FACTION_${r.side.toUpperCase()}`)}</span>}
+		{zone && <span>{zone}</span>}
+		{d && <span><a href={href(lang, { kind: 'dungeon', d })}>{dungeonName(lang, d)}</a></span>}
+		{raid && <span><a href={href(lang, { kind: 'raid', r: raid })}>{raidName(lang, raid)}</a></span>}
+		{r.pvp && <span><a href={href(lang, { kind: 'pvp' })}>{L(lang, 'TAB_PVP')}</a></span>}
 	</p>
 	{fmt(T3[lang].repDesc, n)}
-	{zone && <> {wow(L(lang, 'JOURNEY_ZONE'), zone)}.</>}
-	{d && <> <a href={href(lang, { kind: 'dungeon', d })}>{wow(L(lang, 'JOURNEY_LINKED_DUNGEON'), dungeonName(lang, d))}</a>.</>}
-	{raid && <> <a href={href(lang, { kind: 'raid', r: raid })}>{wow(L(lang, 'JOURNEY_LINKED_RAID'), raidName(lang, raid))}</a>.</>}
-	{r.pvp && <> <a href={href(lang, { kind: 'pvp' })}>{L(lang, 'TAB_PVP')}</a>.</>}
-	{r.vendor && <CopyMenu slot="side" lang={lang} id="way-vendor" point={{ label: r.vendor.name, mapID: r.vendor.mapID, x: r.vendor.x, y: r.vendor.y }} button={`${L(lang, 'PVP_VENDOR')}: ${r.vendor.name}`} />}
+	{r.vendor && <CopyMenu slot="side" lang={lang} id="way-vendor" point={{ label: vendor!, mapID: r.vendor.mapID, x: r.vendor.x, y: r.vendor.y }} button={`${L(lang, 'PVP_VENDOR')}: ${vendor}`} />}
 </PageHead>
 <div class:list={['grid', levels.length > 0 && quests.length > 0 && 'halves']}>
 	{
 		levels.length > 0 && (
 			<div class="panel-box">
-				<h2 class="panel-title">{L(lang, 'REWARDS')}</h2>
+				<h2 class="panel-title">{L(lang, 'REWARD')}</h2>
 				<div class="panel-pad">
 					{levels.map(({ s, ids }) => (
 						<>

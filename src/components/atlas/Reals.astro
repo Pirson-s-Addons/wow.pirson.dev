@@ -1,0 +1,45 @@
+---
+// The Undermine Reals (UI/ExtraPages.lua CreateReals): who changes them, how many each dungeon gives a day and from which
+// bosses, and what they buy, by slot and with its price.
+import { className, wow, type Lang } from '../../lib/atlas/i18n';
+import { addon, bossName, dungeonName, gameWord, href, itemName, L, mapName, name, realBosses } from '../../lib/atlas/data';
+import { bookIcon, icon, portrait } from '../../lib/atlas/view';
+import LootRow from './LootRow.astro';
+import Person from './Person.astro';
+
+const { lang } = Astro.props as { lang: Lang };
+const v = addon.Reals.vendor;
+const who = name(lang, `npc:${v.npcID}`, v.name);
+const vendor = { name: who, pic: portrait({ name: who, display: v.display }), face: true, where: mapName(lang, v.mapID), coords: `${v.x}, ${v.y}`, point: { label: who, mapID: v.mapID, x: v.x, y: v.y } };
+const dungeons = addon.Dungeons.map((d) => ({ d, list: realBosses(d) })).filter((x) => x.list.length).map((x) => ({ ...x, n: x.list.reduce((n, b) => n + b.n, 0) }));
+---
+
+<div class="halves">
+	<div class="panel-box panel-pad">
+		<h2 class="at-h"><img src={icon('inv_misc_coin_16', 'large')} alt="" width="28" height="28" /> {itemName(lang, addon.Reals.item)}</h2>
+		<p>{L(lang, 'REAL_INFO')}</p>
+		<Person lang={lang} label={L(lang, 'REAL_VENDOR')} spot={vendor} id="way-reals" />
+		<ul class="reals">
+			{dungeons.map(({ d, list, n }) => (
+				<li>
+					<img src={bookIcon(d.key)} alt="" width="40" height="40" loading="lazy" />
+					<a href={href(lang, { kind: 'dungeon', d })}>{dungeonName(lang, d)}</a>
+					<b>{n}</b>
+					<small>{list.map((x) => bossName(lang, x.b) + (x.n > 1 ? ` (${x.n})` : '')).join(', ')}</small>
+				</li>
+			))}
+		</ul>
+	</div>
+	<div class="panel-box panel-pad">
+		{addon.Reals.rewards.map(([slot, cost, ...items]) => (
+			<>
+				<h2 class="at-h">{gameWord(lang, slot) ?? L(lang, slot)}</h2>
+				<ul class="at-loot">
+					{items.map(([id, classes]) => (
+						<li><LootRow lang={lang} id={id} right={String(cost)} note={classes?.split(' ').map((c) => className(lang, c)).join(', ')} src={wow(L(lang, 'PVP_COST'), `${cost} ${itemName(lang, addon.Reals.item)}`)} /></li>
+					))}
+				</ul>
+			</>
+		))}
+	</div>
+</div>

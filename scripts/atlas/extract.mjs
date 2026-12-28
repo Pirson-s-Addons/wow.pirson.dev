@@ -26,6 +26,16 @@ try {
 		if (f === 'Locales/enUS.lua')
 			await lua.doString('__ns.NewLocale = function(...) local t = {} for _, c in ipairs({ ... }) do __ns.LOCALES[c] = t end return t end');
 	}
+	// the Undermine Reals live in the addon's code: the vendor and what it sells in its page, who drops them in the run log,
+	// which needs the game to load; up to its first call to it, that is all it says
+	for (const f of ['UI/Reals.lua', 'Core/RunLog.lua'])
+		await lua.doString(`
+			local own = setmetatable({}, { __index = function(_, k) return __ns[k] end })
+			pcall(assert(load(${JSON.stringify(readFileSync(`${DIR}/${f}`, 'utf8'))}, "@${f}")), "DungeonQuestAtlas", own)
+			__ns.Reals = __ns.Reals or {}
+			for k, name in pairs({ vendor = "REAL_VENDOR", rewards = "RealRewards", item = "REAL_ITEM", none = "REAL_NONE", worth = "REAL_WORTH" }) do
+				__ns.Reals[k] = __ns.Reals[k] or rawget(own, name)
+			end`);
 	// Lua tables -> JSON in Lua itself: wasmoon's own conversion can't tell arrays from maps or keep integer keys.
 	await lua.doString(`
 		local function enc(v)
@@ -54,15 +64,18 @@ try {
 		__json = enc(__ns)
 	`);
 	const ns = JSON.parse(lua.global.get('__json'));
-	for (const k of ['Dungeons', 'Quests', 'Bosses', 'Places', 'Maps', 'Raids', 'EventList', 'Reputations', 'TierSets']) {
+	for (const k of ['Dungeons', 'Quests', 'Bosses', 'Places', 'Maps', 'Raids', 'EventList', 'Reputations', 'TierSets', 'Chains']) {
 		assert.ok(ns[k], `ns.${k} missing`);
 	}
+	for (const k of ['vendor', 'rewards', 'item', 'none', 'worth']) assert.ok(ns.Reals[k], `ns.Reals.${k} missing`);
 	// bosses the addon has no model for yet: their display ids, read from each one's Wowhead page (2026-12-24)
 	const DISPLAYS = {
 		9499: 8652, 16042: 14308, 16059: 15981, 16080: 15997, 16097: 16000, 16101: 16018, 250034: 2424, 255391: 7914, 261974: 143035, 262297: 143122,
 		262716: 17273, 264172: 144022, 269151: 6829,
 	};
 	for (const b of [...Object.values(ns.Bosses).flat(), ...ns.Raids.flatMap((r) => r.bosses ?? [])]) b.display ??= DISPLAYS[b.npcID ?? b.members?.[0].npcID];
+	// Deathless Marrow and Primeval Elemental are nearly all particles, which a .glb cannot hold: no model rather than a loose piece
+	for (const b of ns.Bosses.DROWNED) if ([146027, 147563].includes(b.display)) delete b.display;
 	// the site's languages (src/lib/atlas/i18n.ts) by addon locale; English is the base the others fill
 	const { L, LOCALES, ...data } = ns;
 	const codes = { en: 'enUS', es: 'esES', de: 'deDE', fr: 'frFR', it: 'itIT', pt: 'ptBR', ru: 'ruRU', ko: 'koKR', zh: 'zhCN', tw: 'zhTW' };

@@ -23,8 +23,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 151114,
-		"version": "4.19",
+		"downloads": 160544,
+		"version": "5.01",
 		"wago": "mNwwdzNo"
 	},
 	{
@@ -79,7 +79,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 104415,
+		"downloads": 108142,
 		"version": "2.21",
 		"wago": "aN0aAa6j"
 	},
@@ -107,7 +107,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 89077,
+		"downloads": 93304,
 		"version": "1.11",
 		"wago": "qGYB8eNg"
 	},
@@ -135,7 +135,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 73014,
+		"downloads": 77054,
 		"version": "1.18",
 		"wago": "aNerpX62"
 	},
@@ -163,7 +163,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 25629,
+		"downloads": 27198,
 		"version": "1.17",
 		"wago": "b6mznqKP"
 	},
@@ -191,7 +191,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 22219,
+		"downloads": 23966,
 		"version": "1.10",
 		"wago": "qGZAMoKd"
 	},
@@ -227,7 +227,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 11709,
+		"downloads": 12001,
 		"version": "1.20",
 		"wago": "kGr0w76y"
 	},
@@ -255,7 +255,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 7383,
+		"downloads": 7417,
 		"version": "1.08",
 		"wago": "5NRgP163"
 	},
@@ -283,7 +283,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 5045,
+		"downloads": 5614,
 		"version": "1.06",
 		"wago": "QNl4xENe"
 	},
@@ -311,7 +311,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 3642,
+		"downloads": 3831,
 		"version": "1.05",
 		"wago": "vNAWA8Ko"
 	},
@@ -339,7 +339,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 2770,
+		"downloads": 3086,
 		"version": "1.13",
 		"wago": "56nboD69"
 	},
@@ -395,7 +395,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 1615,
+		"downloads": 1668,
 		"version": "1.09",
 		"wago": "XKqEPwKy"
 	},
@@ -423,7 +423,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 1300,
+		"downloads": 1396,
 		"version": "1.14",
 		"wago": "n6VYJqNd"
 	},
@@ -463,7 +463,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 1181,
+		"downloads": 1186,
 		"version": "1.12",
 		"wago": "ANz7E264"
 	},
@@ -495,7 +495,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 894,
+		"downloads": 931,
 		"version": "1.11",
 		"wago": "rNkgXBNa"
 	},
@@ -531,7 +531,7 @@
 				"Wrath Classic"
 			]
 		],
-		"downloads": 840,
+		"downloads": 843,
 		"version": "1.12",
 		"wago": "nKWwaqKE"
 	},
@@ -563,7 +563,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 750,
+		"downloads": 761,
 		"version": "1.06",
 		"wago": "RNL4X0No"
 	},
@@ -619,7 +619,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 573,
+		"downloads": 709,
 		"version": "1.05",
 		"wago": "qKQglqNx"
 	},
@@ -647,7 +647,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 456,
+		"downloads": 483,
 		"version": "1.09",
 		"wago": "b6XydBKp"
 	},
@@ -675,7 +675,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 315,
+		"downloads": 317,
 		"version": "1.07",
 		"wago": "v63QAkGb"
 	},
@@ -703,7 +703,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 228,
+		"downloads": 230,
 		"version": "1.09",
 		"wago": "aND9AJ6o"
 	},
@@ -787,8 +787,36 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 164,
+		"downloads": 174,
 		"version": "1.03",
 		"wago": "ZKxO836k"
+	},
+	{
+		"id": "to",
+		"slug": "transmog-outfits-forever",
+		"name": "Transmog Outfits Forever",
+		"repo": "TransmogOutfitsForever",
+		"url": "https://www.curseforge.com/wow/addons/transmog-outfits-forever",
+		"cf": 1906374,
+		"color": "#1eff00",
+		"cat": [
+			"Interface",
+			"Interfaz"
+		],
+		"one": [
+			"Transmog outfits of all your characters",
+			"Atuendos de todos tus personajes"
+		],
+		"en": "See the saved transmog outfits of all your characters in 3D and change yours anywhere.",
+		"es": "Mira en 3D los atuendos de todos tus personajes y cámbiate donde quieras.",
+		"clients": [
+			[
+				"WoW Forever",
+				"WoW Forever"
+			]
+		],
+		"downloads": 2,
+		"version": "1.00",
+		"wago": "nKWew4NE"
 	}
 ]

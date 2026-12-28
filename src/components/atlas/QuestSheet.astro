@@ -1,165 +1,126 @@
 ---
-// The quest sheet of the right page (QuestPanel.lua CreateDetail): title, level line, the chain with its
-// steps, objectives, items needed, where it starts and ends, the Wowhead button, rewards.
-import { T, wow, className, type Lang } from '../../lib/atlas/i18n';
-import { addon, name, questName, href, chainOf, L } from '../../lib/atlas/data';
-import { levelWord, money, place, questText } from '../../lib/atlas/view';
+// The quest sheet of the right page, in the addon's order (UI/QuestPage.lua ns.QuestSheet): name and level, its step in the
+// chain, what it takes to get it, the objective with who drops what it asks for, who gives and takes it, the reward and the chain.
+import { wow, type Lang } from '../../lib/atlas/i18n';
+import { addon, bossName, chainOf, dungeonOfQuest, factionName, href, itemName, itemSource, L, mapName, name, numberSteps, questName, sourceHref, sourceName } from '../../lib/atlas/data';
+import { asks, before, money, num, place, questHomeName, questText } from '../../lib/atlas/view';
+import { PRIZE_TICKET } from '../../lib/atlas/area.mjs';
+import Person from './Person.astro';
+import QuestFacts from './QuestFacts.astro';
 import Reward from './Reward.astro';
-import CopyMenu from './CopyMenu.astro';
+import Steps from './Steps.astro';
 
 interface Props {
 	lang: Lang;
 	id: number;
 	bare?: boolean; // on the quest's own page, which has its name and level on top
+	from?: string; // the dungeon it is seen from
 }
-const { lang, id, bare } = Astro.props;
-const q = addon.Quests[id] ?? {};
-const { objective, needs } = questText(lang, id);
+const { lang, id, bare, from } = Astro.props;
+const q = addon.Quests[id];
+const { objective, needs: lines } = questText(lang, id);
+// the items have their own row under the objective
+const needs = lines.filter((n) => !q.need?.some(([i]) => n.startsWith(itemName(lang, i))));
 const chain = chainOf(id);
-const count = (i: number) => q.counts?.[i];
-const where = (keys: string[] | undefined) => (keys ?? []).map((k) => place(lang, k));
-const startPoint = where(q.starts)[0]?.point;
-const endPoint = where(q.ends)[0]?.point;
-// every point of the sheet, for "Copy all"
-const points = [...where(q.starts), ...where(q.ends)].flatMap((p) => (p.point ? [p.point] : []));
-const faction = q.faction === 'Alliance' ? 'ALLIANCE' : q.faction === 'Horde' ? 'HORDE' : null;
+const steps = chain && numberSteps(chain);
+const step = steps?.number.get(id);
+const last = chain?.at(-1);
+const first = before(lang, id);
+// who gives it and who takes it: once, when they are the same
+const same = q.starts?.join() === q.ends?.join();
+const home = from ?? questHomeName(lang, id);
+const people = [
+	...(q.starts ?? []).map((k) => ({ label: addon.Places[k]?.itemID ? 'QUEST_ITEM_START' : same ? 'QUEST_BOTH' : 'QUEST_GIVER', spot: place(lang, k, home) })),
+	...(same ? [] : (q.ends ?? []).map((k) => ({ label: 'QUEST_TAKER', spot: place(lang, k, home) }))),
+];
+const points = people.flatMap((p) => p.spot.point ?? []);
+// the prize of a quest that only sends you to the next one is given by that one
+const paying = addon.Quests[q.prize ?? id];
+const paid = q.xp || q.money || q.currency || q.repGain || q.rewardSpell || q.prize;
+const choose = paying.choice && paying.choice.length > 1 && wow(L(lang, 'REWARD_CHOICE'), paying.choice.length);
+const share = addon.QuestShare[id];
+const drop = (item: number) => {
+	const p = addon.ItemPlaces[item];
+	if (p) return { text: `${mapName(lang, p.mapID)} ${p.x}, ${p.y}` };
+	const s = itemSource(item);
+	return s && { text: s.boss.kind === 'trash' ? `${bossName(lang, s.boss)}, ${sourceName(lang, s)}` : wow(L(lang, 'DROPPED_BY'), bossName(lang, s.boss)), href: sourceHref(lang, s) };
+};
 // Wowhead puts the language first: /es/forever/quest=…; Simplified Chinese is "cn"
 const wowhead = `https://www.wowhead.com/${lang === 'en' ? '' : `${lang === 'zh' ? 'cn' : lang}/`}forever/quest=${id}`;
 ---
 
 <div class="sheet">
 	{!bare && <h2><a href={href(lang, { kind: 'quest', id })}>{questName(lang, id)}</a></h2>}
-	<p class="facts">
-		{!bare && q.level && <span>{levelWord(lang)} <b>{q.level}</b></span>}
-		{q.minLevel && <span>{wow(L(lang, 'REQUIRES_LEVEL'), q.minLevel)}</span>}
-		{faction && <span><i class:list={['fac', faction.toLowerCase()]} /> {L(lang, `FACTION_${faction}`)}</span>}
-		{q.classes && <span>{q.classes.map((c) => className(lang, c)).join(', ')}</span>}
-	</p>
+	{!bare && <QuestFacts lang={lang} id={id}>{!from && dungeonOfQuest.get(id)?.slice(0, 1).map((d) => <span><a href={href(lang, { kind: 'dungeon', d })}>{home}</a></span>)}</QuestFacts>}
+	{chain && step && (
+		<p class="saga"><a href={href(lang, { kind: 'chain', steps: chain })}>{last === id ? wow(L(lang, 'TRIP_STEP'), step, steps!.total) : wow(L(lang, 'STEP_OF'), step, steps!.total, questName(lang, last!))}</a></p>
+	)}
 
-	{q.warn && <p class="warn">{wow(L(lang, q.warn), ...(q.warnArgs ?? []).map((a) => name(lang, a, a)))}</p>}
-
-	{
-		chain && (
-			<>
-				<h3>{wow(L(lang, 'CHAIN'), chain.indexOf(id) + 1, chain.length)}</h3>
-				<ol class="chain-links">
-					{chain.map((s, i) => (
-						<li>
-							{s === id ? (
-								<span>
-									<b>{i + 1}.</b> {questName(lang, s)}
-								</span>
-							) : (
-								<a href={href(lang, { kind: 'quest', id: s })}>
-									<b>{i + 1}.</b> {questName(lang, s)}
-								</a>
-							)}
-						</li>
+	{(first.length > 0 || asks(lang, id).length > 0 || q.breadcrumb) && (
+		<ul class="asks">
+			{first.length > 0 && (
+				<li>
+					{L(lang, 'CHAIN_REQUIRES').split('%s').map((part, i) => (
+						<>
+							{i > 0 && first.map((any, n) => <>{n > 0 && ', '}{any.slice(0, 3).map((s, m) => <>{m > 0 && ' / '}<a href={href(lang, { kind: 'quest', id: s })}>{questName(lang, s)}</a></>)}{any.length > 3 && ' / …'}</>)}
+							{part}
+						</>
 					))}
-				</ol>
-			</>
-		)
-	}
+				</li>
+			)}
+			{asks(lang, id).map((a) => <li>{a}</li>)}
+			{q.breadcrumb && <li>{L(lang, 'BREADCRUMB_NOTE')}</li>}
+		</ul>
+	)}
+	{q.warn && <p class="warn">{wow(L(lang, q.warn), ...(q.warnArgs ?? []).map((a) => (typeof a === 'string' ? name(lang, a, a) : num(lang, a))))}</p>}
 
-	{
-		(objective || needs.length > 0) && (
-			<>
-				<h3>{L(lang, 'OBJECTIVES')}</h3>
-				<div class="task">
-					{objective && <p>{objective}</p>}
-					{needs.map((n) => (
-						<p>- {n}</p>
-					))}
-				</div>
-			</>
-		)
-	}
+	{(objective || needs.length > 0) && (
+		<div class="task">
+			{objective && <p>{objective}</p>}
+			{needs.map((n) => <p>- {n}</p>)}
+		</div>
+	)}
+	{!!(q.need?.length || q.provided?.length) && (
+		<ul class="rewards">
+			{q.need?.map(([i, n]) => <li><Reward lang={lang} id={i} count={n} from={drop(i)} /></li>)}
+			{q.provided?.map((i) => <li><Reward lang={lang} id={i} from={{ text: L(lang, 'PROVIDED') }} /></li>)}
+		</ul>
+	)}
+	{q.cost && <p>{wow(L(lang, 'PVP_COST'), money(q.cost))}</p>}
 
-	{
-		!!q.need?.length && (
-			<>
-				<h3>{L(lang, 'NEEDS')}</h3>
-				<ul class="rewards">
-					{q.need.map(([i, n]) => (
-						<li>
-							<Reward lang={lang} id={i} count={n} />
-						</li>
-					))}
-				</ul>
-			</>
-		)
-	}
+	{people.length > 0 && (
+		<div class="people">
+			{people.map((p, i) => <Person lang={lang} label={L(lang, p.label)} spot={p.spot} id={`way-${id}-${i}`} all={points} />)}
+		</div>
+	)}
 
-	{
-		!!(q.starts?.length || q.ends?.length) && (
-			<>
-				<h3>{L(lang, 'WHERE')}</h3>
-				<div class="where">
-					{(
-						[
-							['STARTS', 's', where(q.starts)],
-							['ENDS', 'e', where(q.ends)],
-						] as const
-					).map(([k, tag, list]) =>
-						list.map((p, i) => (
-							<p>
-								{wow(L(lang, k))} {p.href ? <a href={p.href}>{p.name}</a> : <strong>{p.name}</strong>}
-								{p.where && ` (${p.where})`}
-								{p.point && <CopyMenu lang={lang} id={`way-${id}-${tag}${i}`} point={p.point} all={points} />}
-							</p>
-						)),
-					)}
-				</div>
-			</>
-		)
-	}
+	{!!(paid || paying.choice?.length || paying.rewards?.length) && (
+		<>
+			<h3>{(!paid && choose) || L(lang, 'REWARD')}</h3>
+			<ul class="rewards">
+				{!!q.xp && <li><Reward lang={lang} label={wow(L(lang, 'XP_CHIP'), num(lang, q.xp))} iconFile="xp_icon" /></li>}
+				{!!q.money && <li><Reward lang={lang} label={money(q.money)} iconFile="inv_misc_coin_01" /></li>}
+				{q.currency && <li><Reward lang={lang} id={PRIZE_TICKET} count={q.currency[1]} /></li>}
+				{q.rewardSpell && <li><Reward lang={lang} spell={q.rewardSpell} /></li>}
+			</ul>
+			{q.repGain && <p>{wow(L(lang, 'REP_GAIN'), num(lang, q.repGain[1]), factionName(lang, { id: q.repGain[0] }))}</p>}
+			{q.prize && <p class="dim">{wow(L(lang, 'REWARD_NEXT'), questName(lang, q.prize))}</p>}
+			{paid && choose && <p class="dim">{choose}</p>}
+			{paying.choice && <ul class="rewards">{paying.choice.map((i) => <li><Reward lang={lang} id={i} count={paying.counts?.[i]} /></li>)}</ul>}
+			{paying.choice && paying.rewards && <p class="dim">{L(lang, 'ALSO_RECEIVE')}</p>}
+			{paying.rewards && <ul class="rewards">{paying.rewards.map((i) => <li><Reward lang={lang} id={i} count={paying.counts?.[i]} /></li>)}</ul>}
+		</>
+	)}
+
+	{chain && (
+		<>
+			<h3>{step ? wow(L(lang, 'CHAIN'), step, steps!.total) : L(lang, 'CHAIN_PART')}</h3>
+			<Steps lang={lang} steps={chain} current={id} />
+		</>
+	)}
 
 	<div class="btns">
-		{startPoint && <CopyMenu lang={lang} id={`mark-${id}-s`} point={startPoint} all={points} button={L(lang, 'MARK_START')} icon="/atlas/ui/quest-available.webp" />}
-		{endPoint && <CopyMenu lang={lang} id={`mark-${id}-e`} point={endPoint} all={points} button={L(lang, 'MARK_END')} icon="/atlas/ui/quest-active.webp" />}
 		<a class="abtn" href={wowhead} rel="noopener"><img src="https://wow.zamimg.com/images/wow/icons/small/inv_misc_note_01.jpg" alt="" width="16" height="16" />{L(lang, 'WOWHEAD')}</a>
-		{chain && <a class="abtn" href={href(lang, { kind: 'chain', steps: chain })}>{T[lang].wholeChain}</a>}
+		{share !== undefined && <small class="dim">{L(lang, share ? 'SHAREABLE' : 'NOT_SHAREABLE')}</small>}
 	</div>
-
-	{
-		!!(q.choice?.length || q.rewards?.length || q.xp || q.money) && (
-			<>
-				<h3>{L(lang, 'REWARDS')}</h3>
-				{!!q.choice?.length && (
-					<>
-						<p class="dim">{L(lang, 'CHOOSE_ONE')}</p>
-						<ul class="rewards">
-							{q.choice.map((i) => (
-								<li>
-									<Reward lang={lang} id={i} count={count(i)} />
-								</li>
-							))}
-						</ul>
-					</>
-				)}
-				{!!(q.rewards?.length || q.xp || q.money) && (
-					<>
-						{!!q.choice?.length && <p class="dim">{L(lang, 'ALSO_RECEIVE')}</p>}
-						<ul class="rewards">
-							{(q.rewards ?? []).map((i) => (
-								<li>
-									<Reward lang={lang} id={i} count={count(i)} />
-								</li>
-							))}
-							{!!q.xp && (
-								<li>
-									<Reward lang={lang} label={wow(L(lang, 'XP'), q.xp.toLocaleString(lang === 'tw' ? 'zh-TW' : lang))} iconFile="xp_icon" />
-								</li>
-							)}
-							{!!q.money && (
-								<li>
-									<Reward lang={lang} label={money(q.money)} iconFile="inv_misc_coin_01" />
-								</li>
-							)}
-						</ul>
-					</>
-				)}
-			</>
-		)
-	}
 </div>

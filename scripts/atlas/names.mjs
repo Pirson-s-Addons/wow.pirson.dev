@@ -11,38 +11,45 @@ import assert from 'node:assert/strict';
 // Wowhead locale ids; esES and esMX share one Spanish
 export const LOCALES = { en: 0, es: 6, de: 3, fr: 2, it: 9, pt: 8, ru: 7, ko: 1, zh: 4, tw: 10 };
 
-import { AREA } from '../../src/lib/atlas/area.mjs';
+import { AREA, PRIZE_TICKET } from '../../src/lib/atlas/area.mjs';
 
 const DATA = new URL('../../src/data/atlas/', import.meta.url);
 const d = JSON.parse(readFileSync(new URL('addon.json', DATA), 'utf8'));
 
 // --- every entity the site shows ---
-const ids = { item: new Set(), quest: new Set(), npc: new Set(), object: new Set(), zone: new Set() };
+const ids = { item: new Set(), quest: new Set(), npc: new Set(), object: new Set(), zone: new Set(), spell: new Set() };
 const add = (type, id) => id && ids[type].add(String(id));
 const first = (e) => (Array.isArray(e) ? e[0] : e?.['1'] ?? e); // { id, flag = x } comes out as an object
 for (const bosses of Object.values(d.Bosses)) {
 	for (const b of bosses) {
 		add('npc', b.npcID);
-		for (const e of b.loot ?? []) add('item', first(e));
+		for (const e of [...(b.loot ?? []), ...(b.summon?.items ?? [])]) add('item', first(e));
 	}
 }
 for (const [id, q] of Object.entries(d.Quests)) {
 	add('quest', id);
-	for (const k of ['rewards', 'choice']) for (const e of q[k] ?? []) add('item', first(e));
+	for (const k of ['rewards', 'choice', 'provided']) for (const e of q[k] ?? []) add('item', first(e));
 	for (const e of q.need ?? []) add('item', first(e));
+	add('spell', q.rewardSpell);
 }
-for (const key of Object.keys(d.Places)) {
+add('item', PRIZE_TICKET); // what the Darkmoon Faire's quests pay in (their only currency)
+for (const [key, p] of Object.entries(d.Places)) {
 	const [type, id] = key.split(':');
 	if (type in ids) add(type, id);
+	add('npc', p.npcID);
+	add('object', p.objectID);
+	add('item', p.itemID);
 }
+add('npc', d.Reals.vendor.npcID);
+add('item', d.Reals.item);
+for (const [, , ...items] of d.Reals.rewards) for (const [id] of items) add('item', id);
+for (const r of d.Reputations) add('npc', r.vendor?.npcID);
 for (const id of Object.keys(d.ItemPlaces ?? {})) add('item', id);
-// a set is { CLASS = { piece1..piece8, name }, pieceQuest = {...} }: only the class tables hold items
-// (the raid tiers hold one table per role)
+// a set is { CLASS = { { piece1..piece8, name, role }, … }, pieceQuest = {...} }: only the class tables hold items
 for (const set of [...d.TierSets, d.RaidTier]) {
 	for (const [cls, own] of Object.entries(set)) {
-		if (/^[A-Z]+$/.test(cls)) for (const pieces of [own].flat()) for (let i = 1; i <= 8; i++) add('item', pieces[i]);
+		if (/^[A-Z]+$/.test(cls)) for (const pieces of own) for (let i = 1; i <= 8; i++) add('item', pieces[i]);
 	}
-	for (const q of set.quests ?? []) add('quest', q);
 }
 for (const dg of d.Dungeons) add('zone', AREA[dg.key]);
 for (const r of d.Raids) {
@@ -134,7 +141,8 @@ const ask = (url) =>
 	});
 
 // --- fetch ---
-const strip = (html) => html.replace(/<!--.*?-->/gs, '').replace(/\s+/g, ' ').trim();
+// (one Russian item comes with its quotes escaped twice)
+const strip = (html) => html.replace(/<!--.*?-->/gs, '').replace(/&amp;(?=quot;)/g, '&').replace(/\s+/g, ' ').trim();
 // one tooltip: its JSON, null if Wowhead doesn't have it, undefined if it didn't answer
 const tip = async (env, type, id, locale) => {
 	for (let i = 0; i < 4; i++) {

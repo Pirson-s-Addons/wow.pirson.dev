@@ -38,6 +38,7 @@ export function getStaticPaths() {
 const { lang, page } = Astro.props as { lang: Lang; page: Page };
 const t = T[lang];
 const t2 = T2[lang];
+const t3 = T3[lang];
 const raids = { label: L(lang, 'TAB_RAIDS'), href: href(lang, { kind: 'raids' }) };
 const byLevel = [...addon.Dungeons].sort((a, b) => a.minLevel - b.minLevel || a.maxLevel - b.maxLevel);
 const dungeons = { label: L(lang, 'TAB_DUNGEONS'), href: href(lang, { kind: 'home' }) };
@@ -206,8 +207,8 @@ switch (page.kind) {
 		break;
 	case 'tutorials':
 		section = 'tutorials';
-		crumbs = [{ label: L(lang, 'TAB_TUTORIALS') }];
-		[title, description] = [`${L(lang, 'TAB_TUTORIALS')} - Dungeon Quest Atlas`, t.ctaText];
+		crumbs = [{ label: t3.tutorials }];
+		[title, description] = [`${t3.tutorials} - Dungeon Quest Atlas`, t.ctaText];
 		break;
 }
 const q = page.kind === 'quest' ? questHome(page.id) : undefined;

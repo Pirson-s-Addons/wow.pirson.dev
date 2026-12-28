@@ -1,5 +1,5 @@
-# The names the game itself has in each language and Wowhead's tooltips do not give: factions, zones, item sets
-# and the words of standing, honor and rank, from the client's tables (wago.py). Only the ones the atlas shows -> src/data/atlas/gamenames.json
+# The names the game itself has in each language and Wowhead's tooltips do not give: factions, zones, item sets, races,
+# professions, what a quest asks for and the words of standing, honor and rank, from the client's tables (wago.py). Only the ones the atlas shows -> src/data/atlas/gamenames.json
 # Usage: python3 -I scripts/atlas/gamenames.py   (npm run atlas:gamenames)
 import json
 import sys
@@ -11,16 +11,31 @@ from wago import ROOT, table
 
 LOCALES = {"en": "enUS", "es": "esES", "de": "deDE", "fr": "frFR", "it": "itIT", "pt": "ptBR", "ru": "ruRU", "ko": "koKR", "zh": "zhCN", "tw": "zhTW"}
 data = json.loads((ROOT / "src/data/atlas/addon.json").read_text())
-factions = {r["id"] for r in data["Reputations"]}
+quests = data["Quests"].values()
+factions = {r["id"] for r in data["Reputations"]} | {q[k][0] for q in quests for k in ("rep", "repGain") if k in q}
 sets = {s[0] for s in data["ItemSets"]}
+# the tier sets, which the addon has by their English name: the first of the client's with it (one per role shares the name)
+tiers = {s["name"] for t in [*data["TierSets"], data["RaidTier"]] for c in t.values() if isinstance(c, list) for s in c if isinstance(s, dict)}
+ids = {r["Name_lang"]: int(r["ID"]) for r in reversed(table("ItemSet"))}
+races = {r["ClientFileString"]: r["ID"] for r in reversed(table("ChrRaces"))}
+asked = sorted({x for q in quests for x in q.get("notRaces", [])})
+slots = [r[0] for r in data["Reals"]["rewards"] if r[0].startswith("INVTYPE_")]  # what the Undermine Reals buy
+# Core/QuestStatus.lua PROFESSIONS
+LINES = {"MINING": 186, "BLACKSMITHING": 164, "LEATHERWORKING": 165, "TAILORING": 197, "ALCHEMY": 171, "ENGINEERING": 202, "ENCHANTING": 333, "SKINNING": 393, "HERBALISM": 182, "COOKING": 185}
 
 
 def names(lang: str) -> dict:
     t = {k: {int(r["ID"]): r["Name_lang"] for r in table(k, LOCALES[lang])} for k in ("Faction", "UiMap", "ItemSet")}
+    # the lowercase name is the race's alone: the Skyborne's other one adds their order, one per faction
+    race = {r["ID"]: r["Name_lowercase_lang"] for r in table("ChrRaces", LOCALES[lang])}
+    line = {int(r["ID"]): r["DisplayName_lang"] for r in table("SkillLine", LOCALES[lang])}
     texts = {r["BaseTag"]: r["TagText_lang"] for r in table("GlobalStrings", LOCALES[lang])}
     return {
         "standing": {n: texts[f"FACTION_STANDING_LABEL{n}"] for n in range(4, 9)},
-        "word": {k: texts[k.upper()] for k in ("honor", "rank")},
+        "word": {k: texts[tag] for k, tag in {"honor": "HONOR", "rank": "RANK", "races": "ITEM_RACES_ALLOWED", "rep": "ITEM_REQ_REPUTATION", "skill": "ITEM_MIN_SKILL"}.items()} | {k: texts[k] for k in slots},
+        "race": {r: race[races[r]][:1].upper() + race[races[r]][1:] for r in asked},
+        "profession": {k: line[n] for k, n in LINES.items()},
+        "tier": {n: t["ItemSet"][ids[n]] for n in sorted(tiers) if t["ItemSet"].get(ids.get(n))},
         "faction": {i: t["Faction"][i] for i in sorted(factions) if t["Faction"].get(i)},
         "map": dict(sorted((i, n) for i, n in t["UiMap"].items() if n and i in shown)),
         "set": {i: t["ItemSet"][i] for i in sorted(sets) if t["ItemSet"].get(i)},

@@ -140,6 +140,11 @@
 .at-h:first-child {
 	margin-top: 0;
 }
+.at-h small {
+	margin-left: 0.3rem;
+	font: 600 0.95rem/1 var(--sl-font);
+	color: var(--muted);
+}
 h3.at-h {
 	font-size: 1.25rem;
 }
@@ -500,7 +505,10 @@ a.card:is(:hover, :focus-visible) {
 	font-weight: 700;
 	color: var(--gold);
 }
-/* an event: the calendar's icon, too small to fill a card */
+/* an event: the calendar's icon, too small to fill a card; long names and two dates need the width of three to a row */
+#events .cards {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+}
 .card.plain {
 	display: grid;
 	grid-template-columns: 4.5rem minmax(0, 1fr);
@@ -522,8 +530,17 @@ a.card:is(:hover, :focus-visible) {
 	border-radius: 8px;
 	box-shadow: var(--frame);
 }
+/* German names are longer than their card */
+.card.plain .name,
+.reals a {
+	overflow-wrap: anywhere;
+	hyphens: auto;
+}
 .card.plain .name {
 	align-self: end;
+}
+.card.plain .info {
+	flex-direction: column;
 }
 .card .new {
 	position: absolute;
@@ -704,6 +721,142 @@ a.card:is(:hover, :focus-visible) {
 		width: 14rem;
 		height: 14rem;
 	}
+}
+
+.boss-group {
+	padding: 0.7rem 0 0.1rem 0.2rem;
+	font: 400 1.1rem/1.2 var(--display);
+	color: var(--gold);
+}
+.boss-group:first-child {
+	padding-top: 0;
+}
+@media (max-width: 60rem) {
+	/* no room for titles in the row to swipe: each boss says there if it is rare */
+	.boss-group {
+		display: none;
+	}
+}
+.summon {
+	margin-top: 1rem;
+	padding: 0.9rem 1.1rem 1rem;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: 10px;
+}
+.summon h4 {
+	margin: 0;
+	font: 400 1.25rem/1.2 var(--display);
+	color: #fff;
+}
+.summon p {
+	max-width: 68ch;
+	margin: 0.4rem 0 0;
+}
+.summon .pieces {
+	margin-top: 0.7rem;
+}
+
+/* a dungeon's overview: its bosses' faces and what to do, step by step */
+ul.faces {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+	gap: 0.9rem 0.6rem;
+	margin-bottom: 1.5rem;
+}
+.faces a {
+	display: grid;
+	gap: 0.45rem;
+	justify-items: center;
+	font-size: 0.85rem;
+	line-height: 1.25;
+	color: #d6d4e4;
+	text-align: center;
+	text-wrap: balance;
+}
+.faces a:hover {
+	color: #fff;
+}
+.faces .face {
+	width: 4rem;
+	height: 4rem;
+}
+.faces .face.rare {
+	box-shadow: 0 0 0 1px #000, 0 0 0 3px #b9bfd3;
+}
+.route {
+	display: grid;
+	gap: 0.5rem;
+}
+.route > li {
+	display: grid;
+	grid-template-columns: 2.5rem minmax(0, 1fr);
+	column-gap: 0.9rem;
+	align-items: center;
+	min-height: 4rem;
+	padding: 0.6rem 0.9rem;
+	background: #16131f;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+}
+.route img {
+	grid-row: span 2;
+	justify-self: center;
+	border-radius: 7px;
+}
+.route > li > :is(a, strong) {
+	font-weight: 700;
+	color: #fff;
+}
+.route > li > a:hover {
+	color: var(--gold);
+}
+.route > li > span {
+	grid-column: 2;
+	font-size: 0.92rem;
+	color: var(--muted);
+}
+p.reals-here {
+	margin: 1rem 0 0;
+}
+.reals-here img {
+	vertical-align: -0.4em;
+	border-radius: 5px;
+}
+.reals-here a,
+.reals a {
+	color: var(--gold);
+}
+/* the Undermine Reals of each dungeon */
+ul.reals {
+	display: grid;
+	gap: 0.4rem;
+	margin-top: 1rem;
+}
+.reals > li {
+	display: grid;
+	grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+	column-gap: 0.9rem;
+	align-items: center;
+	padding: 0.6rem 0.9rem;
+	background: #16131f;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+}
+.reals img {
+	grid-row: span 2;
+	border-radius: 7px;
+}
+.reals a {
+	font-weight: 700;
+}
+.reals b {
+	color: var(--gold);
+}
+.reals small {
+	grid-column: 2 / -1;
+	line-height: 1.35;
+	color: var(--muted);
 }
 
 /* items in a list: the icon in its quality's colour, the name, what it is, the chance */
@@ -914,6 +1067,9 @@ a:is(.at-row, .reward):hover {
 	border: 1px solid var(--line);
 	border-radius: 14px;
 }
+.sheet > :first-child {
+	margin-top: 0 !important;
+}
 .sheet > h2 {
 	margin: 0;
 	font: 400 var(--sl-text-h2)/1.15 var(--display);
@@ -938,33 +1094,97 @@ a:is(.at-row, .reward):hover {
 	max-width: 68ch;
 	color: #dad8e8;
 }
-.sheet :is(.task, .where) p {
+.sheet .task {
+	margin-block: 1rem;
+}
+.sheet .task p {
 	margin: 0.25rem 0;
+}
+/* what it takes to get it, and its step in the chain */
+.sheet .saga {
+	margin: 0.6rem 0 0;
+}
+.sheet .asks {
+	display: grid;
+	gap: 0.3rem;
+	margin-top: 0.9rem;
+	padding-left: 0.9rem;
+	color: #d6d4e4;
+	border-left: 2px solid rgb(196 127 243 / 0.45);
+}
+:is(.asks, .saga, .person) a {
+	color: var(--gold);
+}
+:is(.asks, .saga, .person) a:hover {
+	color: #fff;
 }
 .sheet > p:not(.facts) {
 	max-width: 68ch;
 	margin: 0.75rem 0;
 }
-.where {
+/* who gives it, takes it or sells it */
+.people {
 	display: grid;
-	gap: 0.15rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+	gap: 0.5rem;
+	margin-top: 1rem;
 }
-.where .copy {
-	margin-left: 0.35rem;
+.person {
+	display: grid;
+	grid-template-columns: 3rem minmax(0, 1fr) auto;
+	gap: 0.9rem;
+	align-items: center;
+	padding: 0.7rem 0.8rem;
+	background: #16131f;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+}
+.person > img {
+	border-radius: 8px;
+	box-shadow: var(--frame);
+}
+.person > img.face,
+.faces .face {
+	object-fit: cover;
+	background: radial-gradient(#3b3350, #0d0b14);
+	border-radius: 50%;
+	box-shadow: var(--frame);
+}
+.person :is(small, strong, div > span) {
+	display: block;
+	line-height: 1.35;
+}
+.person small {
+	font-size: 0.82rem;
+	color: var(--muted);
+}
+.person strong {
+	color: #fff;
+}
+.person div > span {
+	font-size: 0.88rem;
+	color: var(--muted);
+}
+.person b {
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
 }
 .chain-links {
 	display: grid;
 	gap: 1px;
 }
-.chain-links :is(a, span) {
+.chain-links .step {
 	display: flex;
 	gap: 0.5rem;
+	align-items: center;
 	min-height: 2.1rem;
 	padding: 0.25rem 0.7rem;
 	color: #d6d4e4;
 	border-radius: 7px;
 }
 .chain-links b {
+	flex: none;
 	min-width: 1.6rem;
 	font-weight: 500;
 	color: var(--muted);
@@ -974,14 +1194,25 @@ a:is(.at-row, .reward):hover {
 	color: #fff;
 	background: rgb(196 127 243 / 0.12);
 }
-.chain-links span {
+.chain-links span.step {
 	font-weight: 700;
 	color: #fff;
 	background: rgb(196 127 243 / 0.16);
 }
+.chain-links em {
+	font-size: 0.82rem;
+	font-style: normal;
+	font-weight: 500;
+	color: var(--muted);
+}
+.chain-links .fac {
+	flex: none;
+	margin-left: auto;
+}
 .btns {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: center;
 	gap: 0.5rem;
 	margin-top: 1.1rem;
 }
@@ -990,8 +1221,21 @@ a:is(.at-row, .reward):hover {
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
 	gap: 0.4rem 0.6rem;
 }
-.rewards + .dim {
-	margin-top: 1rem;
+.rewards > li:has(> .from) {
+	display: grid;
+	align-content: start;
+}
+.rewards .from {
+	padding: 0.25rem 0.5rem 0.4rem 3.75rem;
+	font-size: 0.85rem;
+	line-height: 1.35;
+	color: var(--muted);
+}
+.rewards .from a {
+	color: var(--gold);
+}
+.rewards .from a:hover {
+	color: #fff;
 }
 .warn {
 	padding: 0.75rem 1rem;

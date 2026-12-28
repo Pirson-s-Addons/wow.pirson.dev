@@ -1,8 +1,8 @@
 ---
 // An item: its game tooltip as the game draws it, and beside it where it drops (boss, dungeon, chance) and the quests that give
 // it or need it.
-import { T, type Lang } from '../../lib/atlas/i18n';
-import { addon, isBoss, itemName, itemDrops, itemRewards, itemNeeded, dungeonName, raidName, href, name, L, factionName, itemReps, itemSets, setName, standing } from '../../lib/atlas/data';
+import { T, wow, type Lang } from '../../lib/atlas/i18n';
+import { addon, bossName, itemName, itemDrops, itemProvided, itemReals, itemRewards, itemNeeded, href, L, factionName, itemReps, itemSets, setName, sourceHref, sourceName, standing } from '../../lib/atlas/data';
 import { icon, itemIcon, itemType, quality, tooltipHtml, portrait, ways } from '../../lib/atlas/view';
 import Fill from './Fill.astro';
 import QuestRow from './QuestRow.astro';
@@ -16,7 +16,7 @@ const { lang, id } = Astro.props;
 const drops = itemDrops.get(id) ?? [];
 const rewards = [...new Set(itemRewards.get(id) ?? [])].filter((q) => addon.Quests[q]);
 const needed = [...new Set(itemNeeded.get(id) ?? [])].filter((q) => addon.Quests[q]);
-const bossName = (b: (typeof drops)[number]['boss']) => (b.kind === 'trash' ? L(lang, 'TRASH') : b.npcID ? name(lang, `npc:${b.npcID}`, b.name) : b.name);
+const reals = itemReals.get(id);
 const reps = itemReps.get(id) ?? [];
 const sets = itemSets.get(id) ?? [];
 const kept = addon.Collectibles.find((c) => c.id === id);
@@ -39,12 +39,13 @@ const html = tooltipHtml(lang, id);
 	</div>
 	<div>
 		{
-			(reps.length > 0 || sets.length > 0 || kept || legend) && (
+			(reps.length > 0 || sets.length > 0 || kept || legend || reals) && (
 				<div class="panel-box panel-pad links">
 					{reps.map(({ r, standing: s }) => <p><a href={href(lang, { kind: 'reputation', r })}>{factionName(lang, r)}</a>: {standing(lang, s)}</p>)}
 					{kept && ways(lang, kept).map((w) => <p><Fill text={w.text} args={w.args} /></p>)}
 					{kept && <p><a href={href(lang, { kind: 'collection' })}>{L(lang, 'TAB_COLLECT')}</a></p>}
 					{sets.map((s) => <p><a href={`${href(lang, { kind: 'tiers' })}#set-${s[0]}`}>{setName(lang, s)}</a></p>)}
+					{reals && <p><a href={`${href(lang, { kind: 'collection' })}#reals`}>{L(lang, 'TAB_REALS')}</a>: {wow(L(lang, 'PVP_COST'), reals)}</p>}
 					{legend && <p><a href={`${href(lang, { kind: 'tiers' })}#legend`}>{L(lang, 'LEGEND_HOWTO')}</a></p>}
 				</div>
 			)
@@ -55,24 +56,15 @@ const html = tooltipHtml(lang, id);
 					<h2 class="panel-title">{T[lang].droppedBy}</h2>
 					<div class="panel-pad">
 						<ul class="boss-list">
-							{drops.map((s) => {
-								const where = s.dungeon ? { kind: 'dungeon' as const, d: s.dungeon } : { kind: 'raid' as const, r: s.raid! };
-								// straight to that boss: its panel in the Bosses tab (#boss-N)
-								const list = (s.dungeon ? addon.Bosses[s.dungeon.key] : s.raid!.bosses) ?? [];
-								const n = list.indexOf(s.boss) + 1;
-								return (
-									<li>
-										<a class="boss-row" href={isBoss(s.boss) ? href(lang, s.dungeon ? { kind: 'boss', d: s.dungeon, b: s.boss } : { kind: 'boss', r: s.raid!, b: s.boss }) : href(lang, where) + (n ? `#boss-${n}` : '')}>
-											<img class="face" src={portrait(s.boss as { name: string; display?: number; kind?: string })} alt="" width="48" height="48" loading="lazy" />
-											<span class="label">{bossName(s.boss)}</span>
-											<span class="meta">
-												{s.dungeon ? dungeonName(lang, s.dungeon) : raidName(lang, s.raid!)}
-												{s.chance ? `, ${s.chance}%` : ''}
-											</span>
-										</a>
-									</li>
-								);
-							})}
+							{drops.map((s) => (
+								<li>
+									<a class="boss-row" href={sourceHref(lang, s)}>
+										<img class="face" src={portrait(s.boss)} alt="" width="48" height="48" loading="lazy" />
+										<span class="label">{bossName(lang, s.boss)}</span>
+										<span class="meta">{sourceName(lang, s)}{s.chance ? `, ${s.chance}%` : ''}</span>
+									</a>
+								</li>
+							))}
 						</ul>
 					</div>
 				</div>
@@ -83,6 +75,7 @@ const html = tooltipHtml(lang, id);
 				[
 					[T[lang].rewardOf, rewards],
 					[T[lang].neededFor, needed],
+					[L(lang, 'PROVIDED'), itemProvided.get(id) ?? []],
 				] as const
 			).map(([title, list]) =>
 				list.length ? (

@@ -1,15 +1,15 @@
 ---
 // A boss's own page (for search engines and links): name, level and home, the model on its stage, the loot.
-import { wow, type Lang } from '../../lib/atlas/i18n';
-import { addon, isBoss, bossLevel, bossName, dungeonName, raidName, href, L, type Boss, type Dungeon, type Raid } from '../../lib/atlas/data';
-import { art, levelWord, portrait } from '../../lib/atlas/view';
+import { type Lang } from '../../lib/atlas/i18n';
+import { addon, isBoss, bossName, dungeonName, raidName, href, type Boss, type Dungeon, type Raid } from '../../lib/atlas/data';
+import { art, bossInfo, portrait } from '../../lib/atlas/view';
 import BossTabs from './BossTabs.astro';
 import PrevNext from './PrevNext.astro';
 import PageHead from '../PageHead.astro';
 
 interface Props {
 	lang: Lang;
-	b: Boss & { display?: number };
+	b: Boss;
 	d?: Dungeon;
 	r?: Raid;
 }
@@ -24,9 +24,7 @@ const link = (x?: Boss) => x && { name: bossName(lang, x), href: href(lang, d ? 
 
 <PageHead lang={lang} title={n} icon={portrait(b)}>
 	<p slot="meta" class="facts">
-		{b.level && <span>{levelWord(lang)} <b>{bossLevel(b)}</b></span>}
-		{b.kind === 'rare' && <span>{L(lang, 'RARE')}</span>}
-		{b.loot?.length ? <span>{wow(L(lang, 'ITEMS'), b.loot.length)}</span> : null}
+		{bossInfo(lang, b) && <span>{bossInfo(lang, b)}</span>}
 		<span><a href={href(lang, home)}>{homeName}</a></span>
 	</p>
 </PageHead>

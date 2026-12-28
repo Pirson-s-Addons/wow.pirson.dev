@@ -194,7 +194,7 @@ header.header {
 @media (max-width: 46rem) {
 	.icon-bar {
 		display: grid;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }
 h1,
@@ -1421,6 +1421,7 @@ html:has(.ah-get) .sl-markdown-content img {
 .ah-viewer {
 	max-width: min(92vw, 110rem);
 	max-height: 92vh;
+	margin: auto;
 	padding: 0;
 	color: var(--text);
 	background: none;

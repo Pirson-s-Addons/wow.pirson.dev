@@ -4,24 +4,35 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LANGS, LANG, T, className, CLASS_KEYS, slug, type Lang, type Section } from './i18n';
-import { AREA } from './area.mjs';
+import { AREA, PRIZE_TICKET } from './area.mjs';
 
 const DIR = join(process.cwd(), 'src/data/atlas');
 const read = (f: string) => JSON.parse(readFileSync(join(DIR, f), 'utf8'));
 
 type Tip = { n: string | null; q?: number; i?: string; t?: string; z?: number | null; src?: string } | null;
 type Loot = [number, number?] | { 1: number; 2?: number; quest?: boolean; probable?: boolean; mobs?: string; all?: boolean; from?: unknown };
-export type Boss = { name: string; npcID?: number; members?: { name: string; npcID: number }[]; level?: number; kind?: string; loot?: Loot[]; faction?: string; optional?: boolean; display?: number };
-export type Quest = {
-	level?: number; minLevel?: number; faction?: string; classes?: string[]; chain?: number[] | true; after?: number[];
-	rewards?: number[]; choice?: number[]; counts?: Record<string, number>; need?: [number, number][]; xp?: number; money?: number;
-	starts?: string[]; ends?: string[]; name?: string; event?: string; repeatable?: boolean; unavailable?: boolean; breadcrumb?: boolean;
+export type Boss = {
+	name: string; npcID?: number; members?: { name: string; npcID: number }[]; level?: number; kind?: string; loot?: Loot[]; faction?: 'Alliance' | 'Horde'; display?: number;
+	optional?: boolean; summon?: { text: string; items?: number[] };
 };
-type Place = { name: string; npcID?: number; mapID?: number; x?: number; y?: number; inside?: boolean };
+// each field is explained at the top of the addon's Data/Quests.lua
+export type Quest = {
+	name: string; level?: number; minLevel?: number; faction?: string; classes?: string[]; notRaces?: string[]; profession?: string; skill?: number;
+	rep?: [faction: number, from: number | false, below?: number]; event?: string; breadcrumb?: boolean; repeatable?: boolean;
+	needs?: (number | number[])[]; with?: number; alt?: number[];
+	need?: [number, number][]; cost?: number; provided?: number[];
+	choice?: number[]; rewards?: number[]; counts?: Record<string, number>; rewardSpell?: number; currency?: [id: number, count: number]; prize?: number;
+	xp?: number; money?: number; repGain?: [faction: number, gain: number]; warn?: string; warnArgs?: (string | number)[]; starts?: string[]; ends?: string[];
+	chain?: number[]; // ours: the first of the addon's chains that has it
+};
+type Place = {
+	name?: string; npcID?: number; objectID?: number; itemID?: number; from?: string; faction?: 'Alliance' | 'Horde';
+	mapID?: number; x?: number; y?: number; under?: boolean; inside?: boolean; dungeon?: string;
+};
 export type Raid = {
 	key: string; name: string; size: number; isForever?: boolean; unlock?: string; season?: string; instanceID: number;
-	names?: Record<string, string>; bosses?: Boss[]; lootSource?: string; entrance?: { mapID: number; x: number; y: number };
-	attunement?: { item: number; Alliance?: number[]; Horde?: number[] };
+	names?: Record<string, string>; bosses?: Boss[]; entrance?: { mapID: number; x: number; y: number };
+	attunement?: { item: number; warning: string; Alliance?: number[]; Horde?: number[] };
 	quests?: number[];
 	gate?: { faction: number; standing: number; friendly: number; bosses: number[]; shards: number[]; statuette: number; quest: number; brooch: number; broochQuest: number };
 };
@@ -29,10 +40,11 @@ export type GameEvent = {
 	key: string; names: Record<string, string>; quests: number[]; item?: number; hours?: number; monthly?: boolean;
 	yearly?: [number, number, number]; dates?: [string, string][];
 };
-type Vendor = { name: string; mapID: number; x: number; y: number };
-type TierSet = { key: string; pieceQuest?: number[]; quests?: number[]; questNames?: string[] } & Record<string, { name: string; [piece: number]: number }>;
-type Role = 'TANK' | 'HEALER' | 'MELEE' | 'CASTER';
-type RaidTier = { key: string; tokens: number[][]; group: Record<string, number>; quests?: Record<string, number> } & Record<string, { name: string; role?: Role; [piece: number]: number }[]>;
+type Vendor = { name: string; mapID: number; x: number; y: number; npcID?: number };
+// a class has one set per role: { CLASS = { { name, role, piece1, piece2, … }, … } }
+type ClassSet = { name: string; role?: 'TANK' | 'HEALER' | 'MELEE' | 'CASTER'; [piece: number]: number };
+type TierSet = { key: string; tier: string; pieceQuest?: number[]; quests?: Record<'Alliance' | 'Horde', Record<string, number[]>> };
+type RaidTier = { key: string; tokens: number[][]; group: Record<string, number> };
 export type Reputation = {
 	id: number; name: string; group: string; zone?: string; mapID?: number; side?: 'Alliance' | 'Horde'; rewards?: number; raid?: string; dungeon?: string; icons?: string[]; pvp?: boolean;
 	vendor?: Vendor; items?: Record<string, number[]>; quests?: [id: number, gain: number, level: number, side?: string | false, repeats?: boolean][];
@@ -60,6 +72,7 @@ export const addon = read('addon.json') as {
 	version: string;
 	Dungeons: Dungeon[];
 	Quests: Record<string, Quest>;
+	Chains: number[][];
 	Bosses: Record<string, Boss[]>;
 	Places: Record<string, Place>;
 	Maps: Record<string, { id: number | string; pins?: [number, number, number][] }[]>;
@@ -75,35 +88,16 @@ export const addon = read('addon.json') as {
 	MapMarks: Record<string, unknown>;
 	MapQuests: Record<string, (([x: number, y: number, name: string, ...quests: ([id: number, ...what: string[]] | Record<string, unknown>)[]][]) | Record<string, never>)[]>;
 	Upcoming: { season: string; dungeons: number; raids: (number | 'revamp' | 'new')[] }[];
+	ItemPlaces: Record<string, { mapID: number; x: number; y: number }>;
+	NpcDisplays: Record<string, number>;
+	BossEncounters: Record<string, string | string[]>;
+	QuestShare: Record<string, boolean>;
+	Reals: { item: number; vendor: Required<Vendor> & { display: number }; rewards: [title: string, cost: number, ...items: [id: number, classes?: string][]][]; none: Record<string, Record<string, boolean>>; worth: Record<string, number> };
 };
-// Every quest carries its whole chain, so its steps are numbered alike in all of them (Core/Core.lua IndexData):
-// some bring only a piece of it. When several fit, the quest is on a branch and keeps its own; the ones that end
-// in a repeatable do not count: that is an errand for later, not the end of the chain.
-{
-	const whole = new Map<string, number[]>();
-	const through = new Map<number, Map<string, number[]>>();
-	for (const [id, q] of Object.entries(addon.Quests)) {
-		if (!Array.isArray(q.chain)) continue;
-		const first = addon.Quests[q.chain[0]]?.chain;
-		const before = Array.isArray(first) && first.includes(q.chain[0]) ? first.slice(0, first.indexOf(q.chain[0])) : [];
-		const chain = [...before, ...q.chain];
-		whole.set(id, chain);
-		if (addon.Quests[chain.at(-1)!]?.repeatable) continue;
-		for (const step of chain) through.set(step, (through.get(step) ?? new Map()).set(chain.join(), chain));
-	}
-	for (const [id, chain] of whole) {
-		const longer = [...(through.get(chain[0])?.values() ?? [])].filter((other) => {
-			let n = 0;
-			for (const step of other) if (step === chain[n]) n++;
-			return n === chain.length && other.length > n;
-		});
-		const most = Math.max(0, ...longer.map((c) => c.length));
-		const best = longer.filter((c) => c.length === most);
-		addon.Quests[id].chain = best.length === 1 ? best[0] : chain;
-	}
-}
+// A quest in several chains (their branches, one per faction or class) shows the first (Core/QuestStatus.lua IndexChains)
+for (const chain of addon.Chains) for (const id of chain) addon.Quests[id].chain ??= chain;
 export const texts = read('locales.json') as Record<Lang, Record<string, string>>;
-const gameNames = read('gamenames.json') as Record<Lang, Record<'faction' | 'map' | 'set' | 'standing' | 'word', Record<string, string>>>;
+const gameNames = read('gamenames.json') as Record<Lang, Record<'faction' | 'map' | 'set' | 'tier' | 'race' | 'profession' | 'standing' | 'word', Record<string, string>>>;
 const tips = Object.fromEntries(LANGS.map((l) => [l, read(`wowhead/${l}.json`)])) as Record<Lang, Record<string, Tip>>;
 
 // a text of the addon in this language, English if it lacks it
@@ -123,16 +117,15 @@ export const zoneName = (lang: Lang, key: string) => {
 };
 
 // names of the game's own tables (scripts/atlas/gamenames.py)
-export const factionName = (lang: Lang, r: Reputation) => gameNames[lang].faction[r.id] ?? r.name;
+export const factionName = (lang: Lang, r: { id: number; name?: string }) => gameNames[lang].faction[r.id] ?? r.name ?? '';
 export const mapName = (lang: Lang, id: number) => gameNames[lang].map[id] ?? gameNames.en.map[id] ?? '';
 export const setName = (lang: Lang, s: ItemSet) => gameNames[lang].set[s[0]] ?? s[1];
 // a tier set by its English name, as the addon has them
-export const tierName = (lang: Lang, n: string) => {
-	const s = addon.ItemSets.find((x) => x[1] === n);
-	return s ? setName(lang, s) : n;
-};
+export const tierName = (lang: Lang, n: string) => gameNames[lang].tier[n] ?? n;
+export const raceName = (lang: Lang, r: string) => gameNames[lang].race[r];
+export const professionName = (lang: Lang, p: string) => gameNames[lang].profession[p] ?? p;
 export const standing = (lang: Lang, n: number | string) => gameNames[lang].standing[n] ?? '';
-export const gameWord = (lang: Lang, k: 'honor' | 'rank') => gameNames[lang].word[k];
+export const gameWord = (lang: Lang, k: string) => gameNames[lang].word[k];
 const mapIds = new Map(Object.entries(gameNames.en.map).map(([id, n]) => [n, +id]));
 export const repZone = (lang: Lang, r: Reputation) => {
 	const id = r.mapID ?? mapIds.get(r.zone ?? '');
@@ -153,39 +146,48 @@ export const raidName = (lang: Lang, r: Raid) =>
 export const eventName = (lang: Lang, e: GameEvent) => e.names[ADDON_CODE[lang]] ?? e.names.enUS ?? e.key;
 export const eventQuests = (e: GameEvent) => e.quests.filter((id) => addon.Quests[id]);
 
-// --- chains: one page per last step (the longest list that ends there; faction or class branches that
-// end in the same quest share it), named after that step ---
+// --- chains: one page per last step (the longest chain that ends there; the branches of each faction or class that end
+// in the same quest share it), named after that step ---
 export const chains = (() => {
 	const byEnd = new Map<number, number[]>();
-	for (const q of Object.values(addon.Quests)) {
-		const c = q.chain;
-		if (Array.isArray(c) && c.length > 1 && c.length > (byEnd.get(c.at(-1)!)?.length ?? 0)) byEnd.set(c.at(-1)!, c);
-	}
+	for (const c of addon.Chains) if (c.length > (byEnd.get(c.at(-1)!)?.length ?? 1)) byEnd.set(c.at(-1)!, c);
 	// a chain that ends in a step of a longer one is part of it
 	const all = [...byEnd.values()];
 	return all.filter((c) => !all.some((o) => o.length > c.length && o.includes(c.at(-1)!)));
 })();
-// the quest's own chain list when it has one, else the longest chain page it is in
 export const chainOf = (id: number) => {
-	const own = addon.Quests[id]?.chain;
-	const page = chains.filter((c) => c.includes(id)).sort((a, b) => b.length - a.length)[0];
-	return Array.isArray(own) && own.length > 1 ? own : page;
+	const c = addon.Quests[id]?.chain;
+	return c && c.length > 1 ? c : undefined;
 };
 // the last step of the chain page that holds these steps: their own, or the longer chain they are part of
 const chainEnd = (steps: number[]) => {
 	const end = steps.at(-1)!;
 	return (chains.find((c) => c.at(-1) === end) ?? chains.find((c) => c.includes(end)) ?? steps).at(-1)!;
 };
+// The steps' numbers (Core/QuestStatus.lua NumberSteps): the optional ones that only lead to the next have none, and
+// the ones that count as each other share theirs. With a single step left there is nothing to number.
+export function numberSteps(steps: number[]) {
+	const number = new Map<number, number>();
+	let total = 0;
+	for (const id of steps) {
+		const q = addon.Quests[id];
+		if (q.breadcrumb) continue;
+		number.set(id, q.alt?.map((other) => number.get(other)).find(Boolean) ?? ++total);
+	}
+	return { number: total > 1 ? number : new Map<number, number>(), total };
+}
 
 // --- where each quest and item appears ---
 export const dungeonOfQuest = new Map<number, Dungeon[]>();
 for (const d of addon.Dungeons) for (const id of d.quests) dungeonOfQuest.set(id, [...(dungeonOfQuest.get(id) ?? []), d]);
+export const raidOfQuest = (id: number) => addon.Raids.find((r) => r.quests?.includes(id));
 
 // where an item drops: a boss of a dungeon or of a raid
 export type Source = { dungeon?: Dungeon; raid?: Raid; boss: Boss; chance?: number; quest?: boolean };
 export const itemDrops = new Map<number, Source[]>();
 export const itemRewards = new Map<number, number[]>();
 export const itemNeeded = new Map<number, number[]>();
+export const itemProvided = new Map<number, number[]>();
 export const lootId = (e: Loot) => (Array.isArray(e) ? e[0] : e[1]);
 export const lootChance = (e: Loot) => (Array.isArray(e) ? e[1] : e[2]);
 const push = <K, V>(m: Map<K, V[]>, k: K, v: V) => m.set(k, [...(m.get(k) ?? []), v]);
@@ -200,27 +202,36 @@ for (const raid of addon.Raids) {
 	}
 }
 for (const [id, q] of Object.entries(addon.Quests)) {
-	for (const i of [...(q.rewards ?? []), ...(q.choice ?? [])]) push(itemRewards, i, +id);
+	for (const i of [...(q.rewards ?? []), ...(q.choice ?? []), ...(q.currency ? [PRIZE_TICKET] : [])]) push(itemRewards, i, +id);
 	for (const [i] of q.need ?? []) push(itemNeeded, i, +id);
+	for (const i of q.provided ?? []) push(itemProvided, i, +id);
 }
 
-// the other ways to an item: a reputation's quartermaster, a set it belongs to, the collection
+// who drops an item, a boss before the trash (UI/Items.lua BossDrop)
+export const itemSource = (id: number) => {
+	const all = itemDrops.get(id) ?? [];
+	return all.find((s) => s.boss.kind !== 'trash') ?? all[0];
+};
+
+// the other ways to an item: a reputation's quartermaster, a set it belongs to, the collection, the Undermine Reals
 export const itemReps = new Map<number, { r: Reputation; standing: string }[]>();
 for (const r of addon.Reputations) for (const [n, ids] of Object.entries(r.items ?? {})) for (const id of ids) push(itemReps, id, { r, standing: n });
 export const itemSets = new Map<number, ItemSet[]>();
 for (const s of addon.ItemSets) for (const id of s.slice(2) as number[]) push(itemSets, id, s);
+export const itemReals = new Map(addon.Reals.rewards.flatMap(([, cost, ...items]) => items.map(([id]) => [id, cost] as const)));
 export const questReps = new Map<number, { r: Reputation; gain: number }[]>();
 for (const r of addon.Reputations) for (const [id, gain] of r.quests ?? []) push(questReps, id, { r, gain });
 
-// the quests of one class alone (a set's quests are for several), chain by chain from the lowest level
+// the quests of one class alone (a set's quests are for several), chain by chain from the lowest level; the optional
+// ones at the front of a chain go first (UI/ClassQuests.lua)
 export const classQuests = Object.fromEntries(
 	CLASS_KEYS.map((cls) => {
 		const key = (id: number) => {
-			const c = addon.Quests[id].chain;
-			const chain = Array.isArray(c) ? c : [id];
-			return [Math.min(...chain.map((s) => addon.Quests[s]?.minLevel ?? 99)), chain.at(-1)!, chain.indexOf(id) - chain.length, id];
+			const chain = addon.Quests[id].chain ?? [id];
+			const at = chain.indexOf(id);
+			return [Math.min(...chain.map((s) => addon.Quests[s].minLevel ?? 99)), chain.at(-1)!, chain.slice(0, at + 1).every((s) => addon.Quests[s].breadcrumb) ? -99 : at - chain.length, id];
 		};
-		const ids = Object.keys(addon.Quests).map(Number).filter((id) => addon.Quests[id].classes?.length === 1 && addon.Quests[id].classes![0] === cls && !addon.Quests[id].unavailable);
+		const ids = Object.keys(addon.Quests).map(Number).filter((id) => addon.Quests[id].classes?.length === 1 && addon.Quests[id].classes![0] === cls);
 		return [cls, ids.map((id) => [id, key(id)] as const).sort(([, a], [, b]) => a.map((v, i) => v - b[i]).find(Boolean) ?? 0).map(([id]) => id)];
 	}),
 ) as Record<string, number[]>;
@@ -232,6 +243,17 @@ export const bossLevel = (b: Boss) => b.level && String(b.level).replace(',', '-
 // its opening day has come (at build time; the site is rebuilt every day)
 export const isOpen = (r: Raid) => !!r.unlock && Date.parse(r.unlock) <= Date.now();
 export const isBoss = (b: Boss) => !b.kind || b.kind === 'rare';
+export const sourceName = (lang: Lang, s: Source) => (s.dungeon ? dungeonName(lang, s.dungeon) : raidName(lang, s.raid!));
+// where a source is told: the boss's own page, or its row in the dungeon's list when it has none (trash, chests)
+export const sourceHref = (lang: Lang, { dungeon: d, raid: r, boss: b }: Source) =>
+	isBoss(b) ? href(lang, d ? { kind: 'boss', d, b } : { kind: 'boss', r, b }) : `${href(lang, d ? { kind: 'dungeon', d } : { kind: 'raid', r: r! })}#boss-${((d ? addon.Bosses[d.key] : r!.bosses) ?? []).indexOf(b) + 1}`;
+// The bosses of a dungeon that give Undermine Reals and how many each (Core/RunLog.lua RealBosses): from level 52 on and
+// the Sunken Temple, the ones the game counts as an encounter, but for the addon's exceptions
+const encounters = new Set(Object.values(addon.BossEncounters).flat());
+export const realBosses = (d: Dungeon) =>
+	d.minLevel >= 52 || d.key === 'ST'
+		? (addon.Bosses[d.key] ?? []).filter((b) => !b.kind && encounters.has(b.name) && !addon.Reals.none[d.key]?.[b.name] && !b.members).map((b) => ({ b, n: addon.Reals.worth[b.name] ?? 1 }))
+		: [];
 export const bossPages = () => [
 	...addon.Dungeons.flatMap((d) => (addon.Bosses[d.key] ?? []).filter(isBoss).map((b) => ({ kind: 'boss', d, b }) as const)),
 	...addon.Raids.flatMap((r) => (r.bosses ?? []).filter(isBoss).map((b) => ({ kind: 'boss', r, b }) as const)),
@@ -307,18 +329,12 @@ export function url(lang: Lang, p: Page): string | null {
 // link to a page: the language's own, or the English one
 export const href = (lang: Lang, p: Page) => url(lang, p) ?? url('en', p)!;
 
-// tier set pieces: class -> [8 item ids], per set
-export const tierPieces = (set: TierSet) =>
+// a tier's sets, class by class: each with its role, if the class has more than one, and its pieces in order
+export const tierPieces = (set: TierSet | RaidTier) =>
 	Object.entries(set)
-		.filter(([k]) => /^[A-Z]+$/.test(k))
-		.map(([cls, p]) => ({ cls, name: (p as { name: string }).name, items: Array.from({ length: 8 }, (_, i) => (p as Record<number, number>)[i + 1]).filter(Boolean) }));
-const tierItems = addon.TierSets.flatMap((s) => tierPieces(s).flatMap((c) => c.items));
-// Tier 1: a class has one set per role, and each piece is traded for a corrupted token
-export const raidTier = Object.fromEntries(
-	Object.entries(addon.RaidTier)
-		.filter(([k]) => /^[A-Z]+$/.test(k) && k !== 'T1')
-		.map(([cls, sets]) => [cls, (sets as RaidTier[string]).map((s) => ({ name: s.name, role: s.role, items: [1, 2, 3, 4, 5, 6].map((i) => s[i]) }))]),
-);
+		.filter(([k]) => CLASS_KEYS.includes(k))
+		.flatMap(([cls, sets]) => (sets as unknown as ClassSet[]).map((s) => ({ cls, name: s.name, role: s.role, items: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => s[i]).filter(Boolean) })));
+const tierItems = [...addon.TierSets, addon.RaidTier].flatMap((s) => tierPieces(s).flatMap((c) => c.items));
 // the pieces of a battleground's reputation by standing: each row is one piece at several levels
 export const pvpRows = (side: Battleground['Alliance']) => (['5', '6', '7', '8'] as const).map((n) => [n, side[n] ?? []] as const).filter(([, rows]) => rows.length);
 const honor = addon.PvP.honor;
@@ -333,8 +349,8 @@ const pvpItems = [
 ];
 export const allItems = [
 	...new Set([
-		...itemDrops.keys(), ...itemRewards.keys(), ...itemNeeded.keys(), ...tierItems, ...itemReps.keys(), ...itemSets.keys(), ...pvpItems,
-		...Object.values(raidTier).flatMap((sets) => sets.flatMap((s) => s.items)), ...addon.RaidTier.tokens.flat(), ...addon.Collectibles.map((c) => c.id),
+		...itemDrops.keys(), ...itemRewards.keys(), ...itemNeeded.keys(), ...itemProvided.keys(), ...tierItems, ...itemReps.keys(), ...itemSets.keys(), ...pvpItems,
+		...itemReals.keys(), ...Object.values(addon.Bosses).flatMap((l) => l.flatMap((b) => b.summon?.items ?? [])), ...addon.RaidTier.tokens.flat(), ...addon.Collectibles.map((c) => c.id),
 		...addon.Legendaries.flatMap((l) => [l.id, ...l.steps.flatMap((s) => s.item ?? [])]),
 	]),
 ].filter((id) => tips.en[`item:${id}`]?.n);

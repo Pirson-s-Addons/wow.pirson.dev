@@ -6,15 +6,10 @@
 
 En otro PC: `git fetch`, `git switch feat/redesign`, `git pull` y `npm install`. Cómo arrancarla sin base de datos: al final, en «Entorno de pruebas local».
 
-A medias: **repaso de todas las vistas en Chrome**, para que la web entera parezca una sola y cada página diga qué es y qué se puede hacer en ella. El marco común está hecho (ver «Una sola web»). Falta, en este orden:
+El repaso de todas las vistas en Chrome está hecho (ver «Comprobado el 2026-12-28»). Quedan dos cosas de Pirson:
 
-1. **Mirar lo último que se cambió.** Se vio en móvil y falta a 820, 1130 y 1700 px:
-   - Fichas de `/es/eventos/` y de la portada del atlas, con el icono del calendario y su próxima fecha (`.card.plain`, en `atlas.css`).
-   - Fila de las nueve clases a partir de 737 px (`.icon-bar`, en `custom.css`). Por debajo es una rejilla de cinco.
-2. **Vistas sin repasar:** diálogo de sugerencias, páginas en inglés, atlas en alemán, ruso, coreano y chino, menú lateral abierto, y menús de redes, idioma y copiar. A 360, 390, 820, 1130, 1700 y 3440 px, sin desbordes y con la consola limpia.
-3. **Repetir la medida de márgenes.** A 1440 px, logotipo y migas empiezan en x = 123, el pie va de 123 a 1371 y el título mide 48 px. Excepciones a propósito: portada (62 px) y mapa (27 px).
-4. **Ilustraciones de los 9 eventos**, lo único sin arte grande en el juego (sus dibujos miden 91 × 91 px). Pirson pidió los textos para una IA de imágenes y él adjunta el resultado: están sin escribir. Encargo: el estilo de las pantallas de carga de Forever (tinta y aguada, un solo tono por evento), 2,5:1, 1600 × 640 px como mínimo, la esquina inferior izquierda oscura para el título y sin letras. Irían en `public/atlas/art/<CLAVE>.webp` (640 px) y `<CLAVE>-wide.webp` (1600 px), y hay que enseñárselas a `Cards.astro` y `EventPage.astro`, que ahora usan el icono.
-5. **Limpieza, con el sí de Pirson:** 118 piezas de `public/atlas/ui` (418 KB) eran del marco antiguo y no las usa nadie. En uso: `boss-*`, `icon-*`, `event-icon-*`, `quest-available`, `quest-active`, `status-repeat`, `crest-*`, `faction-*`, `lfg-raid` y `pet-lock`.
+1. **Ilustraciones de los 9 eventos**, lo único sin arte grande en el juego. Los textos para la IA de imágenes están en `docs/ILUSTRACIONES-EVENTOS.md`, con el tamaño, el nombre de cada archivo y dónde se enseñan. Falta que Pirson adjunte las imágenes.
+2. **Limpieza, con el sí de Pirson:** 118 piezas de `public/atlas/ui` (418 KB) eran del marco antiguo y no las usa nadie. En uso: `boss-*`, `icon-*`, `event-icon-*`, `quest-available`, `quest-active`, `status-repeat`, `crest-*`, `faction-*`, `lfg-raid` y `pet-lock`.
 
 Después, «Falta, en este orden».
 
@@ -64,22 +59,28 @@ Después, «Falta, en este orden».
 - Cada punto con coordenadas del atlas abre el mapa del mundo en ese sitio: `/tools/map/?go=<uiMapID>,x,y&as=<nombre>`.
 - El navegador adelanta la página cuando el puntero se para en su enlace (`speculationrules`, en `GoTo.astro`).
 
-### Atlas al día con Dungeon Quest Atlas 4.19 (10 idiomas)
+### Atlas al día con Dungeon Quest Atlas 5.01 (10 idiomas)
 | Vista | Fichero (`src/components/atlas/`) |
 | --- | --- |
 | Clases: misiones por cadenas y conjuntos de cada una | `Classes`, `ClassPage`, `ClassSets` |
-| Colección: 158 monturas, mascotas, juguetes y útiles, con filtros, cómo se consiguen y modelo 3D | `Collection` (las fuentes, `ways()` en `lib/atlas/view.ts`) |
+| Colección: 158 monturas, mascotas, juguetes y útiles, con filtros, cómo se consiguen y modelo 3D. Pestaña «Reales» (`#reals`): de qué mazmorras salen los reales de Minahonda y qué se compra con ellos | `Collection`, `Reals` (las fuentes, `ways()` en `lib/atlas/view.ts`) |
+| Mazmorra: resumen (caras de los jefes, mejor botín y cuatro pasos), misiones, jefes y botín, mapa y conjuntos. Enlaces directos: `#quests`, `#bosses`, `#boss-N` y `#loot` | `DungeonPage`, `BossTabs` |
 | JcJ: campos de batalla, conjuntos Premier, rangos | `Pvp` |
 | Una página por reputación (55) | `ReputationPage` |
-| Conjuntos: tier 0, 0.5 y 1, los demás conjuntos y el legendario | `Tiers`, `Legendary` |
+| Conjuntos: tier 0, 0.5 y 1 (uno por función en las clases que tienen varias), los demás conjuntos y el legendario | `Tiers`, `Legendary` |
 | Bandas: misiones, equipo y jefes tras la puerta; las anunciadas para 2027 | `RaidPage`, `Gate`, `Cards` |
 | Planos con entradas, escaleras, misiones, estatuas y objetos | `Floors` |
-| Misiones: avisos del addon («acéptala antes de…») y una fila por cadena | `QuestSheet`, `QuestList` |
+| Misiones, en el orden de la ventana del addon: paso de la cadena, requisitos (antes, raza, profesión, reputación), aviso, objetivo, objetos con su origen, coste, quién la da y la recoge con su cara, recompensa y cadena numerada. Listas en grupos: por recoger, dentro y repetibles | `QuestSheet`, `QuestFacts`, `Person`, `Reward`, `Steps`, `QuestList` |
+| Jefes invocados: cómo se hacen aparecer y con qué objetos | `BossTabs`, `BossPage` |
+| Tutoriales: los pasos de la visita guiada del addon | `Tutorials` |
 
 - **Ilustraciones:** cada mazmorra, banda y campo de batalla usa la pantalla de carga del juego, sin marco ni logotipo, en tres tamaños: ficha (640 px), cabecera (1600 px) e icono (96 px). Las saca `npm run atlas:art` y las sirve `art()`, en `lib/atlas/view.ts`. Las nuestras se han borrado (siguen en el historial de git); solo queda la del saco de dormir.
 - **Eventos:** ordenados por su próxima fecha (`eventWhen`, en `view.ts`).
 - **Fichas de objeto sin traducir:** unas 1.900 solo existen en inglés. `src/lib/atlas/phrases.ts` aprende las frases de las que sí están en los dos idiomas y traduce con ellas cerca del 90 % del texto. Los nombres de unos 830 objetos siguen en inglés: el juego los recibe del servidor y no hay fuente oficial.
-- **Modelos y retratos:** 447 modelos 3D: todos los jefes con modelo conocido y la colección. Los retratos son nuestros, sacados de esos modelos con la cámara de retrato del juego. Los 13 jefes que el addon trae sin `display` están en `DISPLAYS`, en `scripts/atlas/extract.mjs`.
+- **Las cadenas son las del addon** (`ns.Chains`, 301): la web ya no las reconstruye. `numberSteps`, en `data.ts`, las numera sin contar las misiones de paso ni las de la otra facción.
+- **Caras de PNJ:** las de Wowhead por su `display`; las cinco que no tiene (Sylvanas, Nathanos y tres más) son nuestras. Los que el addon trae sin `display` llevan el icono de saludo.
+- **Deathless Marrow y Primeval Elemental** (La Ciudad Sumergida) no llevan modelo: el suyo es casi todo partículas, que un `.glb` no guarda. Los quita `extract.mjs`.
+- **Modelos y retratos:** 457 modelos 3D: todos los jefes con modelo conocido y la colección. Los retratos son nuestros, sacados de esos modelos con la cámara de retrato del juego. Los 13 jefes que el addon trae sin `display` están en `DISPLAYS`, en `scripts/atlas/extract.mjs`.
 - **Wowhead solo se consulta desde Chrome**, nunca con scripts: `atlas:names` abre una página local que hace las peticiones.
 
 ### Herramientas con página
@@ -100,6 +101,7 @@ Después, «Falta, en este orden».
 | Comando | Qué genera |
 | --- | --- |
 | `npm run atlas:art` | `public/atlas/art/<id de la instancia>{,-wide,-icon}.webp`: 37 ilustraciones en tres tamaños. Las descarga de wago.tools (versión del cliente en `BUILD`, `scripts/atlas/wago.py`) |
+| `npm run atlas:maps` | `public/atlas/maps/<planta>.webp`: 77 plantas del addon. Ya salen derechas (el addon lo arregló en la 4.20), pero sus `.blp` están comprimidos: las 25 de mazmorras nuevas y bandas se quedan con la versión anterior, sacada de los `.tga`, que se ve algo mejor. Ejecutarlo solo si el addon cambia algún mapa |
 | `npm run world:maps` | `public/world/<uiMapID>.webp`: 53 mapas de zona de 1002 × 668 |
 | `npm run world:data` | `public/world/{kalimdor,eastern}.webp` y `src/data/world.json` (48 zonas con contorno y nivel, 38 entradas) |
 | `npm run world:gather` | `public/world/nodes/<uiMapID>.json` (20.836 puntos), `src/data/gather.json` (50 zonas, 82 nodos, 97 objetos) e iconos |
@@ -149,6 +151,18 @@ Al terminar cada herramienta: crear su página en `src/content/docs/{,es/}tools/
 - Azeroth AI no tiene descarga directa: su repositorio es privado.
 - `docs/att-export.md` describe la versión de la rama; revisarlo cuando exista el importador.
 
+## Comprobado el 2026-12-28
+
+- Atlas con los datos de Dungeon Quest Atlas 5.01: 1.759 misiones, 957 lugares, 55 reputaciones, 301 cadenas y 278 jefes, 276 con modelo. Nombres en los 10 idiomas pedidos a Wowhead desde Chrome: ninguna misión ni PNJ sin nombre. Seis objetos siguen en inglés en portugués, porque Wowhead no responde por ellos.
+- Páginas del atlas sin errores ni textos sin traducir (claves, `undefined`, `%s`): en español, todas las misiones y cadenas (2.035 páginas) y un tercio de los objetos (1.710); en los otros nueve idiomas, 446 páginas de mazmorras, jefes, reputaciones y secciones (en francés e italiano, sobre la web compilada), y en ruso 1.382. Quedan sin pasar 1.099 páginas rusas.
+- En Chrome, 128 páginas tipo de la web y del atlas en español, alemán y ruso, de 360 a 1440 px (las españolas, hasta 3440), y 210 en los otros siete idiomas a 360, 1130 y 3440 px: sin desbordes ni errores de consola.
+- Márgenes a 1440 px: logotipo y migas en x = 123, pie de 123 a 1371 y título de 48 px en todas, salvo portada (62 px) y mapa (27 px), a propósito.
+- Menú lateral abierto, menús de idioma, redes y copiar, «Ir a…», búsqueda, marcas del mapa del mundo, pestañas y enlaces directos de una mazmorra.
+- Compilación completa en una copia, sin base de datos: 68.965 páginas, 3,8 GB. Repetida con la memoria y los núcleos que le quedan a la VM del servidor (3,1 GB, 4 núcleos): **moría** al hacer el índice de búsqueda y tardaba minutos en el sitemap. Arreglado en `package.json` (Pagefind después de Astro y solo en las carpetas de guías, blog y herramientas) y en `astro.config.mjs` (sitemap propio, sin buscar traducciones: cada página ya las enlaza). Ahora compila en 4 min 28 s con 2,2 GB como mucho, con el mismo índice (55 páginas más las guías) y las 68.965 páginas revisadas: sin enlaces rotos ni textos mal escritos.
+- Espacio en el servidor, mirado ese día: la VM tiene 76 GB libres de 99 y `local-lvm` 88 GB. La web necesita unos 5 GB, y como mucho unos 50 mientras compila. Cabe.
+- Para publicar: al fusionar con `main` solo choca `src/data/addons.json` (se rehace con `npm run sync`). No hay cambios de base de datos ni variables nuevas, pero en producción **faltan las de Discord**: hasta ponerlas, los formularios no envían.
+- Formularios de bugs e ideas: hasta 4 capturas de 10 MB (elegidas, arrastradas o pegadas con Ctrl+V), que el servidor convierte a WebP sin datos de la cámara (`src/lib/shots.ts`) y van adjuntas a la publicación de Discord; no se guardan en la web. «Versión del addon» es una lista con todas las versiones publicadas en GitHub (`/api/versions`, guardadas una hora). Probado en Chrome y en una compilación reducida con las cabeceras de producción, siempre contra un Discord y una base de datos de mentira. **El bot necesita el permiso «Adjuntar archivos» en los dos foros.**
+
 ## Comprobado el 2026-12-24
 
 - Repaso de armonía, en Chrome y en español: cuenta, portada, herramientas, talentos, rotaciones, tres en raya, addons, una guía, instalar, blog, 404 y las vistas del atlas, a 390 px; las principales también a 820, 1130 y 1700 px. Lo que falta está en «Por dónde seguir».
@@ -172,7 +186,6 @@ Al terminar cada herramienta: crear su página en `src/content/docs/{,es/}tools/
 - Cargar en la base de datos de producción los 42 borradores de guías (`.cache/qa/import-guides.sql`, que sale de `feat/guides-refresh`).
 - La portada y el mapa de Azeroth usan datos de AzerothMapsGPS, addon sin publicar. ¿Se puede usar ya? La imagen unida viene de OpenMap, de jigrobbulus (acreditado en el mapa); su arte es de Blizzard.
 - Dungeon Quest Atlas lleva tarjetas dibujadas por nosotros «de momento». Podría usar las pantallas de carga del juego por su `FileDataID`, sin empaquetar nada (Dalaran es la 7963775).
-- Dungeon Quest Atlas 4.19 lleva las texturas de los mapas y las tarjetas del revés desde el commit `966ad5e` (2026-12-23). La web usa los mapas del commit anterior. Hay que arreglarlo en el addon; hasta entonces, no ejecutar `atlas:maps` con la última versión (además, el script solo busca `*.tga` y el addon ya trae `.blp`).
 - Mantener «Pirson's Addons» como nombre de la web ahora que es más que addons.
 - RotationGuide: Iron Will (12962) tiene 5 rangos en el addon y 3 en el cliente.
 - RotationGuide: un enlace de Wowhead mal formado (un talento más allá del final de su árbol) da error de Lua en `Core/Builds.lua:195` en vez de rechazarse. La web sí lo rechaza.

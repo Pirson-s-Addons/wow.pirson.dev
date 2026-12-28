@@ -1,7 +1,7 @@
 ---
-// The sets of one class: Tier 0 and 0.5, Tier 1 with one set per role, and the Premier sets of each faction.
+// The sets of one class: Tier 0, and 0.5 and 1 with one set per role, and the Premier sets of each faction.
 import { wow, type Lang } from '../../lib/atlas/i18n';
-import { addon, bossName, dungeonName, gameWord, itemDrops, itemName, L, name, raidName, raidTier, tierName, tierPieces } from '../../lib/atlas/data';
+import { addon, bossName, dungeonName, gameWord, itemDrops, itemName, L, questName, raidName, tierName, tierPieces } from '../../lib/atlas/data';
 import Piece from './Piece.astro';
 
 interface Props {
@@ -15,21 +15,23 @@ const source = (id: number) => {
 	const s = itemDrops.get(id)?.[0];
 	return s && L(lang, 'DROPS_FROM').replace('%s', `${bossName(lang, s.boss)} - ${s.dungeon ? dungeonName(lang, s.dungeon) : raidName(lang, s.raid!)}`);
 };
+// the class's sets of a tier, each with its role when there are several
+const own = (set: (typeof addon.TierSets)[number] | typeof addon.RaidTier) =>
+	tierPieces(set).filter((x) => x.cls === cls).map((s) => ({ ...s, name: tierName(lang, s.name) + (s.role ? ` (${L(lang, `RAIDTIER_ROLE_${s.role}`)})` : '') }));
 const tiers = addon.TierSets.flatMap((set) => {
-	const c = tierPieces(set).find((x) => x.cls === cls);
-	if (!c) return [];
+	// each faction has its own quest for it, by the same name
+	const quests = set.quests?.Alliance[cls] ?? set.quests?.Horde[cls];
 	const from = (id: number, i: number) => {
-		const step = set.pieceQuest ? set.pieceQuest[i] - 1 : -1;
-		const q = set.quests?.[step];
-		return q ? wow(L(lang, 'TIER05_FROM'), name(lang, `quest:${q}`, set.questNames?.[step])) : (source(id) ?? L(lang, 'TIER_NO_SOURCE'));
+		const q = set.pieceQuest && quests?.[set.pieceQuest[i] - 1];
+		return q ? wow(L(lang, 'TIER05_FROM'), questName(lang, q)) : (source(id) ?? L(lang, 'TIER_NO_SOURCE'));
 	};
-	return [{ label: wow(L(lang, 'TIER_N'), (set as unknown as { tier: string }).tier), name: tierName(lang, c.name), pieces: c.items.map((id, i) => ({ id, src: from(id, i) })) }];
+	return own(set).map((s) => ({ label: wow(L(lang, 'TIER_N'), set.tier), name: s.name, pieces: s.items.map((id, i) => ({ id, src: from(id, i) })) }));
 });
 // Tier 1: each piece is traded for a corrupted token, the same for three classes; the tooltip says which and who drops it
 const token = (slot: number) => addon.RaidTier.tokens[slot]?.[addon.RaidTier.group[cls] - 1];
-const raid = (raidTier[cls] ?? []).map((s) => ({
+const raid = own(addon.RaidTier).map((s) => ({
 	label: wow(L(lang, 'TIER_N'), 1),
-	name: s.role ? `${tierName(lang, s.name)} (${L(lang, `RAIDTIER_ROLE_${s.role}`)})` : tierName(lang, s.name),
+	name: s.name,
 	pieces: s.items.map((id, i) => {
 		const t = token(i);
 		return { id, src: [wow(L(lang, 'RAIDTIER_TOKEN'), itemName(lang, t)), source(t) ?? L(lang, 'RAIDTIER_TOKEN_UNSEEN')].join('. ') };

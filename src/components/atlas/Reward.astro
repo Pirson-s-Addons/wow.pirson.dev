@@ -1,8 +1,8 @@
 ---
 // A reward card (QuestPanel): 39 px icon with the quality border on the quest item name plate.
-// An item, or the XP / money card.
+// An item, with where it comes from under it, or the card of the XP, the money or a spell.
 import type { Lang } from '../../lib/atlas/i18n';
-import { href, itemName } from '../../lib/atlas/data';
+import { href, itemName, name, tip } from '../../lib/atlas/data';
 import { icon, itemIcon, quality, QUALITY } from '../../lib/atlas/view';
 import ItemTip from './ItemTip.astro';
 
@@ -12,8 +12,11 @@ interface Props {
 	count?: number;
 	label?: string; // XP or money text
 	iconFile?: string;
+	from?: { text: string; href?: string };
+	spell?: number;
 }
-const { lang, id, count, label, iconFile } = Astro.props;
+const { lang, id, count, from, spell } = Astro.props;
+const { label = name(lang, `spell:${spell}`), iconFile = tip('en', `spell:${spell}`)?.i } = Astro.props;
 const q = id ? quality(lang, id) : 1;
 ---
 
@@ -27,6 +30,7 @@ const q = id ? quality(lang, id) : 1;
 				{count && count > 1 && <span class="cnt">{count}</span>}
 				<span class:list={['nm', `q${q}`]}>{itemName(lang, id)}</span>
 			</a>
+			{from && <small class="from">{from.href ? <a href={from.href}>{from.text}</a> : from.text}</small>}
 			<ItemTip lang={lang} id={id} />
 		</>
 	) : (

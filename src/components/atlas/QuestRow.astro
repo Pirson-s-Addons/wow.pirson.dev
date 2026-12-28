@@ -1,9 +1,9 @@
 ---
-// A quest row of the list (QuestPanel, dark row): status icon, title in gold, "Requires level N · Chain x/y",
-// faction crest and level; a link to the quest's page. A quest of a chain carries the whole chain under
+// A quest row of the list: its name, the level to get it, the zone where it starts, its step in the chain, the faction crest
+// and the level; a link to the quest's page. A quest of a chain carries the whole chain under
 // it, as the addon unfolds it under the chosen quest: open on that quest, a click away on the others.
 import { wow, type Lang } from '../../lib/atlas/i18n';
-import { addon, href, questName, chainOf, L } from '../../lib/atlas/data';
+import { addon, href, mapName, numberSteps, questName, chainOf, L } from '../../lib/atlas/data';
 import { levelWord } from '../../lib/atlas/view';
 
 interface Props {
@@ -14,36 +14,37 @@ interface Props {
 	fold?: boolean; // false: no chain under the row (a list that is itself a chain)
 }
 const { lang, id, current, mates = [id], fold = true } = Astro.props;
-const q = addon.Quests[id] ?? {};
-const own = Array.isArray(q.chain) ? q.chain : null;
-const chain = fold ? chainOf(id) : null;
-const second = q.minLevel ? wow(L(lang, 'REQUIRES_LEVEL'), q.minLevel) : '';
+const q = addon.Quests[id];
+const chain = chainOf(id);
+const { number, total } = numberSteps(chain ?? []);
+const zone = addon.Places[q.starts?.[0] ?? '']?.mapID;
+const second = [q.minLevel && wow(L(lang, 'REQUIRES_LEVEL'), q.minLevel), zone && mapName(lang, zone)].filter(Boolean).join(', ');
 const level = (s: number) => addon.Quests[s]?.level;
 ---
 
 <li data-faction={q.faction ?? 'Both'} data-name={mates.map((m) => questName(lang, m)).join(' ')}>
-	<a class:list={['qrow', own && 'chain']} href={href(lang, { kind: 'quest', id })} aria-current={current ? 'page' : undefined}>
+	<a class:list={['qrow', chain && 'chain']} href={href(lang, { kind: 'quest', id })} aria-current={current ? 'page' : undefined}>
 		<span class:list={['st', q.repeatable && 'repeat']} aria-hidden="true"></span>
 		<span class="tt">{questName(lang, id)}</span>
 		<span class="s2">
 			{second}
-			{own && <>{second && ', '}<span class="ch">{wow(L(lang, 'CHAIN_SHORT'), own.indexOf(id) + 1, own.length)}</span></>}
+			{chain && (number.has(id) || q.breadcrumb) && <>{second && ', '}<span class="ch">{number.has(id) ? wow(L(lang, 'CHAIN_SHORT'), number.get(id)!, total) : L(lang, 'BREADCRUMB_TAG')}</span></>}
 		</span>
 		{q.faction === 'Alliance' && <span class="fac alliance" title={L(lang, 'FACTION_ALLIANCE')} />}
 		{q.faction === 'Horde' && <span class="fac horde" title={L(lang, 'FACTION_HORDE')} />}
 		<span class="lv" title={levelWord(lang)}>{q.level ?? ''}</span>
 	</a>
 	{
-		chain && chain.length > 1 && (
+		fold && chain && (
 			<details class="chain-exp" open={current}>
 				<summary>
 					{L(lang, 'CHAIN_PART')}: {chain.length}
 				</summary>
 				<ol>
-					{chain.map((s, i) => (
+					{chain.map((s) => (
 						<li>
 							<a class:list={[mates.length > 1 && mates.includes(s) && 'here']} href={href(lang, { kind: 'quest', id: s })} aria-current={s === id ? 'step' : undefined}>
-								<b>{i + 1}.</b>
+								<b>{number.has(s) && `${number.get(s)}.`}</b>
 								<span class="st" aria-hidden="true" />
 								<span class="nm">{questName(lang, s)}</span>
 								{level(s) && <span class="lv">{level(s)}</span>}

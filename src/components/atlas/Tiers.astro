@@ -2,7 +2,7 @@
 // Sets (TierSets.lua, RaidExtras.lua, ItemSets.lua): the tier sets of every class, the other item sets and the
 // legendary items with the known steps to get them.
 import { className, CLASS_COLOR, CLASS_KEYS, TODO, wow, type Lang } from '../../lib/atlas/i18n';
-import { addon, bossName, dungeonName, href, itemDrops, L, raidName, setName } from '../../lib/atlas/data';
+import { addon, bossName, dungeonName, href, itemDrops, L, raidName, setName, tierPieces } from '../../lib/atlas/data';
 import { sectionIcon } from '../../lib/atlas/view';
 import ClassSets from './ClassSets.astro';
 import Legendary from './Legendary.astro';
@@ -17,7 +17,7 @@ const source = (id: number) => {
 	return s && L(lang, 'DROPS_FROM').replace('%s', `${bossName(lang, s.boss)} - ${s.dungeon ? dungeonName(lang, s.dungeon) : raidName(lang, s.raid!)}`);
 };
 // the tier sets are in their own tab
-const tier = new Set(addon.TierSets.flatMap((t) => Object.values(t).flatMap((c) => (c && typeof c === 'object' && 'name' in c ? [(c as { name: string }).name] : []))));
+const tier = new Set(addon.TierSets.flatMap(tierPieces).map((s) => s.name));
 const sets = addon.ItemSets.filter((s) => !tier.has(s[1]));
 ---
 

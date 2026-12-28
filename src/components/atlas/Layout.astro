@@ -54,7 +54,7 @@ const nav: { key: Section; label: string; url: string }[] = [
 	{ key: 'events', label: T2[lang].events, url: url(lang, { kind: 'events' })! },
 	{ key: 'journeys', label: T2[lang].reputations, url: url(lang, { kind: 'reputations' })! },
 	{ key: 'pvp', label: L(lang, 'TAB_PVP'), url: url(lang, { kind: 'pvp' })! },
-	{ key: 'tutorials', label: L(lang, 'TAB_TUTORIALS'), url: url(lang, { kind: 'tutorials' })! },
+	{ key: 'tutorials', label: T3[lang].tutorials, url: url(lang, { kind: 'tutorials' })! },
 ];
 const steps = [{ label: T3[lang].home, href: lang === 'es' ? '/es/' : '/' }, { label: T[lang].atlas, href: home }, ...crumbs.map((c) => ({ label: c.label, href: c.href ?? Astro.url.pathname }))];
 ---

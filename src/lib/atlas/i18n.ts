@@ -35,7 +35,6 @@ type Texts = {
 	neededFor: string;
 	chance: string;
 	chainSteps: string; // %1 steps
-	wholeChain: string;
 	money: string;
 	ctaText: string;
 	language: string;
@@ -61,7 +60,6 @@ export const T: Record<Lang, Texts> = {
 		neededFor: 'Needed for',
 		chance: 'Drop chance',
 		chainSteps: '%1 steps',
-		wholeChain: 'See the whole chain',
 		money: 'Money',
 		ctaText: 'Dungeon Quest Atlas shows all of this in game: your quests with their status, the chains, the bosses and their loot, and map pins to the quest givers and the entrances. Free.',
 		language: 'Language',
@@ -84,7 +82,6 @@ export const T: Record<Lang, Texts> = {
 		neededFor: 'Se necesita para',
 		chance: 'Probabilidad',
 		chainSteps: '%1 pasos',
-		wholeChain: 'Ver la cadena completa',
 		money: 'Dinero',
 		ctaText: 'Dungeon Quest Atlas te muestra todo esto en el juego: tus misiones con su estado, las cadenas, los jefes y su botín, y marcas en el mapa a quien da cada misión y a las entradas. Gratis.',
 		language: 'Idioma',
@@ -107,7 +104,6 @@ export const T: Record<Lang, Texts> = {
 		neededFor: 'Benötigt für',
 		chance: 'Dropchance',
 		chainSteps: '%1 Schritte',
-		wholeChain: 'Ganze Questreihe ansehen',
 		money: 'Geld',
 		ctaText: 'Dungeon Quest Atlas zeigt dir all das im Spiel: deine Quests mit ihrem Status, die Questreihen, die Bosse und ihre Beute, und Kartenmarkierungen zu Questgebern und Eingängen. Kostenlos.',
 		language: 'Sprache',
@@ -130,7 +126,6 @@ export const T: Record<Lang, Texts> = {
 		neededFor: 'Nécessaire pour',
 		chance: 'Taux de drop',
 		chainSteps: '%1 étapes',
-		wholeChain: 'Voir toute la suite',
 		money: 'Argent',
 		ctaText: 'Dungeon Quest Atlas vous montre tout cela en jeu : vos quêtes et leur état, les suites, les boss et leur butin, et des repères sur la carte vers les donneurs de quêtes et les entrées. Gratuit.',
 		language: 'Langue',
@@ -153,7 +148,6 @@ export const T: Record<Lang, Texts> = {
 		neededFor: 'Serve per',
 		chance: 'Probabilità',
 		chainSteps: '%1 passi',
-		wholeChain: 'Vedi tutta la catena',
 		money: 'Denaro',
 		ctaText: 'Dungeon Quest Atlas ti mostra tutto questo nel gioco: le tue missioni con il loro stato, le catene, i boss e il loro bottino, e indicatori sulla mappa per chi dà le missioni e per gli ingressi. Gratis.',
 		language: 'Lingua',
@@ -176,7 +170,6 @@ export const T: Record<Lang, Texts> = {
 		neededFor: 'Necessário para',
 		chance: 'Chance de drop',
 		chainSteps: '%1 etapas',
-		wholeChain: 'Ver a cadeia completa',
 		money: 'Dinheiro',
 		ctaText: 'O Dungeon Quest Atlas mostra tudo isso no jogo: suas missões com o estado, as cadeias, os chefes e o saque, e marcadores no mapa para quem dá as missões e para as entradas. Grátis.',
 		language: 'Idioma',
@@ -199,7 +192,6 @@ export const T: Record<Lang, Texts> = {
 		neededFor: 'Нужно для',
 		chance: 'Шанс',
 		chainSteps: 'Шагов: %1',
-		wholeChain: 'Вся цепочка',
 		money: 'Деньги',
 		ctaText: 'Dungeon Quest Atlas показывает все это в игре: ваши задания и их состояние, цепочки, боссов и их добычу, метки на карте к тем, кто дает задания, и к входам. Бесплатно.',
 		language: 'Язык',
@@ -222,7 +214,6 @@ export const T: Record<Lang, Texts> = {
 		neededFor: '필요한 퀘스트',
 		chance: '획득 확률',
 		chainSteps: '%1단계',
-		wholeChain: '전체 연계 보기',
 		money: '골드',
 		ctaText: 'Dungeon Quest Atlas는 이 모든 것을 게임 안에서 보여 줍니다: 퀘스트와 진행 상태, 연계 퀘스트, 우두머리와 전리품, 퀘스트 제공자와 입구로 가는 지도 표시. 무료.',
 		language: '언어',
@@ -245,7 +236,6 @@ export const T: Record<Lang, Texts> = {
 		neededFor: '用于任务',
 		chance: '掉落几率',
 		chainSteps: '%1 步',
-		wholeChain: '查看完整任务链',
 		money: '金钱',
 		ctaText: 'Dungeon Quest Atlas 在游戏中显示这一切：你的任务及其状态、任务链、首领和掉落，以及指向任务发布者和入口的地图标记。免费。',
 		language: '语言',
@@ -268,7 +258,6 @@ export const T: Record<Lang, Texts> = {
 		neededFor: '用於任務',
 		chance: '掉落機率',
 		chainSteps: '%1 步',
-		wholeChain: '查看完整任務鏈',
 		money: '金錢',
 		ctaText: 'Dungeon Quest Atlas 在遊戲中顯示這一切：你的任務及其狀態、任務鏈、首領和戰利品，以及指向任務發布者和入口的地圖標記。免費。',
 		language: '語言',
@@ -279,10 +268,10 @@ export const T: Record<Lang, Texts> = {
 
 export const fmt = (s: string, ...args: (string | number)[]) => s.replace(/%(\d)/g, (_, i) => String(args[+i - 1] ?? ''));
 
-// WoW format strings from the addon (%d, %s, %%, and |c...|r colour codes)
+// WoW format strings from the addon and the game: %d, %s, %1$s, %%, |c...|r colour codes and Russian's |3-1(word) cases
 export const wow = (s: string, ...args: (string | number)[]) => {
 	let i = 0;
-	return s.replace(/\|c[0-9a-fA-F]{8}|\|r/g, '').replace(/%(%|[ds])/g, (m, k) => (k === '%' ? '%' : String(args[i++] ?? '')));
+	return s.replace(/\|c[0-9a-fA-F]{8}|\|r/g, '').replace(/\|3-\d\((.*?)\)/g, '$1').replace(/%(?:(\d)\$)?([%ds])/g, (_, n, k) => (k === '%' ? '%' : String(args[n ? n - 1 : i++] ?? '')));
 };
 
 // URL slug in the language's own script: Latin letters lose their accents, other scripts stay whole
@@ -586,6 +575,8 @@ type Texts3 = {
 	filter: string;
 	home: string;
 	guides: string;
+	tutorials: string;
+	classic: string;
 };
 export const T3: Record<Lang, Texts3> = {
 	en: {
@@ -609,6 +600,8 @@ export const T3: Record<Lang, Texts3> = {
 		filter: 'Filter by name',
 		home: 'Home',
 		guides: 'Guides',
+		tutorials: 'Tutorials',
+		classic: 'Classic',
 	},
 	es: {
 		classes: 'Clases',
@@ -631,6 +624,8 @@ export const T3: Record<Lang, Texts3> = {
 		filter: 'Filtrar por nombre',
 		home: 'Inicio',
 		guides: 'Guías',
+		tutorials: 'Tutoriales',
+		classic: 'Clásicas',
 	},
 	de: {
 		classes: 'Klassen',
@@ -653,6 +648,8 @@ export const T3: Record<Lang, Texts3> = {
 		filter: 'Nach Name filtern',
 		home: 'Start',
 		guides: 'Anleitungen',
+		tutorials: 'Tutorials',
+		classic: 'Klassisch',
 	},
 	fr: {
 		classes: 'Classes',
@@ -675,6 +672,8 @@ export const T3: Record<Lang, Texts3> = {
 		filter: 'Filtrer par nom',
 		home: 'Accueil',
 		guides: 'Guides',
+		tutorials: 'Didacticiels',
+		classic: 'Classiques',
 	},
 	it: {
 		classes: 'Classi',
@@ -697,6 +696,8 @@ export const T3: Record<Lang, Texts3> = {
 		filter: 'Filtra per nome',
 		home: 'Inizio',
 		guides: 'Guide',
+		tutorials: 'Tutorial',
+		classic: 'Classiche',
 	},
 	pt: {
 		classes: 'Classes',
@@ -719,6 +720,8 @@ export const T3: Record<Lang, Texts3> = {
 		filter: 'Filtrar por nome',
 		home: 'Início',
 		guides: 'Guias',
+		tutorials: 'Tutoriais',
+		classic: 'Clássicas',
 	},
 	ru: {
 		classes: 'Классы',
@@ -741,6 +744,8 @@ export const T3: Record<Lang, Texts3> = {
 		filter: 'Фильтр по названию',
 		home: 'Главная',
 		guides: 'Руководства',
+		tutorials: 'Обучение',
+		classic: 'Классические',
 	},
 	ko: {
 		classes: '직업',
@@ -763,6 +768,8 @@ export const T3: Record<Lang, Texts3> = {
 		filter: '이름으로 거르기',
 		home: '홈',
 		guides: '가이드',
+		tutorials: '튜토리얼',
+		classic: '클래식',
 	},
 	zh: {
 		classes: '职业',
@@ -785,6 +792,8 @@ export const T3: Record<Lang, Texts3> = {
 		filter: '按名称筛选',
 		home: '首页',
 		guides: '指南',
+		tutorials: '教程',
+		classic: '经典',
 	},
 	tw: {
 		classes: '職業',
@@ -807,6 +816,8 @@ export const T3: Record<Lang, Texts3> = {
 		filter: '按名稱篩選',
 		home: '首頁',
 		guides: '指南',
+		tutorials: '教學',
+		classic: '經典',
 	},
 };
 
