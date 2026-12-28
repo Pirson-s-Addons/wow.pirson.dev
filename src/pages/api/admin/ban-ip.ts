@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { isIP } from 'node:net';
-import { db, forgetBans } from '../../../lib/db';
+import { db, forgetBans, logStaff } from '../../../lib/db';
 import { edgeBan } from '../../../lib/cloudflare';
 
 export const prerender = false;
@@ -20,6 +20,7 @@ export const POST: APIRoute = async ({ request, locals, redirect }) => {
 		return redirect('/admin/bans/?msg=' + encodeURIComponent('Esa IP es de alguien del equipo: solo un admin puede banearla.'));
 	await db.query('insert into ip_ban (ip, reason) values ($1, $2) on conflict (ip) do update set reason = $2', [ip, reason]);
 	forgetBans();
+	await logStaff(locals.session!.user.id, 'ban-ip', reason ? `${ip} (${reason})` : ip);
 	const atEdge = await edgeBan(ip, reason ?? 'baneada desde el admin').catch(() => false);
 	return redirect('/admin/bans/?msg=' + encodeURIComponent(`${ip} baneada${atEdge ? ' (también en Cloudflare)' : ''}.`));
 };

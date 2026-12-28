@@ -3,6 +3,8 @@
 import Admin from '../../../components/admin/Admin.astro';
 import { db } from '../../../lib/db';
 import { dur, when } from '../../../lib/admin';
+import { kind } from '../../../lib/clicks';
+import { placeName } from '../../../lib/place';
 
 export const prerender = false;
 
@@ -30,8 +32,8 @@ for (const e of rows) {
 	<a slot="actions" href="/admin/visits/">← Todas las visitas</a>
 	<div class="card mb">
 		<p>
-			{first.name ? <>Usuario <a href={`/admin/visits/?user=${first.user_id}`}>{first.name}</a></> : <>Visitante <a href={`/admin/visits/?visitor=${first.visitor}`}>{first.visitor}</a></>}
-			· {[first.city, first.country].filter(Boolean).join(', ') || 'lugar desconocido'} · {first.browser} en {first.os} ({first.device})
+			{first.name ? <>Usuario <a href={`/admin/users/${first.user_id}/`}>{first.name}</a></> : <>Visitante <a href={`/admin/visits/?days=90&who=v:${first.visitor}`}>{first.visitor}</a></>}
+			· {placeName(first) ?? 'lugar desconocido'} · {first.browser} en {first.os} ({first.device})
 			{first.ip && <> · IP {first.ip}</>}
 		</p>
 		{steps[0]?.ref && <p class="muted">Llegó desde {steps[0].ref}</p>}
@@ -57,7 +59,7 @@ for (const e of rows) {
 						<ul>
 							{s.clicks.map((c) => (
 								<li class="muted">
-									clic en <code>{c.el}</code> {c.text && <>«{c.text}»</>} {c.href && <>→ {c.href}</>}
+									{kind(c.el)} {c.text && <>«{c.text}»</>} {c.href && <>→ {c.href}</>}
 								</li>
 							))}
 						</ul>

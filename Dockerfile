@@ -19,7 +19,7 @@ RUN BETTER_AUTH_SECRET=build-only-placeholder-not-used-at-runtime npm run build
 FROM node:24-slim
 WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4321
-COPY package.json ./
+COPY package.json server.mjs ./
 COPY --from=deps /app/node_modules ./node_modules
 # Server code reads these with fs at runtime (atlas data, addon screenshots).
 COPY src/data ./src/data
@@ -30,4 +30,4 @@ USER node
 # Coolify waits for this before sending traffic to the new container and stopping the old one: deploys without downtime.
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=3 \
 	CMD node -e "fetch('http://127.0.0.1:4321/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
-CMD ["node", "dist/server/entry.mjs"]
+CMD ["node", "server.mjs"]

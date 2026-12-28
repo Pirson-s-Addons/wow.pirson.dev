@@ -1,0 +1,219 @@
+---
+// One account: its data, where it signs in from, what it does on the site, and what the staff can do about it.
+import Admin from '../../../components/admin/Admin.astro';
+import SignInTable from '../../../components/admin/SignInTable.astro';
+import { db } from '../../../lib/db';
+import { isStaff, when } from '../../../lib/admin';
+import { hasRealEmail } from '../../../lib/auth';
+import { signIns } from '../../../lib/logins';
+import { placeName } from '../../../lib/place';
+
+export const prerender = false;
+
+const me = Astro.locals.session!.user;
+const amAdmin = me.role === 'admin';
+const id = Astro.params.id!;
+const [u] = (
+	await db.query<{ name: string; email: string; emailVerified: boolean; role: string | null; banned: boolean | null; banReason: string | null; twoFactorEnabled: boolean | null; createdAt: Date; battletag: string | null; providers: string[] | null; comments: number; reports: number; visits: number; clicks: number; sessions: number }>(
+		`select u.name, u.email, u."emailVerified", u.role, u.banned, u."banReason", u."twoFactorEnabled", u."createdAt", u.battletag,
+		        (select array_agg(a."providerId") from account a where a."userId" = u.id) as providers,
+		        (select count(*)::int from comment where user_id = u.id) as comments, (select count(*)::int from report where user_id = u.id) as reports,
+		        (select count(distinct visit)::int from event where user_id = u.id) as visits, (select count(*)::int from event where user_id = u.id and type = 'click') as clicks,
+		        (select count(*)::int from session where "userId" = u.id and "expiresAt" > now()) as sessions
+		   from "user" u where u.id = $1`,
+		[id],
+	)
+).rows;
+if (!u || (!amAdmin && isStaff(u.role))) return Astro.redirect('/admin/users/');
+
+const [places, rows] = await Promise.all([
+	db
+		.query<{ country: string | null; city: string | null; ip: string | null; n: number; first: Date; last: Date; others: { id: string; name: string }[] | null; banned: boolean }>(
+			`select l.country, l.city, host(l.ip) as ip, count(*)::int as n, min(l.ts) as first, max(l.ts) as last, exists (select 1 from ip_ban b where b.ip = l.ip) as banned,
+			        (select json_agg(o) from (select distinct x.id, x.name from login y join "user" x on x.id = y.user_id where y.ip = l.ip and y.user_id <> $1 limit 5) o) as others
+			   from login l where l.user_id = $1 group by l.country, l.city, l.ip order by last desc limit 50`,
+			[id],
+		)
+		.then((r) => r.rows),
+	signIns(amAdmin, 'l.user_id = $1', [id], 50),
+]);
+const PROVIDER: Record<string, string> = { credential: 'correo y contraseña', google: 'Google', battlenet: 'Battle.net' };
+const count = (k: 'country' | 'city' | 'ip') => new Set(places.map((p) => p[k]).filter(Boolean)).size;
+const total = rows.length === 50 ? '50 o más' : String(rows.length);
+---
+
+<Admin title={u.name} subtitle={`Cuenta creada el ${when(u.createdAt)}`}>
+	<a slot="actions" href="/admin/users/">← Todos los usuarios</a>
+
+	<div class="card mb facts">
+		<p>
+			{isStaff(u.role) && <span class="tag accent">{u.role === 'admin' ? 'admin' : 'moderador'}</span>}
+			{u.banned ? <span class="tag bad">baneada{u.banReason && `: ${u.banReason}`}</span> : <span class="tag good">activa</span>}
+			<span class:list={['tag', { good: u.twoFactorEnabled }]}>{u.twoFactorEnabled ? 'con dos pasos' : 'sin dos pasos'}</span>
+			{hasRealEmail(u.email) && !u.emailVerified && <span class="tag">correo sin confirmar</span>}
+		</p>
+		<dl>
+			<div><dt>Correo</dt><dd>{hasRealEmail(u.email) ? u.email : 'No lo ha dado'}</dd></div>
+			<div><dt>Entra con</dt><dd>{(u.providers ?? []).map((p) => PROVIDER[p] ?? p).join(', ') || '—'}</dd></div>
+			{u.battletag && <div><dt>BattleTag</dt><dd>{u.battletag}</dd></div>}
+			<div><dt>Sesiones abiertas</dt><dd>{u.sessions}</dd></div>
+			<div><dt>Comentarios</dt><dd>{u.comments}</dd></div>
+			<div><dt>Reportes</dt><dd>{u.reports}</dd></div>
+			{amAdmin && <div><dt>Visitas</dt><dd>{u.visits ? <a href={`/admin/visits/?days=90&who=u:${id}`}>{u.visits}, ver recorrido</a> : 'Ninguna con analíticas'}</dd></div>}
+			{amAdmin && <div><dt>Clics</dt><dd>{u.clicks ? <a href={`/admin/clicks/?days=90&who=u:${id}`}>{u.clicks}, ver mapa</a> : 'Ninguno con analíticas'}</dd></div>}
+		</dl>
+	</div>
+
+	<div class="kpis">
+		<div class="card kpi"><b>{total}</b><span>Accesos</span><small>en 12 meses</small></div>
+		<div class:list={['card kpi', { hero: count('country') > 1 }]}><b>{count('country')}</b><span>Países</span></div>
+		<div class="card kpi"><b>{count('city')}</b><span>Ciudades</span></div>
+		<div class="card kpi"><b>{count('ip')}</b><span>IP distintas</span></div>
+	</div>
+
+	<div class="card mb" tabindex="0" role="region" aria-labelledby="places-h">
+		<h2 id="places-h">Desde dónde entra</h2>
+		{
+			places.length === 0 ? (
+				<p class="empty">Sin accesos registrados todavía.</p>
+			) : (
+				<table>
+					<thead><tr><th>Lugar</th><th>IP</th><th class="n">Accesos</th><th>Primero</th><th>Último</th><th>Otras cuentas con esa IP</th><th /></tr></thead>
+					<tbody>
+						{places.map((p) => (
+							<tr>
+								<td>{placeName(p) ?? 'desconocido'}</td>
+								<td>{p.ip ?? '—'}</td>
+								<td class="n">{p.n}</td>
+								<td>{when(p.first)}</td>
+								<td>{when(p.last)}</td>
+								<td>{(amAdmin ? p.others : null)?.length ? p.others!.map((o, i) => <>{i > 0 && ', '}<a href={`/admin/users/${o.id}/`}>{o.name}</a></>) : p.others?.length ? `${p.others.length}` : '—'}</td>
+								<td>
+									{p.banned ? (
+										<span class="tag bad">baneada</span>
+									) : p.ip && id !== me.id && (
+										<form class="inline" method="post" action="/api/admin/ban-ip">
+											<input type="hidden" name="ip" value={p.ip} />
+											<input type="hidden" name="reason" value={`usuario ${u.name}`} />
+											<button class="bad">Banear IP</button>
+										</form>
+									)}
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			)
+		}
+	</div>
+
+	<div class="card mb" tabindex="0" role="region" aria-labelledby="log-h">
+		<h2 id="log-h">Accesos <span class="muted">{rows.length === 50 ? 'los 50 últimos' : rows.length}</span></h2>
+		{rows.length ? <SignInTable rows={rows} user={false} /> : <p class="empty">Sin accesos registrados todavía.</p>}
+	</div>
+
+	{
+		id !== me.id && (
+			<div class="card">
+				<h2>Qué hacer con esta cuenta</h2>
+				<div class="actions">
+					<form method="post" action="/api/admin/user">
+						<input type="hidden" name="userId" value={id} />
+						{u.banned ? (
+							<button name="action" value="unban">Quitar el baneo</button>
+						) : (
+							<>
+								<label>Motivo del baneo <input name="reason" maxlength="200" /></label>
+								<button class="bad" name="action" value="ban">Banear la cuenta</button>
+							</>
+						)}
+						<small class="muted">{u.banned ? 'Podrá volver a iniciar sesión.' : 'Se cierran sus sesiones y no puede volver a entrar. Se puede deshacer.'}</small>
+					</form>
+					<form method="post" action="/api/admin/user">
+						<input type="hidden" name="userId" value={id} />
+						<button name="action" value="close-sessions" disabled={u.sessions === 0}>Cerrar sus sesiones</button>
+						<small class="muted">Tendrá que volver a iniciar sesión en todos sus dispositivos.</small>
+					</form>
+					{amAdmin && (
+						<form method="post" action="/api/admin/user">
+							<input type="hidden" name="userId" value={id} />
+							<label>
+								Rol
+								<select name="role">
+									<option value="user" selected={!isStaff(u.role)}>Usuario</option>
+									<option value="moderator" selected={u.role === 'moderator'}>Moderador</option>
+									<option value="admin" selected={u.role === 'admin'}>Admin</option>
+								</select>
+							</label>
+							<button name="action" value="role">Cambiar el rol</button>
+							<small class="muted">Moderador: usuarios, accesos, comentarios, reportes y baneos. Admin: todo.</small>
+						</form>
+					)}
+					{amAdmin && u.twoFactorEnabled && (
+						<details>
+							<summary>Ha perdido el móvil</summary>
+							<form method="post" action="/api/admin/user">
+								<input type="hidden" name="userId" value={id} />
+								<button class="bad" name="action" value="two-step-off">Quitarle la verificación en dos pasos</button>
+								<small class="muted">Hazlo solo si has comprobado que es quien dice ser: después bastará su contraseña para entrar. Le avisamos por correo.</small>
+							</form>
+						</details>
+					)}
+				</div>
+			</div>
+		)
+	}
+</Admin>
+
+<style>
+	.facts p {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 0 0 0.9rem;
+	}
+	dl {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+		gap: 0.9rem;
+		margin: 0;
+	}
+	dt {
+		color: var(--muted);
+		font-size: 0.78rem;
+		font-weight: 600;
+	}
+	dd {
+		margin: 0;
+		overflow-wrap: anywhere;
+	}
+	.actions {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+		gap: 1.25rem;
+		align-items: start;
+	}
+	.actions form {
+		display: grid;
+		gap: 0.5rem;
+		justify-items: start;
+	}
+	.actions label {
+		display: grid;
+		gap: 0.35rem;
+		width: 100%;
+		color: var(--muted);
+		font-size: 0.8rem;
+		font-weight: 600;
+	}
+	button:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+	details form {
+		margin-top: 0.6rem;
+	}
+	summary {
+		cursor: pointer;
+	}
+</style>

@@ -1,14 +1,16 @@
 ---
-// Latest visits (one tab's browsing session), newest first. Filter by user or visitor.
+// Latest visits (one tab's browsing session), newest first: everybody's, or one user's or visitor's.
 import Admin from '../../../components/admin/Admin.astro';
+import Range from '../../../components/admin/Range.astro';
+import WhoSelect from '../../../components/admin/WhoSelect.astro';
 import { db } from '../../../lib/db';
-import { dur, when } from '../../../lib/admin';
+import { days, dur, since, when, who } from '../../../lib/admin';
+import { placeName } from '../../../lib/place';
 
 export const prerender = false;
 
-const user = Astro.url.searchParams.get('user');
-const visitor = Astro.url.searchParams.get('visitor');
-const where = user ? 'e.user_id = $1' : visitor ? 'e.visitor = $1' : 'e.ts > now() - interval \'30 days\'';
+const d = days(Astro.url);
+const w = who(Astro.url);
 const { rows } = await db.query<{ visit: string; visitor: string; start: Date; ms: number; pages: number; clicks: number; entry: string; country: string | null; city: string | null; browser: string; os: string; device: string; ip: string | null; name: string | null; user_id: string | null }>(
 	`select e.visit, min(e.visitor) as visitor, min(e.ts) as start, extract(epoch from max(e.ts) - min(e.ts)) * 1000 as ms,
 	        count(*) filter (where e.type = 'pageview')::int as pages, count(*) filter (where e.type = 'click')::int as clicks,
@@ -16,14 +18,21 @@ const { rows } = await db.query<{ visit: string; visitor: string; start: Date; m
 	        min(e.browser) as browser, min(e.os) as os, min(e.device) as device, host(min(e.ip)) as ip,
 	        min(u.name) as name, min(e.user_id) as user_id
 	   from event e left join "user" u on u.id = e.user_id
-	  where e.visit is not null and ${where}
+	  where e.visit is not null and e.ts > ${since(d)} and ${w.sql}
 	  group by e.visit order by start desc limit 200`,
-	user || visitor ? [user ?? visitor] : [],
+	[w.arg],
 );
 ---
 
-<Admin title={user ? 'Visitas del usuario' : visitor ? 'Visitas del visitante' : 'Visitas (30 días)'}>
-	{(user || visitor) && <a slot="actions" href="/admin/visits/">← Todas las visitas</a>}
+<Admin title="Visitas" subtitle="El recorrido de cada visita, página a página. Solo las de quien acepta las analíticas.">
+	<Range slot="actions" d={d} />
+	<form class="toolbar card mb" method="get">
+		<label onchange="this.closest('form').submit()">
+			De quién
+			<WhoSelect value={w.value} d={d} type="pageview" />
+		</label>
+		<input type="hidden" name="days" value={d} />
+	</form>
 	<div class="card" tabindex="0" role="region" aria-label="Visitas">
 		<table>
 			<thead><tr><th>Inicio</th><th>Quién</th><th>Entrada</th><th class="n">Páginas</th><th class="n">Clics</th><th class="n">Duración</th><th>Lugar</th><th>Navegador</th><th>IP</th></tr></thead>
@@ -32,12 +41,12 @@ const { rows } = await db.query<{ visit: string; visitor: string; start: Date; m
 					rows.map((r) => (
 						<tr>
 							<td><a href={`/admin/visits/${r.visit}/`}>{when(r.start)}</a></td>
-							<td>{r.name ? <a href={`/admin/visits/?user=${r.user_id}`}>{r.name}</a> : <a href={`/admin/visits/?visitor=${r.visitor}`} class="muted">{r.visitor.slice(0, 8)}</a>}</td>
+							<td>{r.name ? <a href={`/admin/users/${r.user_id}/`}>{r.name}</a> : <a href={`?days=${d}&who=v:${r.visitor}`} class="muted">{r.visitor.slice(0, 8)}</a>}</td>
 							<td>{r.entry}</td>
 							<td class="n">{r.pages}</td>
 							<td class="n">{r.clicks}</td>
 							<td class="n">{dur(r.ms)}</td>
-							<td>{[r.city, r.country].filter(Boolean).join(', ') || '—'}</td>
+							<td>{placeName(r) ?? '—'}</td>
 							<td>{r.browser} · {r.os} · {r.device}</td>
 							<td class="muted">{r.ip ?? '—'}</td>
 						</tr>
@@ -45,6 +54,6 @@ const { rows } = await db.query<{ visit: string; visitor: string; start: Date; m
 				}
 			</tbody>
 		</table>
-		{rows.length === 0 && <p class="empty">Sin visitas todavía (solo cuentan las de quien acepta las analíticas).</p>}
+		{rows.length === 0 && <p class="empty">Sin visitas con estos filtros.</p>}
 	</div>
 </Admin>

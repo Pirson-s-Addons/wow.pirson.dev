@@ -1,0 +1,212 @@
+---
+// Two-step verification: turn it on (QR, first code, backup codes), get new backup codes, turn it off.
+const { es, hasPassword } = Astro.props as { es: boolean; hasPassword: boolean };
+const t = (en: string, sp: string) => (es ? sp : en);
+const { user } = Astro.locals.session!;
+const on = !!user.twoFactorEnabled;
+const required = Astro.url.searchParams.has('staff') && !on;
+// the one that opens the account in the app: never the made-up address of a Battle.net account
+const label = user.email.endsWith('.invalid') ? user.name : user.email;
+---
+
+<section id="two-step" data-two-step data-label={label}>
+	{required && <p class="auth-alert">{t('The admin panel needs two-step verification. Turn it on here and you are in.', 'El panel de administración pide la verificación en dos pasos. Actívala aquí y entras.')}</p>}
+	<div class="card-head">
+		<h2>{t('Two-step verification', 'Verificación en dos pasos')}</h2>
+		<p class="muted">
+			{on
+				? t('On: after signing in, by any method, we ask for a code from your phone.', 'Activada: al iniciar sesión, por cualquier vía, pedimos un código de tu móvil.')
+				: t('After signing in we ask for a code from your phone. Nobody gets in with your password alone.', 'Al iniciar sesión pedimos además un código de tu móvil. Con tu contraseña sola no entra nadie.')}
+		</p>
+	</div>
+
+	{
+		!on && (
+			<>
+				<form class="fields" data-form="two-step-on">
+					{hasPassword && (
+						<label>
+							{t('Your password', 'Tu contraseña')}
+							<input name="password" type="password" autocomplete="current-password" required />
+						</label>
+					)}
+					<p data-out hidden />
+					<button type="submit" class="auto">{t('Turn it on', 'Activarla')}</button>
+				</form>
+				<div class="setup" data-setup hidden>
+					<ol>
+						<li>
+							{t('Open your codes app (Google Authenticator, Microsoft Authenticator, Aegis, your password manager…) and scan this:', 'Abre tu aplicación de códigos (Google Authenticator, Microsoft Authenticator, Aegis, tu gestor de contraseñas…) y escanea esto:')}
+							<svg data-qr role="img" aria-label={t('QR code for your app', 'Código QR para tu aplicación')} />
+							<a class="btn small" data-uri data-private>{t('Open it on this phone', 'Abrir en este móvil')}</a>
+							<span class="muted">{t('Or type this key:', 'O escribe esta clave:')} <code data-secret data-private /></span>
+						</li>
+						<li>
+							<form class="fields" data-form="two-step-check">
+								<label for="first-code">{t('Type the 6 digits it shows', 'Escribe los 6 dígitos que muestra')}</label>
+								<input class="otp" id="first-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required />
+								<p data-out hidden />
+								<button type="submit" class="auto">{t('Check it', 'Comprobar')}</button>
+							</form>
+						</li>
+					</ol>
+				</div>
+			</>
+		)
+	}
+
+	<div data-codes hidden>
+		<p class="ok" tabindex="-1" data-codes-title>{on ? t('These are your new backup codes. The old ones no longer work.', 'Estos son tus códigos de respaldo nuevos. Los anteriores ya no sirven.') : t('Two-step verification is on.', 'Verificación en dos pasos activada.')}</p>
+		<p class="muted">{t('Save these backup codes off your phone. If you lose it, each one lets you in once. They are not shown again.', 'Guarda estos códigos de respaldo fuera del móvil. Si lo pierdes, cada uno te deja entrar una vez. No se vuelven a mostrar.')}</p>
+		<pre data-code-list data-private></pre>
+		<div class="row">
+			<button type="button" data-codes-save>{t('Download', 'Descargar')}</button>
+			<button type="button" data-codes-copy>{t('Copy', 'Copiar')}</button>
+			<button type="button" class="btn primary" data-codes-done>{t('I have saved them', 'Ya los he guardado')}</button>
+		</div>
+	</div>
+
+	{
+		on && (
+			<div class="manage" data-manage>
+				{(
+					[
+						['two-step-codes', t('New backup codes', 'Códigos de respaldo nuevos'), t('Get them', 'Obtenerlos'), ''],
+						['two-step-off', t('Turn it off', 'Desactivarla'), t('Turn it off', 'Desactivarla'), 'danger'],
+					] as const
+				).map(([name, title, button, cls]) => (
+					<details>
+						<summary>{title}</summary>
+						<form class="fields" data-form={name}>
+							{hasPassword && (
+								<label>
+									{t('Your password', 'Tu contraseña')}
+									<input name="password" type="password" autocomplete="current-password" required />
+								</label>
+							)}
+							<p data-out hidden />
+							<button type="submit" class:list={['auto', cls]}>{button}</button>
+						</form>
+					</details>
+				))}
+			</div>
+		)
+	}
+</section>
+
+<style>
+	section {
+		scroll-margin-top: 6rem;
+	}
+	.setup ol {
+		display: grid;
+		gap: 1.2rem;
+		margin: 0;
+		padding-inline-start: 1.2rem;
+	}
+	.setup li {
+		margin: 0;
+	}
+	/* black on white with its margin: what every reader expects */
+	[data-qr] {
+		display: block;
+		width: min(100%, 13rem);
+		margin: 0.8rem 0;
+		border-radius: 10px;
+		background: #fff;
+	}
+	/* the link opens an app that lives on the phone */
+	@media (hover: hover) {
+		[data-uri] {
+			display: none;
+		}
+	}
+	.setup .muted {
+		display: block;
+		margin-top: 0.6rem;
+	}
+	code {
+		overflow-wrap: anywhere;
+	}
+	[data-codes] {
+		display: grid;
+		gap: 0.9rem;
+	}
+	pre {
+		margin: 0;
+		padding: 1rem;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		background: rgb(5 6 10 / 0.6);
+		columns: 2;
+		font: 1rem/1.8 ui-monospace, monospace;
+	}
+	.manage {
+		display: grid;
+		gap: 0.8rem;
+	}
+	[hidden] {
+		display: none !important;
+	}
+</style>
+
+<script>
+	import { form, post, say } from '../../lib/auth-client';
+	import { qr } from '../../lib/qr';
+
+	const box = document.querySelector<HTMLElement>('[data-two-step]')!;
+	const $ = <T extends Element>(s: string) => box.querySelector<T & HTMLElement>(s)!;
+	const show = (s: string, yes: boolean) => { const el = box.querySelector<HTMLElement>(s); if (el) el.hidden = !yes; };
+	const password = (f: FormData) => (f.has('password') ? { password: f.get('password') } : {});
+	let codes: string[] = [];
+	const showCodes = () => {
+		show('[data-form="two-step-on"]', false);
+		show('[data-setup]', false);
+		show('[data-manage]', false);
+		show('.auth-alert', false);
+		show('[data-codes]', true);
+		$('[data-code-list]').textContent = codes.join('\n');
+		$('[data-codes-title]').focus();
+	};
+
+	form('two-step-on', async (f) => {
+		const r = await post('/api/auth/two-factor/enable', password(f));
+		if (!r.ok) return r;
+		codes = r.data.backupCodes;
+		const uri = new URL(r.data.totpURI);
+		uri.pathname = `${uri.pathname.split(':')[0]}:${encodeURIComponent(box.dataset.label!)}`;
+		const dark = qr(uri.href);
+		const svg = $<SVGSVGElement>('[data-qr]');
+		svg.setAttribute('viewBox', `-4 -4 ${dark.length + 8} ${dark.length + 8}`);
+		const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+		path.setAttribute('d', dark.flatMap((row, y) => row.flatMap((d, x) => (d ? [`M${x} ${y}h1v1h-1z`] : []))).join(''));
+		path.setAttribute('shape-rendering', 'crispEdges');
+		svg.replaceChildren(path);
+		$('[data-secret]').textContent = uri.searchParams.get('secret')!.match(/.{1,4}/g)!.join(' ');
+		$('[data-uri]').setAttribute('href', uri.href);
+		show('[data-form="two-step-on"]', false);
+		show('[data-setup]', true);
+		return r;
+	});
+	form('two-step-check', (f) => post('/api/auth/two-factor/verify-totp', { code: f.get('code') }), showCodes);
+	form('two-step-codes', async (f) => {
+		const r = await post('/api/auth/two-factor/generate-backup-codes', password(f));
+		if (r.ok) codes = r.data.backupCodes;
+		return r;
+	}, showCodes);
+	form('two-step-off', (f) => post('/api/auth/two-factor/disable', password(f)), () => location.reload());
+
+	$('[data-codes-copy]').addEventListener('click', async (e) => {
+		await navigator.clipboard.writeText(codes.join('\n'));
+		(e.target as HTMLElement).textContent = say('Copied', 'Copiado');
+	});
+	$('[data-codes-save]').addEventListener('click', () => {
+		const a = document.createElement('a');
+		a.href = URL.createObjectURL(new Blob([`wow.pirson.dev\n\n${codes.join('\n')}\n`], { type: 'text/plain' }));
+		a.download = say('wow-pirson-backup-codes.txt', 'wow-pirson-codigos-de-respaldo.txt');
+		a.click();
+		URL.revokeObjectURL(a.href);
+	});
+	// back to what brought the staff here: the panel
+	$('[data-codes-done]').addEventListener('click', () => (new URLSearchParams(location.search).has('staff') ? (location.href = '/admin/') : location.reload()));
+</script>

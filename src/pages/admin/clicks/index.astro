@@ -1,132 +1,397 @@
 ---
-// Click map: the page itself in a frame, with a dot for every click, for desktop or mobile widths.
+// Click map: the real page in a frame, with heat on the things people clicked. Clicks are tied to elements, not to
+// coordinates, so they fall in place whatever screen each visitor had.
 import Admin from '../../../components/admin/Admin.astro';
+import Range from '../../../components/admin/Range.astro';
+import WhoSelect from '../../../components/admin/WhoSelect.astro';
 import { db } from '../../../lib/db';
-import { RANGES, days, since } from '../../../lib/admin';
+import { days, rangeName, since, who } from '../../../lib/admin';
+import { isDead, kind, targets, type Click } from '../../../lib/clicks';
+import { isPath } from '../../../lib/event';
 
 export const prerender = false;
 
 const d = days(Astro.url);
+const w = who(Astro.url);
 const mobile = Astro.url.searchParams.get('device') === 'mobile';
-const width = mobile ? 390 : 1280;
-const range = mobile ? '(data->>\'w\')::int < 768' : '(data->>\'w\')::int >= 1024';
-const paths = (
-	await db.query<{ path: string; n: number }>(`select path, count(*)::int as n from event where type = 'click' and ts > ${since(d)} group by path order by n desc limit 100`)
-).rows;
-const path = Astro.url.searchParams.get('path') ?? paths[0]?.path;
-const clicks = path
-	? (await db.query<{ x: number; y: number }>(`select (data->>'x')::float as x, (data->>'y')::int as y from event where type = 'click' and path = $1 and ts > ${since(d)} and ${range} limit 5000`, [path])).rows
-	: [];
-const targets = path
-	? (
-			await db.query<{ el: string; text: string; href: string | null; n: number }>(
-				`select data->>'el' as el, data->>'text' as text, data->>'href' as href, count(*)::int as n from event where type = 'click' and path = $1 and ts > ${since(d)} group by 1, 2, 3 order by n desc limit 25`,
-				[path],
-			)
-		).rows
-	: [];
-const height = Math.min(10000, Math.max(900, ...clicks.map((c) => c.y + 400)));
-const link = (o: Record<string, string>) => '?' + new URLSearchParams({ path: path ?? '', days: String(d), device: mobile ? 'mobile' : 'desktop', ...o });
+const width = `(e.data->>'w')::float ${mobile ? '<' : '>='} 768`;
+const base = `from event e where e.ts > ${since(d)} and ${w.sql}`;
+const asked = Astro.url.searchParams.get('path');
+const paths = (await db.query<{ path: string; n: number }>(`select e.path, count(*)::int as n ${base} and e.type = 'click' and ${width} group by e.path order by n desc limit 200`, [w.arg])).rows;
+const path = isPath(asked) ? asked : paths[0]?.path;
+
+const [clicks, [seen], devices] = path
+	? await Promise.all([
+			db.query<Click>(
+				`select e.data->>'q' as q, coalesce(e.data->>'el', '') as el, e.data->>'text' as text, e.data->>'href' as href, (e.data->>'rx')::float as rx, (e.data->>'ry')::float as ry,
+				        (e.data->>'x')::float as x, (e.data->>'y')::float as y, (e.data->>'w')::float as w
+				   ${base} and e.type = 'click' and ${width} and e.path = $2 order by e.ts desc limit 5000`,
+				[w.arg, path],
+			).then((r) => r.rows),
+			db.query<{ people: number; visits: number; clicked: number }>(
+				`select count(distinct coalesce(e.user_id, e.visitor)) filter (where e.type = 'click')::int as people, count(distinct e.visit)::int as visits,
+				        count(distinct e.visit) filter (where e.type = 'click')::int as clicked ${base} and e.path = $2`,
+				[w.arg, path],
+			).then((r) => r.rows),
+			db.query<{ mobile: boolean; n: number }>(`select (e.data->>'w')::float < 768 as mobile, count(*)::int as n ${base} and e.type = 'click' and e.path = $2 group by 1`, [w.arg, path]).then((r) => r.rows),
+		])
+	: [[], [], []];
+const all = targets(clicks);
+const top = all.slice(0, 40);
+const dead = all.filter((t) => isDead(t.el)).reduce((n, t) => n + t.n, 0);
+const n = (device: boolean) => devices.find((r) => r.mobile === device)?.n ?? 0;
+const link = (o: Record<string, string>) => '?' + new URLSearchParams({ ...(path && { path }), days: String(d), device: mobile ? 'mobile' : 'desktop', who: w.value, ...o });
+const pct = (x: number, of: number) => (of ? Math.round((x / of) * 100) : 0);
 ---
 
-<Admin title="Mapa de clics" subtitle="Dónde pulsan los visitantes en cada página">
-	<form class="toolbar mb" method="get">
-		<select name="path" aria-label="Página" onchange="this.form.submit()">
-			{paths.map((p) => <option value={p.path} selected={p.path === path}>{`${p.path} (${p.n})`}</option>)}
-		</select>
+<Admin title="Mapa de clics" subtitle="Qué pulsa la gente en cada página. Solo cuenta a quien acepta las analíticas; tus propios clics no se guardan.">
+	<Range slot="actions" d={d} />
+
+	<form class="toolbar card mb" method="get">
+		<label>
+			Página
+			<select name="path" onchange="this.form.submit()">
+				{path && !paths.some((p) => p.path === path) && <option value={path} selected>{path} (0)</option>}
+				{paths.map((p) => <option value={p.path} selected={p.path === path}>{`${p.path} (${p.n})`}</option>)}
+			</select>
+		</label>
+		<label onchange="this.closest('form').submit()">
+			De quién
+			<WhoSelect value={w.value} d={d} type="click" />
+		</label>
+		<div class="field">
+			<span id="device-l">Pantalla</span>
+			<span class="range" role="group" aria-labelledby="device-l">
+				<a href={link({ device: 'desktop' })} aria-current={!mobile ? 'page' : undefined}>Ordenador ({n(false)})</a>
+				<a href={link({ device: 'mobile' })} aria-current={mobile ? 'page' : undefined}>Móvil ({n(true)})</a>
+			</span>
+		</div>
 		<input type="hidden" name="days" value={d} />
 		<input type="hidden" name="device" value={mobile ? 'mobile' : 'desktop'} />
-		<span class="range">{RANGES.map((r) => <a href={link({ days: String(r) })} aria-current={r === d ? 'page' : undefined}>{r === 1 ? '24 h' : `${r} días`}</a>)}</span>
-		<span class="range">
-			<a href={link({ device: 'desktop' })} aria-current={!mobile ? 'page' : undefined}>Escritorio</a>
-			<a href={link({ device: 'mobile' })} aria-current={mobile ? 'page' : undefined}>Móvil</a>
-		</span>
 	</form>
 
 	{
 		!path ? (
-			<p class="card empty">Aún no hay clics (solo se registran los de quien acepta las analíticas).</p>
+			<p class="card empty">No hay clics con estos filtros en {rangeName(d)}. Prueba con más días, «Todo el mundo» o la otra pantalla.</p>
 		) : (
-			<div class="grid clicks">
-				<div class="card frame">
-					<p class="muted">{clicks.length} clics en {mobile ? 'móvil' : 'escritorio'}</p>
-					<div class="stage" data-stage={width} style={`width:${width}px;height:${height}px`}>
-						<iframe src={path} width={width} height={height} scrolling="no" title={`Página ${path}`} />
-						{clicks.map((c) => (
-							<i style={`left:${c.x * width}px;top:${c.y}px`} />
-						))}
+			<>
+				<div class="kpis">
+					<div class="card kpi hero"><b>{clicks.length}</b><span>Clics</span><small>en esta página</small></div>
+					<div class="card kpi"><b>{seen.people}</b><span>Personas</span><small>que pulsaron algo</small></div>
+					<div class="card kpi"><b>{pct(seen.clicked, seen.visits)} %</b><span>Visitas con clic</span><small>{seen.clicked} de {seen.visits}, en cualquier pantalla</small></div>
+					<div class="card kpi"><b>{dead}</b><span>Clics en vano</span><small>donde no hay nada que pulsar</small></div>
+				</div>
+
+				<div class="clicks">
+					<div class="card frame">
+						<div class="legend">
+							<span>Pocos clics</span><i aria-hidden="true"></i><span>Muchos</span>
+							<span class="muted">Los números son el puesto en la lista. Desplázate por la página como un visitante.</span>
+							<a href={path} target="_blank" rel="noopener">Abrir la página ↗</a>
+						</div>
+						<div class="stage" data-stage data-width={mobile ? 390 : 1440} data-src={path} data-targets={JSON.stringify(all.slice(0, 400))}>
+							<iframe title={`Página ${path} con sus clics`}></iframe>
+						</div>
+						<p class="muted note" data-note role="status">Cargando la página…</p>
+					</div>
+
+					<div class="card list" tabindex="0" role="region" aria-labelledby="top-h">
+						<h2 id="top-h">Lo más pulsado</h2>
+						{all.length === 0 && <p class="empty">Nadie ha pulsado aquí con estos filtros.</p>}
+						<ol>
+							{top.map((t, i) => (
+								<li>
+									<button type="button" data-target={i}>
+										<b class="rank">{i + 1}</b>
+										<span class="what">
+											<span class="name">{t.text || t.href || (t.el.includes('#') ? t.el : 'Sin nombre')}</span>
+											<small>
+												{kind(t.el)}
+												{t.href && <> → {t.href}</>}
+											</small>
+										</span>
+										<span class="count"><b>{t.n}</b><small>{pct(t.n, clicks.length)} %</small></span>
+										<i class="share" style={`width:${(t.n / top[0].n) * 100}%`} aria-hidden="true"></i>
+									</button>
+								</li>
+							))}
+						</ol>
+						{all.length > top.length && <p class="muted">Y {all.length - top.length} sitios más, con {all[top.length].n} o menos cada uno.</p>}
 					</div>
 				</div>
-				<div class="card" tabindex="0" role="region" aria-labelledby="top-h">
-					<h2 id="top-h">Lo más pulsado</h2>
-					<table>
-						<thead><tr><th>Elemento</th><th class="n">Clics</th></tr></thead>
-						<tbody>
-							{targets.map((t) => (
-								<tr>
-									<td>
-										<code>{t.el}</code> {t.text && <>«{t.text}»</>}
-										{t.href && <div class="muted">→ {t.href}</div>}
-									</td>
-									<td class="n">{t.n}</td>
-								</tr>
-							))}
-						</tbody>
-					</table>
-				</div>
-			</div>
+			</>
 		)
 	}
 </Admin>
 
 <script>
-	// the whole page width in sight at any size: the preview shrinks to its card
+	import { find, isDead, kind, type Target } from '../../../lib/clicks';
+
 	const stage = document.querySelector<HTMLElement>('[data-stage]');
-	if (stage) new ResizeObserver(([e]) => (stage.style.zoom = String(Math.min(1, e.contentRect.width / Number(stage.dataset.stage))))).observe(stage.parentElement!);
+	if (stage) {
+		const frame = stage.querySelector('iframe')!;
+		const note = document.querySelector<HTMLElement>('[data-note]')!;
+		const all: Target[] = JSON.parse(stage.dataset.targets!);
+		const width = Number(stage.dataset.width);
+		const rows = [...document.querySelectorAll<HTMLElement>('[data-target]')];
+		const R = width < 768 ? 24 : 34; // size of a click's spot
+
+		// blue, green, yellow, red: 256 steps to paint each pixel by how many spots pile up on it
+		const ramp = (() => {
+			const c = Object.assign(document.createElement('canvas'), { width: 256, height: 1 }).getContext('2d')!;
+			const g = c.createLinearGradient(0, 0, 256, 0);
+			for (const [at, color] of [[0, '#2563eb'], [0.35, '#22c55e'], [0.65, '#facc15'], [1, '#ef4444']] as const) g.addColorStop(at, color);
+			c.fillStyle = g;
+			c.fillRect(0, 0, 256, 1);
+			return c.getImageData(0, 0, 256, 1).data;
+		})();
+		const spot = Object.assign(document.createElement('canvas'), { width: R * 2, height: R * 2 });
+		{
+			const c = spot.getContext('2d')!;
+			const g = c.createRadialGradient(R, R, 0, R, R, R);
+			g.addColorStop(0, '#000');
+			g.addColorStop(1, 'transparent');
+			c.fillStyle = g;
+			c.fillRect(0, 0, R * 2, R * 2);
+		}
+
+		let places: (Element | null)[] = [];
+		let lit = -1;
+		let draw = () => {};
+
+		// the page keeps its real width and shrinks to its card
+		new ResizeObserver(([e]) => {
+			const zoom = Math.min(1, e.contentRect.width / width);
+			frame.style.cssText = `width:${width}px;height:${Math.round((innerHeight * 0.78) / zoom)}px;zoom:${zoom}`;
+		}).observe(stage);
+
+		frame.addEventListener('load', () => {
+			const win = frame.contentWindow!;
+			const doc = frame.contentDocument!;
+			const style = doc.createElement('style');
+			style.textContent = '[data-consent]{display:none!important} html{scroll-behavior:auto!important}';
+			doc.head.append(style);
+			// a sheet over the window of the page: paints the heat where each element is right now, and stops the clicks
+			const sheet = doc.createElement('canvas');
+			sheet.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647';
+			doc.documentElement.append(sheet);
+			const c = sheet.getContext('2d', { willReadFrequently: true })!;
+			places = all.map((t) => find(doc, t));
+
+			// how many clicks the hottest spot has: that one is red
+			const cells = new Map<string, number>();
+			const points = all.map((t, i) => {
+				const r = places[i]?.getBoundingClientRect();
+				if (!r?.width) return [];
+				const list: [number, number][] = [...t.points];
+				if (!isDead(t.el)) while (list.length < t.n) list.push([0.5, 0.5]); // clicks saved without their point
+				for (const [x, y] of list) {
+					const k = `${i} ${Math.round((x * r.width) / R)} ${Math.round((y * r.height) / R)}`;
+					cells.set(k, (cells.get(k) ?? 0) + 1);
+				}
+				return list;
+			});
+			const strength = Math.max(0.12, Math.min(0.75, 1 / Math.max(1, ...cells.values())));
+
+			let queued = false;
+			draw = () => {
+				if (queued) return;
+				queued = true;
+				win.requestAnimationFrame(() => {
+					queued = false;
+					const [W, H] = [win.innerWidth, win.innerHeight];
+					sheet.width = W; // also wipes it
+					sheet.height = H;
+					c.globalAlpha = strength;
+					const rects = places.map((e) => e?.getBoundingClientRect());
+					points.forEach((list, i) => {
+						const r = rects[i];
+						if (!r?.width || r.bottom < -R || r.top > H + R) return;
+						for (const [x, y] of list) c.drawImage(spot, r.left + x * r.width - R, r.top + y * r.height - R);
+					});
+					const img = c.getImageData(0, 0, W, H);
+					for (let p = 3; p < img.data.length; p += 4) {
+						const a = img.data[p];
+						if (!a) continue;
+						img.data[p - 3] = ramp[a * 4];
+						img.data[p - 2] = ramp[a * 4 + 1];
+						img.data[p - 1] = ramp[a * 4 + 2];
+						img.data[p] = Math.min(210, a * 2);
+					}
+					c.putImageData(img, 0, 0);
+					c.globalAlpha = 1;
+					c.font = '700 13px system-ui';
+					c.textAlign = 'center';
+					c.textBaseline = 'middle';
+					rects.forEach((r, i) => {
+						if (!r?.width || r.bottom < 0 || r.top > H || (i >= 10 && i !== lit)) return;
+						const on = i === lit;
+						if (on) {
+							c.lineWidth = 3;
+							c.strokeStyle = '#fff';
+							c.strokeRect(r.left - 3, r.top - 3, r.width + 6, r.height + 6);
+						}
+						const [x, y] = [Math.max(12, Math.min(W - 12, r.left)), Math.max(12, r.top)];
+						c.beginPath();
+						c.arc(x, y, on ? 14 : 11, 0, 7);
+						c.fillStyle = on ? '#fff' : '#10111a';
+						c.fill();
+						c.lineWidth = 1.5;
+						c.strokeStyle = on ? '#10111a' : '#fff';
+						c.stroke();
+						c.fillStyle = on ? '#10111a' : '#fff';
+						c.fillText(String(i + 1), x, y + 1);
+					});
+				});
+			};
+			win.addEventListener('scroll', draw, { passive: true, capture: true });
+			doc.addEventListener('transitionend', draw);
+			new win.ResizeObserver(draw).observe(doc.documentElement);
+			draw();
+
+			// pointing at something lights its row in the list
+			sheet.addEventListener('mousemove', (e) => {
+				let best = -1;
+				let area = Infinity;
+				places.forEach((el, i) => {
+					const r = el?.getBoundingClientRect();
+					if (r && r.width && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && r.width * r.height < area) (best = i), (area = r.width * r.height);
+				});
+				light(best);
+				const t = all[best];
+				sheet.title = t ? `${best + 1}. ${kind(t.el)} «${t.text}»: ${t.n} ${t.n === 1 ? 'clic' : 'clics'}` : '';
+			});
+
+			// what could not be painted, said out loud
+			const sum = (test: (t: Target, i: number) => boolean) => all.reduce((n, t, i) => n + (test(t, i) ? t.n : 0), 0);
+			const gone = sum((t, i) => !places[i] || (isDead(t.el) && !t.points.length));
+			const shut = sum((_, i) => !!places[i] && !places[i]!.getClientRects().length);
+			rows.forEach((row, i) => {
+				const why = !places[i] ? 'ya no está en la página' : !places[i]!.getClientRects().length ? 'en un menú o ventana, cerrado en el mapa' : '';
+				if (why) row.querySelector('small')!.append(` · ${why}`);
+			});
+			const say = (n: number, one: string, many: string) => (n ? `${n} ${n === 1 ? one : many}` : '');
+			note.textContent = [
+				say(gone, 'clic no se puede pintar: era', 'clics no se pueden pintar: eran') + (gone ? ' en algo que ya no está en la página.' : ''),
+				say(shut, 'clic fue', 'clics fueron') + (shut ? ' dentro de un menú o ventana que aquí está cerrado; búscalos en la lista.' : ''),
+			].filter(Boolean).join(' ') || 'Todos los clics están pintados en su sitio.';
+		});
+		frame.src = stage.dataset.src!;
+
+		function light(i: number) {
+			if (i === lit) return;
+			lit = i;
+			rows.forEach((r, j) => r.toggleAttribute('data-on', i === j));
+			draw();
+		}
+		rows.forEach((row, i) => {
+			row.addEventListener('mouseenter', () => light(i));
+			row.addEventListener('focus', () => light(i));
+			row.addEventListener('mouseleave', () => light(-1));
+			row.addEventListener('click', () => {
+				places[i]?.scrollIntoView({ block: 'center' });
+				draw();
+			});
+		});
+	}
 </script>
 
 <style>
-	.toolbar {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.6rem;
-		align-items: center;
-	}
-	.toolbar select {
-		max-width: 100%;
-		padding-block: 0.5rem;
-	}
 	.clicks {
-		grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+		display: grid;
+		gap: 1rem;
+		grid-template-columns: minmax(0, 7fr) minmax(19rem, 3fr);
 		align-items: start;
 	}
-	/* narrow screens: the preview scrolls inside its card, the table goes below */
-	@media (max-width: 60rem) {
+	.legend {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem 0.6rem;
+		align-items: center;
+		margin-bottom: 0.8rem;
+		font-size: 0.8rem;
+	}
+	.legend i {
+		width: 7rem;
+		height: 0.6rem;
+		border-radius: 99px;
+		background: linear-gradient(90deg, #2563eb, #22c55e 35%, #facc15 65%, #ef4444);
+	}
+	.legend a {
+		margin-left: auto;
+	}
+	.stage iframe {
+		display: block;
+		margin-inline: auto;
+		border: 0;
+		border-radius: 8px;
+		background: #07080c;
+	}
+	.note {
+		margin: 0.8rem 0 0;
+	}
+	.list {
+		max-height: calc(78vh + 6rem);
+	}
+	.list ol {
+		display: grid;
+		gap: 0.25rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.list button {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+		gap: 0.6rem;
+		align-items: center;
+		width: 100%;
+		padding: 0.5rem 0.6rem 0.65rem;
+		border: 1px solid transparent;
+		border-radius: 10px;
+		background: none;
+		color: var(--text);
+		font-weight: 500;
+		text-align: left;
+		white-space: normal;
+	}
+	.list button:is(:hover, [data-on]) {
+		border-color: var(--line);
+		background: rgb(196 127 243 / 0.1);
+	}
+	.rank {
+		color: var(--muted);
+		text-align: right;
+	}
+	.what {
+		display: grid;
+	}
+	.name {
+		font-weight: 650;
+		overflow-wrap: anywhere;
+	}
+	.list small {
+		color: var(--muted);
+		overflow-wrap: anywhere;
+	}
+	.count {
+		display: grid;
+		justify-items: end;
+		font-variant-numeric: tabular-nums;
+	}
+	.share {
+		position: absolute;
+		left: 0.6rem;
+		bottom: 0.25rem;
+		max-width: calc(100% - 1.2rem);
+		height: 2px;
+		border-radius: 2px;
+		background: var(--accent);
+	}
+	@media (width < 75rem) {
 		.clicks {
 			grid-template-columns: minmax(0, 1fr);
 		}
-	}
-	.frame {
-		overflow: auto;
-		scrollbar-gutter: stable;
-		max-height: 85vh;
-		max-width: 100%;
-	}
-	.stage {
-		position: relative;
-	}
-	.stage iframe {
-		border: 0;
-		pointer-events: none;
-		display: block;
-	}
-	.stage i {
-		position: absolute;
-		width: 22px;
-		height: 22px;
-		margin: -11px 0 0 -11px;
-		border-radius: 50%;
-		background: radial-gradient(circle, rgba(255, 60, 40, 0.55), rgba(255, 160, 0, 0.15) 60%, transparent 70%);
-		pointer-events: none;
 	}
 </style>

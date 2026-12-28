@@ -1,82 +1,77 @@
 ---
-// Every account: how it signs in, last IP and place, activity, ban / unban (account or IP) and, for admins, its role.
+// Every account, with search. What can be done to one lives in its own page (users/[id].astro).
 import Admin from '../../../components/admin/Admin.astro';
 import { db } from '../../../lib/db';
-import { when } from '../../../lib/admin';
+import { isStaff, when } from '../../../lib/admin';
 import { hasRealEmail } from '../../../lib/auth';
-import { isStaff } from '../../../lib/admin';
+import { placeName } from '../../../lib/place';
 
 export const prerender = false;
 
-const { rows } = await db.query<{ id: string; name: string; email: string; emailVerified: boolean; role: string | null; banned: boolean | null; banReason: string | null; createdAt: Date; providers: string[]; ip: string | null; seen: Date | null; events: number; country: string | null }>(
-	`select u.id, u.name, u.email, u."emailVerified", u.role, u.banned, u."banReason", u."createdAt",
-	        (select array_agg(a."providerId") from account a where a."userId" = u.id) as providers,
-	        s."ipAddress" as ip, s."updatedAt" as seen,
-	        (select count(*)::int from event e where e.user_id = u.id) as events,
-	        (select e.country from event e where e.user_id = u.id order by e.ts desc limit 1) as country
-	   from "user" u
-	   left join lateral (select "ipAddress", "updatedAt" from session where "userId" = u.id order by "updatedAt" desc limit 1) s on true
-	  order by u."createdAt" desc`,
-);
-const me = Astro.locals.session!.user.id;
 const amAdmin = Astro.locals.session!.user.role === 'admin';
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
+const SHOW: Record<string, [string, string]> = {
+	all: ['Todas', 'true'],
+	staff: ['Equipo', `u.role in ('admin', 'moderator')`],
+	banned: ['Baneadas', 'u.banned'],
+	unconfirmed: ['Sin confirmar el correo', `not u."emailVerified" and u.email not like '%@battlenet.invalid'`],
+};
+const show = SHOW[Astro.url.searchParams.get('show') ?? ''] ? Astro.url.searchParams.get('show')! : 'all';
+const { rows } = await db.query<{ id: string; name: string; email: string; emailVerified: boolean; role: string | null; banned: boolean | null; banReason: string | null; twoFactorEnabled: boolean | null; createdAt: Date; providers: string[] | null; seen: Date | null; country: string | null; city: string | null; countries: number; total: number }>(
+	`select u.id, u.name, u.email, u."emailVerified", u.role, u.banned, u."banReason", u."twoFactorEnabled", u."createdAt",
+	        (select array_agg(a."providerId") from account a where a."userId" = u.id) as providers,
+	        l.ts as seen, l.country, l.city,
+	        (select count(distinct country)::int from login where user_id = u.id) as countries,
+	        count(*) over ()::int as total
+	   from "user" u left join lateral (select ts, country, city from login where user_id = u.id order by ts desc limit 1) l on true
+	  where ${SHOW[show][1]} and ($1 = '%%' or u.name ilike $1 or u.email ilike $1)
+	  order by u."createdAt" desc limit 300`,
+	[`%${q.replace(/[\\%_]/g, '\\$&')}%`],
+);
+const PROVIDER: Record<string, string> = { credential: 'correo', google: 'Google', battlenet: 'Battle.net' };
+const total = rows[0]?.total ?? 0;
 ---
 
-<Admin title={`Usuarios (${rows.length})`}>
+<Admin title="Usuarios" subtitle="Abre una cuenta para ver sus accesos, banearla o cambiar su rol.">
+	<form class="toolbar card mb" method="get">
+		<label>
+			Buscar
+			<input type="search" name="q" value={q} placeholder="Nombre o correo" />
+		</label>
+		<label>
+			Cuentas
+			<select name="show" onchange="this.form.submit()">
+				{Object.entries(SHOW).map(([k, [name]]) => <option value={k} selected={k === show}>{name}</option>)}
+			</select>
+		</label>
+		<button>Buscar</button>
+	</form>
 	<div class="card" tabindex="0" role="region" aria-label="Usuarios">
 		<table>
-			<thead><tr><th>Usuario</th><th>Correo</th><th>Entra con</th><th>Alta</th><th>Última sesión</th><th>IP · país</th><th class="n">Eventos</th><th>Estado</th><th /></tr></thead>
+			<thead><tr><th>Usuario</th><th>Correo</th><th>Entra con</th><th>Dos pasos</th><th>Alta</th><th>Último acceso</th><th>Desde</th><th>Estado</th></tr></thead>
 			<tbody>
 				{
-					rows.map((u) => (
-						<tr id={`u-${u.id}`}>
-							<td>
-								{u.name} {isStaff(u.role) && <span class="tag accent">{u.role === 'admin' ? 'admin' : 'moderador'}</span>}
-							</td>
-							<td>{hasRealEmail(u.email) ? <>{u.email} {!u.emailVerified && <span class="tag">sin confirmar</span>}</> : <span class="muted">—</span>}</td>
-							<td>{(u.providers ?? []).join(', ')}</td>
-							<td>{when(u.createdAt)}</td>
-							<td>{u.seen ? when(u.seen) : '—'}</td>
-							<td class="muted">{[u.ip, u.country].filter(Boolean).join(' · ') || '—'}</td>
-							<td class="n">{u.events > 0 ? <a href={`/admin/visits/?user=${u.id}`}>{u.events}</a> : 0}</td>
-							<td>{u.banned ? <span class="tag bad" title={u.banReason ?? ''}>baneado</span> : <span class="tag good">activo</span>}</td>
-							<td>
-								{u.id !== me && amAdmin && (
-									<form class="inline" method="post" action="/api/admin/user">
-										<input type="hidden" name="userId" value={u.id} />
-										<select name="role" aria-label={`Rol de ${u.name}`}>
-											<option value="user" selected={!isStaff(u.role)}>Usuario</option>
-											<option value="moderator" selected={u.role === 'moderator'}>Moderador</option>
-											<option value="admin" selected={u.role === 'admin'}>Admin</option>
-										</select>
-										<button name="action" value="role">Cambiar rol</button>
-									</form>
-								)}
-								{u.id !== me && (amAdmin || !isStaff(u.role)) && (
-									<form class="inline" method="post" action="/api/admin/user">
-										<input type="hidden" name="userId" value={u.id} />
-										{u.banned ? (
-											<button name="action" value="unban">Desbanear</button>
-										) : (
-											<>
-												<input name="reason" placeholder="Motivo" size="10" />
-												<button class="bad" name="action" value="ban">Banear cuenta</button>
-											</>
-										)}
-									</form>
-								)}
-								{u.id !== me && u.ip && (amAdmin || !isStaff(u.role)) && (
-									<form class="inline" method="post" action="/api/admin/ban-ip">
-										<input type="hidden" name="ip" value={u.ip} />
-										<input type="hidden" name="reason" value={`usuario ${u.name}`} />
-										<button class="bad">Banear IP</button>
-									</form>
-								)}
-							</td>
-						</tr>
-					))
+					rows.map((u) => {
+						const hidden = !amAdmin && isStaff(u.role); // a moderator does not see the staff's data
+						return (
+							<tr>
+								<td>
+									{hidden ? u.name : <a href={`/admin/users/${u.id}/`}>{u.name}</a>} {isStaff(u.role) && <span class="tag accent">{u.role === 'admin' ? 'admin' : 'moderador'}</span>}
+								</td>
+								<td>{hidden || !hasRealEmail(u.email) ? <span class="muted">—</span> : <>{u.email} {!u.emailVerified && <span class="tag">sin confirmar</span>}</>}</td>
+								<td>{(u.providers ?? []).map((p) => PROVIDER[p] ?? p).join(', ') || '—'}</td>
+								<td>{u.twoFactorEnabled ? <span class="tag good">sí</span> : <span class="muted">no</span>}</td>
+								<td>{when(u.createdAt)}</td>
+								<td>{u.seen && !hidden ? when(u.seen) : '—'}</td>
+								<td>{(!hidden && placeName(u)) || '—'} {!hidden && u.countries > 1 && <span class="tag bad">{u.countries} países</span>}</td>
+								<td>{u.banned ? <span class="tag bad" title={u.banReason ?? ''}>baneada</span> : <span class="tag good">activa</span>}</td>
+							</tr>
+						);
+					})
 				}
 			</tbody>
 		</table>
+		{rows.length === 0 && <p class="empty">Ninguna cuenta con esa búsqueda.</p>}
 	</div>
+	<p class="muted">{total} {total === 1 ? 'cuenta' : 'cuentas'}{total > rows.length && `, las ${rows.length} más recientes`}.</p>
 </Admin>

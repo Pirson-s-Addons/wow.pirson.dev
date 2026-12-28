@@ -3,7 +3,7 @@ const FROM = process.env.MAIL_FROM ?? "Pirson's Addons <no-reply@pirson.dev>";
 const SITE = 'https://wow.pirson.dev';
 
 export type Lang = 'en' | 'es';
-export type Kind = 'verify' | 'reset' | 'welcome' | 'password' | 'report' | 'status';
+export type Kind = 'verify' | 'reset' | 'welcome' | 'password' | 'twoStepOff' | 'report' | 'status';
 
 // Which language the reader used: a link's callbackURL, or else the page itself (/es/... is Spanish).
 // Takes several candidates (a link, a request URL, its referer); any Spanish one wins.
@@ -91,6 +91,24 @@ const COPY: Record<Kind, Record<Lang, { subject: string; preheader: string; head
 			body: 'La contraseña de tu cuenta acaba de cambiarse. Si has sido tú, no tienes que hacer nada.',
 			button: 'No he sido yo: restablecer contraseña',
 			note: 'Si crees que otra persona ha entrado en tu cuenta, cambia también la contraseña de tu correo.',
+		},
+	},
+	twoStepOff: {
+		en: {
+			subject: 'Two-step verification was turned off',
+			preheader: 'If it was you, there is nothing to do.',
+			heading: 'Two-step verification is off',
+			body: 'Your account no longer asks for a code when signing in. If it was you, there is nothing to do.',
+			button: 'Check my account',
+			note: 'If it wasn’t you, sign in, change your password, close the other sessions and turn it on again.',
+		},
+		es: {
+			subject: 'Se ha desactivado la verificación en dos pasos',
+			preheader: 'Si has sido tú, no tienes que hacer nada.',
+			heading: 'La verificación en dos pasos está desactivada',
+			body: 'Tu cuenta ya no pide un código al iniciar sesión. Si has sido tú, no tienes que hacer nada.',
+			button: 'Revisar mi cuenta',
+			note: 'Si no has sido tú, entra, cambia la contraseña, cierra las demás sesiones y vuelve a activarla.',
 		},
 	},
 	// {title} and {status} are filled in by sendMail's vars

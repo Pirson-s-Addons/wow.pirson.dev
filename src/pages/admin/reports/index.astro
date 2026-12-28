@@ -29,7 +29,7 @@ const { rows } = await db.query<{ kind: string; title: string; lang: string; thr
 								<td>{when(r.created_at)}</td>
 								<td>{r.kind === 'bug' ? <span class="tag bad">bug</span> : <span class="tag accent">idea</span>}</td>
 								<td><a href={`https://discord.com/channels/${r.guild_id}/${r.thread_id}`} target="_blank" rel="noopener">{r.title} ↗</a></td>
-								<td><a href={`/admin/users/#u-${r.user_id}`}>{r.name}</a></td>
+								<td><a href={`/admin/users/${r.user_id}/`}>{r.name}</a></td>
 								<td>{r.lang.toUpperCase()}</td>
 							</tr>
 						))}

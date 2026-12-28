@@ -1,6 +1,7 @@
 // Analytics events from the tracker (components/Tracker.astro), sent with sendBeacon as text/plain JSON.
 import type { APIRoute } from 'astro';
-import { db } from '../../lib/db';
+import { db, geo } from '../../lib/db';
+import { clean, isPath } from '../../lib/event';
 import { touch } from '../../lib/live';
 import { isBot, parseUA } from '../../lib/ua';
 
@@ -30,20 +31,17 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	} catch {
 		return new Response(null, { status: 400 });
 	}
-	if (typeof e.t !== 'string' || !TYPES.has(e.t) || typeof e.p !== 'string' || !e.p.startsWith('/') || e.p.length > 300) return new Response(null, { status: 400 });
+	if (typeof e?.t !== 'string' || !TYPES.has(e.t) || !isPath(e.p)) return new Response(null, { status: 400 });
 	// Without consent the tracker sends no ids, and only the anonymous page view is kept.
 	const visitor = typeof e.v === 'string' && ID.test(e.v) ? e.v : null;
 	const visit = typeof e.s === 'string' && ID.test(e.s) ? e.s : null;
 	if (!visitor && e.t !== 'pageview') return ok();
-	const data = (e.d && typeof e.d === 'object' ? e.d : {}) as Record<string, unknown>;
+	const data = clean(e.t, e.d);
 
-	const h = request.headers;
 	const { browser, os, device } = parseUA(ua);
-	const cityRaw = h.get('cf-ipcity');
-	const city = cityRaw ? decodeURIComponent(cityRaw) : null;
-	const country = h.get('cf-ipcountry');
+	const { country, city } = geo(request.headers);
 	const user = visitor ? (locals.session?.user.id ?? null) : null;
-	if (visit) touch(visit, e.t, { path: e.p, title: typeof data.title === 'string' ? data.title.slice(0, 120) : undefined, country, city, browser, os, device, user: visitor ? (locals.session?.user.name ?? null) : null });
+	if (visit) touch(visit, e.t, { path: e.p, title: data.title as string | undefined, country, city, browser, os, device, user: visitor ? (locals.session?.user.name ?? null) : null });
 	if (e.t === 'ping') return ok();
 	await db.query(
 		'insert into event (type, path, visitor, visit, user_id, data, ip, country, city, browser, os, device) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)',

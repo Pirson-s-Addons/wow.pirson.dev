@@ -1,0 +1,38 @@
+---
+// "Whose": everybody, with or without an account, or one person in particular. Only people with that kind of event in the period.
+import { db } from '../../lib/db';
+import { since } from '../../lib/admin';
+import { placeName } from '../../lib/place';
+
+const { value, d, type } = Astro.props as { value: string; d: number; type: 'click' | 'pageview' };
+const [users, visitors] = await Promise.all([
+	db.query<{ id: string; name: string; n: number }>(
+		`select u.id, u.name, count(*)::int as n from event e join "user" u on u.id = e.user_id where e.type = $1 and e.ts > ${since(d)} group by u.id, u.name order by n desc limit 200`,
+		[type],
+	),
+	db.query<{ id: string; country: string | null; city: string | null; browser: string; n: number }>(
+		`select e.visitor as id, max(e.country) as country, max(e.city) as city, max(e.browser) as browser, count(*)::int as n
+		   from event e where e.type = $1 and e.visitor is not null and e.user_id is null and e.ts > ${since(d)} group by e.visitor order by n desc limit 40`,
+		[type],
+	),
+]);
+const known = ['all', 'users', 'guests', ...users.rows.map((u) => `u:${u.id}`), ...visitors.rows.map((v) => `v:${v.id}`)].includes(value);
+const name = known ? '' : value.startsWith('u:') ? ((await db.query<{ name: string }>('select name from "user" where id = $1', [value.slice(2)])).rows[0]?.name ?? 'Cuenta borrada') : `Visitante ${value.slice(2, 8)}`;
+---
+
+<select name="who">
+	<option value="all" selected={value === 'all'}>Todo el mundo</option>
+	<option value="users" selected={value === 'users'}>Con cuenta (todos)</option>
+	<option value="guests" selected={value === 'guests'}>Sin cuenta (todos)</option>
+	{!known && <option value={value} selected>{name} (0)</option>}
+	{users.rows.length > 0 && (
+		<optgroup label="Un usuario">
+			{users.rows.map((u) => <option value={`u:${u.id}`} selected={value === `u:${u.id}`}>{`${u.name} (${u.n})`}</option>)}
+		</optgroup>
+	)}
+	{visitors.rows.length > 0 && (
+		<optgroup label="Un visitante sin cuenta">
+			{visitors.rows.map((v) => <option value={`v:${v.id}`} selected={value === `v:${v.id}`}>{`${v.id.slice(0, 6)} · ${placeName(v) ?? 'lugar desconocido'} · ${v.browser} (${v.n})`}</option>)}
+		</optgroup>
+	)}
+</select>

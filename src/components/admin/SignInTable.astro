@@ -1,0 +1,36 @@
+---
+// Sign-ins as a table, newest first. "País nuevo": the first time that account signs in from there.
+import { when } from '../../lib/admin';
+import { countryName, placeName } from '../../lib/place';
+import { parseUA } from '../../lib/ua';
+import type { SignIn } from '../../lib/logins';
+
+const { rows, user = true } = Astro.props as { rows: SignIn[]; user?: boolean };
+const METHOD: Record<string, string> = { email: 'Contraseña', google: 'Google', battlenet: 'Battle.net', link: 'Enlace del correo', unknown: '—' };
+---
+
+<table>
+	<thead><tr><th>Cuándo</th>{user && <th>Usuario</th>}<th>Lugar</th><th>IP</th><th>Dispositivo</th><th>Entró con</th><th>Sesión</th></tr></thead>
+	<tbody>
+		{
+			rows.map((l) => {
+				const { browser, os, device } = parseUA(l.ua ?? '');
+				return (
+					<tr>
+						<td>{when(l.ts)}</td>
+						{user && <td><a href={`/admin/users/${l.user_id}/`}>{l.name}</a></td>}
+						<td>
+							{placeName(l) ?? <span class="muted">desconocido</span>} {l.new_country && <span class="tag bad" title={`Primera vez desde ${countryName(l.country)}`}>país nuevo</span>}
+						</td>
+						<td>
+							{l.ip ? <a href={`/admin/logins/?days=365&q=${encodeURIComponent(l.ip)}`} title="Ver quién más ha entrado desde esta IP">{l.ip}</a> : '—'} {l.sharing > 1 && <span class="tag accent">{l.sharing} cuentas</span>}
+						</td>
+						<td>{l.ua ? `${browser} · ${os} · ${device}` : '—'}</td>
+						<td>{METHOD[l.method] ?? l.method} {l.mfa ? <span class="tag good">+ código</span> : l.mfa === false && <span class="tag bad" title="Su cuenta pide un código y no lo puso: no llegó a entrar">sin código</span>}</td>
+						<td>{l.open ? <span class="tag good">abierta</span> : <span class="muted">cerrada</span>}</td>
+					</tr>
+				);
+			})
+		}
+	</tbody>
+</table>

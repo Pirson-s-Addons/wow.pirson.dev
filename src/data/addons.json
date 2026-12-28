@@ -189,6 +189,18 @@
 			[
 				"WoW Forever",
 				"WoW Forever"
+			],
+			[
+				"MoP Classic",
+				"MoP Classic"
+			],
+			[
+				"TBC Classic",
+				"TBC Classic"
+			],
+			[
+				"Classic Era",
+				"Classic Era"
 			]
 		],
 		"downloads": 23966,
@@ -248,7 +260,7 @@
 			"Todos los tesoros del Rey del Trueno"
 		],
 		"en": "Every Trove of the Thunder King treasure on the Isle of Thunder map.",
-		"es": "Cada tesoro Trove of the Thunder King en el mapa de la Isla del Trueno.",
+		"es": "Todos los tesoros del Rey del Trueno en el mapa de la Isla del Trueno.",
 		"clients": [
 			[
 				"MoP Classic",
@@ -304,7 +316,7 @@
 			"Arregla el mapa del mundo verde"
 		],
 		"en": "Fixes the green world map in non-English clients with the original map art.",
-		"es": "Arregla el mapa del mundo verde en clientes no ingleses con el arte original.",
+		"es": "Arregla el mapa verde si no juegas en inglés, con el arte original del juego.",
 		"clients": [
 			[
 				"WoW Forever",
@@ -332,7 +344,7 @@
 			"La rotación de tu clase, 27 especializaciones"
 		],
 		"en": "Your class rotation on WoW Forever, with a spellbook guide and talent builds.",
-		"es": "La rotación de tu clase en WoW Forever, con guía en el libro y builds de talentos.",
+		"es": "La rotación de tu clase en WoW Forever, con guía en tu libro de hechizos y builds.",
 		"clients": [
 			[
 				"WoW Forever",
@@ -412,8 +424,8 @@
 			"Chat y comunicación"
 		],
 		"one": [
-			"Emojis and a reaction wheel in chat",
-			"Emojis y rueda de reacciones en el chat"
+			"Emojis in chat and a reaction wheel",
+			"Emojis en el chat y rueda de reacciones"
 		],
 		"en": "Emojis in chat and speech bubbles, plus a reaction wheel above your character.",
 		"es": "Emojis en el chat y los bocadillos, y una rueda de reacciones sobre tu personaje.",
@@ -640,7 +652,7 @@
 			"Pregunta a una IA sin salir del juego"
 		],
 		"en": "An in-game chatbot for WoW Forever: ask about the game without alt-tabbing.",
-		"es": "Un chatbot dentro del juego para WoW Forever: pregunta sin salir del juego.",
+		"es": "Pregunta a un chatbot sobre WoW Forever sin salir del juego.",
 		"clients": [
 			[
 				"WoW Forever",
@@ -668,7 +680,7 @@
 			"Sal del grupo de instancia desde el retrato"
 		],
 		"en": "Adds the missing Leave Instance Group option to your portrait menu.",
-		"es": "Añade la opción que falta para salir del grupo de instancia en tu retrato.",
+		"es": "Añade al menú de tu retrato la opción que falta: salir del grupo de instancia.",
 		"clients": [
 			[
 				"MoP Classic",
@@ -724,7 +736,7 @@
 			"Loot-A-Rang con doble clic derecho"
 		],
 		"en": "Double right-click to use the Loot-A-Rang and loot from a distance. No bar slot.",
-		"es": "Doble clic derecho para usar el Loot-A-Rang y despojar a distancia. Sin ranura.",
+		"es": "Doble clic derecho para usar el Loot-A-Rang y despojar a distancia, sin ocupar tu barra.",
 		"clients": [
 			[
 				"MoP Classic",

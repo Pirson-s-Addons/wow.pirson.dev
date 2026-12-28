@@ -9,6 +9,12 @@ const MESSAGES: Record<string, [string, string]> = {
 	INVALID_TOKEN: ['This link has expired. Ask for a new one.', 'El enlace ha caducado. Pide uno nuevo.'],
 	BANNED_USER: ['This account is banned.', 'Esta cuenta está baneada.'],
 	SESSION_EXPIRED: ['Sign in again to do this.', 'Vuelve a iniciar sesión para hacer esto.'],
+	INVALID_CODE: ['Wrong code. Check that your phone has the right time.', 'Código incorrecto. Comprueba que tu móvil tiene bien la hora.'],
+	INVALID_BACKUP_CODE: ['That backup code is wrong or was already used.', 'Ese código de respaldo no es correcto o ya se usó.'],
+	INVALID_TWO_FACTOR_COOKIE: ['Too much time went by. Sign in again.', 'Ha pasado demasiado tiempo. Vuelve a iniciar sesión.'],
+	TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: ['Too many wrong codes. Sign in again.', 'Demasiados códigos incorrectos. Vuelve a iniciar sesión.'],
+	ACCOUNT_TEMPORARILY_LOCKED: ['Too many wrong codes. Wait 15 minutes.', 'Demasiados códigos incorrectos. Espera 15 minutos.'],
+	TWO_FACTOR_REQUIRED: ['Enter your verification code first.', 'Escribe antes tu código de verificación.'],
 	MISSING_RESPONSE: ['Wait for the security check to finish.', 'Espera a que termine la comprobación de seguridad.'],
 	VERIFICATION_FAILED: ['The security check failed. Try again.', 'La comprobación de seguridad ha fallado. Inténtalo de nuevo.'],
 	FAILED_TO_UNLINK_LAST_ACCOUNT: ['You need at least one way to sign in.', 'Necesitas al menos una forma de entrar.'],
@@ -20,7 +26,7 @@ export async function post(url: string, body: unknown = {}, headers: Record<stri
 	const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
 	const data = await res.json().catch(() => ({}));
 	if (res.ok) return { ok: true as const, data };
-	const known = MESSAGES[data?.code];
+	const known = MESSAGES[data?.code] ?? (res.status === 429 ? ['Too many attempts. Wait a few seconds.', 'Demasiados intentos. Espera unos segundos.'] : undefined);
 	const error = known ? known[es() ? 1 : 0] : data?.message || say('Something went wrong. Try again.', 'Algo ha fallado. Inténtalo de nuevo.');
 	return { ok: false as const, error };
 }

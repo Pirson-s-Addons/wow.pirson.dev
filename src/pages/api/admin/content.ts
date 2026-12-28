@@ -1,6 +1,7 @@
 // Editor actions on a guide or post (admin only, middleware): save a draft, publish it (and rebuild the site),
 // discard the draft, delete a blog post, create a blog post, or just rebuild.
 import type { APIRoute } from 'astro';
+import { logStaff } from '../../../lib/db';
 import { deletePost, deploy, discardDraft, getPage, parseId, publish, saveDraft, slugify, validate } from '../../../lib/pages';
 
 export const prerender = false;
@@ -33,6 +34,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		await saveDraft(id, v.data, v.body);
 		if (f.action === 'save') return json({ ok: true });
 		await publish(id, userId);
+		await logStaff(userId, 'publish', id);
 		return json(await deploy());
 	}
 	if (f.action === 'discard') {
@@ -42,6 +44,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	if (f.action === 'delete') {
 		const page = await getPage(id);
 		await deletePost(id);
+		await logStaff(userId, 'delete-post', id);
 		// a post that was never published is gone already; a published one disappears with the next build
 		return json(page?.body != null ? await deploy() : { ok: true });
 	}

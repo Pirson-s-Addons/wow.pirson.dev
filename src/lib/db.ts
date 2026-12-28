@@ -89,6 +89,34 @@ create table if not exists report (
 	created_at timestamptz not null default now()
 );
 create index if not exists report_user on report (user_id, created_at);
+-- sign-ins: when, from where and how. Its user sees them at /account/ and the staff at /admin/logins/
+create table if not exists login (
+	id bigserial primary key,
+	ts timestamptz not null default now(),
+	user_id text not null references "user"(id) on delete cascade,
+	session_id text,                 -- the session it opened, while it lasts
+	method text not null,            -- email | google | battlenet | link (confirmation email) | unknown (older than this table)
+	mfa boolean, -- two-step code: true given, false asked for and not given, null not asked
+	ip inet,
+	country text,
+	city text,
+	ua text
+);
+create index if not exists login_user on login (user_id, ts);
+create index if not exists login_ip on login (ip, ts);
+-- the sessions open the day this table was born, so the log does not start empty
+insert into login (ts, user_id, session_id, method, ip, country, city, ua)
+	select s."createdAt", s."userId", s.id, 'unknown', nullif(s."ipAddress", '')::inet, e.country, e.city, s."userAgent"
+	  from session s left join lateral (select country, city from event where ip = nullif(s."ipAddress", '')::inet order by ts desc limit 1) e on true
+	 where not exists (select 1 from login);
+-- what the staff does in the panel: who banned whom, role changes, hidden comments, published pages…
+create table if not exists staff_log (
+	id bigserial primary key,
+	ts timestamptz not null default now(),
+	user_id text not null,
+	action text not null,
+	target text
+);
 -- images uploaded from the editor, served at /media/<id>.webp
 create table if not exists media (
 	id text primary key,
@@ -98,10 +126,17 @@ create table if not exists media (
 );
 `;
 
-// Analytics are kept 13 months (privacy policy); trimmed at every start.
+// Analytics are kept 13 months and sign-ins 12 (privacy policy); trimmed at every start.
 export const migrate = async () => {
 	await db.query(SCHEMA);
 	await db.query("delete from event where ts < now() - interval '13 months'");
+	await db.query("delete from login where ts < now() - interval '12 months'");
+	// shortcut: cities were saved with broken accents until 2026-12-28 (see geo below); drop this once it has run in production
+	const { rows } = await db.query<{ city: string }>(String.raw`select distinct city from event where city ~ '[\u00c2-\u00f4][\u0080-\u00bf]'`);
+	for (const { city } of rows) {
+		const fixed = Buffer.from(city, 'latin1').toString('utf8');
+		if (!fixed.includes('\ufffd')) await db.query('update event set city = $2 where city = $1', [city, fixed]);
+	}
 };
 
 // Banned IPs, refreshed every minute so the middleware does not query on every request.
@@ -119,3 +154,10 @@ export const forgetBans = () => (bansAt = 0);
 
 // Cloudflare puts the visitor's real IP and location in these headers (behind the tunnel, the socket is cloudflared).
 export const clientIp = (h: Headers) => h.get('cf-connecting-ip') ?? h.get('x-forwarded-for')?.split(',')[0].trim() ?? null;
+// The city comes in UTF-8, but Node reads header bytes as Latin-1.
+export const geo = (h: Headers) => {
+	const city = h.get('cf-ipcity');
+	return { country: h.get('cf-ipcountry'), city: city && Buffer.from(city, 'latin1').toString('utf8') };
+};
+
+export const logStaff = (userId: string, action: string, target?: string | null) => db.query('insert into staff_log (user_id, action, target) values ($1, $2, $3)', [userId, action, target ?? null]);

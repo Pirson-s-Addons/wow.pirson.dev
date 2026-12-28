@@ -1,8 +1,9 @@
 ---
 import Login from '../components/account/Login.astro';
+import { safeNext } from '../lib/next';
 
 export const prerender = false;
-if (Astro.locals.session) return Astro.redirect('/account/');
+if (Astro.locals.session) return Astro.redirect(safeNext(Astro.url.searchParams.get('next'), '/account/'));
 ---
 
 <Login lang="en" />

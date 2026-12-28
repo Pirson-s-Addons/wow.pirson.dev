@@ -26,7 +26,22 @@ const es = Astro.props.lang === 'es';
 	let visitor: string | null = null;
 	let visit: string | null = null;
 
-	const send = (t: string, d: object = {}) => navigator.sendBeacon('/api/collect', JSON.stringify({ t, p: path, v: visitor, s: visit, d }));
+	// consent can be withdrawn from the footer at any moment: from then on, nothing but the anonymous page view
+	const send = (t: string, d: object = {}) => (t === 'pageview' || consent === 'yes') && navigator.sendBeacon('/api/collect', JSON.stringify({ t, p: path, v: visitor, s: visit, d }));
+
+	// CSS path to an element, from the nearest id: "#toc>ul>li:nth-of-type(3)>a"
+	function whereIs(el: Element) {
+		const parts: string[] = [];
+		for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) {
+			if (n.id) return [`#${CSS.escape(n.id)}`, ...parts].join('>');
+			const same = [...(n.parentElement?.children ?? [])].filter((c) => c.localName === n!.localName);
+			parts.unshift(n.localName + (same.length > 1 ? `:nth-of-type(${same.indexOf(n) + 1})` : ''));
+		}
+		return ['body', ...parts].join('>');
+	}
+	// what a person would call it; never what is typed in a field
+	const nameOf = (el: Element) =>
+		el.getAttribute('aria-label') || (el.matches('select,textarea') ? '' : ((el as HTMLElement).innerText ?? el.textContent ?? '').trim().split('\n')[0]) || el.querySelector('img[alt]')?.getAttribute('alt') || el.getAttribute('alt') || el.getAttribute('title') || el.getAttribute('placeholder') || el.getAttribute('name') || '';
 
 	function startFull() {
 		visitor = localStorage.getItem('pw-v') ?? id();
@@ -53,15 +68,21 @@ const es = Astro.props.lang === 'es';
 		document.addEventListener(
 			'click',
 			(ev) => {
-				const el = (ev.target as Element).closest('a,button,summary,input,select,label,[role=button],[data-tilt]') ?? (ev.target as Element);
+				const el = (ev.target as Element).closest('a,button,summary,input,select,textarea,label,[role=button]') ?? (ev.target as Element);
 				const doc = document.documentElement;
+				const r = el.getBoundingClientRect();
+				const secret = el.closest('[data-private]') ?? el.querySelector('[data-private]'); // the two-step key and codes stay on the screen
 				send('click', {
-					x: +(ev.pageX / doc.scrollWidth).toFixed(4), // share of the page width: comparable across screens
+					// the element and the point inside it: the map (/admin/clicks/) finds it at any screen width
+					q: whereIs(el),
+					rx: +((ev.clientX - r.left) / r.width || 0).toFixed(3),
+					ry: +((ev.clientY - r.top) / r.height || 0).toFixed(3),
+					x: +(ev.pageX / doc.scrollWidth).toFixed(4),
 					y: Math.round(ev.pageY),
 					w: innerWidth,
-					el: el.tagName.toLowerCase() + (el.id ? '#' + el.id : ''),
-					text: (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 60),
-					href: el instanceof HTMLAnchorElement ? el.getAttribute('href') : undefined,
+					el: el.localName + (el.id ? '#' + el.id : ''),
+					text: (secret ? '' : nameOf(el)).trim().replace(/\s+/g, ' ').slice(0, 60),
+					href: el instanceof HTMLAnchorElement && !secret ? el.getAttribute('href') : undefined,
 				});
 			},
 			{ capture: true, passive: true },
@@ -79,7 +100,7 @@ const es = Astro.props.lang === 'es';
 			consent = b.dataset.choice!;
 			localStorage.setItem(KEY, consent);
 			banner.hidden = true;
-			if (consent === 'yes') startFull();
+			if (consent === 'yes' && !visitor) startFull(); // once: accepting again must not count every click twice
 		});
 	}
 	// "Cookie settings" links reopen the banner

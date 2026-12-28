@@ -25,7 +25,7 @@ const { rows } = await db.query<{ id: string; page_id: string; body: string; cre
 							<tr>
 								<td>{when(c.created_at)}</td>
 								<td>
-									<a href={`/admin/users/#u-${c.user_id}`}>{c.name}</a> {c.banned && <span class="tag bad">baneado</span>}
+									<a href={`/admin/users/${c.user_id}/`}>{c.name}</a> {c.banned && <span class="tag bad">baneado</span>}
 								</td>
 								<td><a href={`/${c.page_id}/#comments-title`} target="_blank" rel="noopener">{c.page_id}</a></td>
 								<td style="white-space: pre-wrap; max-width: 40ch">{c.body}</td>

@@ -19,10 +19,14 @@ const es = Astro.props.lang === 'es';
 				<p>Puedes cambiar tu elección cuando quieras desde «Ajustes de cookies», al pie de cada página.</p>
 				<h2>Seguridad</h2>
 				<p>Registramos la dirección IP de las visitas para proteger la web frente a abusos (interés legítimo). Se usa solo para eso, por ejemplo para bloquear accesos abusivos.</p>
+				<p>Si tienes cuenta, apuntamos cada inicio de sesión: fecha, IP, ciudad y país aproximados, navegador y cómo entraste. Lo ves tú en tu cuenta y lo ve el equipo de la web, para detectar cuentas robadas o compartidas (interés legítimo).</p>
 				<h2>Cuentas</h2>
 				<p>Si creas una cuenta guardamos tu nombre, tu correo (si lo das), tu foto de perfil y cómo entras (contraseña cifrada, Google o Battle.net). De Battle.net recibimos tu BattleTag y, si lo pides, el avatar de tu personaje. Puedes borrar tu cuenta en cualquier momento desde tu perfil. Al crear una cuenta o pedir un cambio de contraseña, Cloudflare Turnstile comprueba que no eres un robot; Cloudflare trata para ello datos técnicos de tu navegador y no usa cookies de seguimiento.</p>
+				<p>Si activas la verificación en dos pasos, guardamos cifradas la clave de tu aplicación de códigos y tus códigos de respaldo. Se borran al desactivarla.</p>
+				<h2>Fallos y sugerencias</h2>
+				<p>Lo que escribes en los formularios de fallos y sugerencias, con tu nombre y las capturas que adjuntes, se publica en nuestro Discord, donde lo puede leer cualquiera. No pongas ahí datos personales.</p>
 				<h2>Conservación y derechos</h2>
-				<p>Los eventos de analíticas se conservan un máximo de 13 meses. Puedes pedir acceso, rectificación o supresión de tus datos escribiendo a info@pirson.dev, y reclamar ante la Agencia Española de Protección de Datos.</p>
+				<p>Los eventos de analíticas se conservan un máximo de 13 meses y los inicios de sesión, 12. Puedes pedir acceso, rectificación o supresión de tus datos escribiendo a info@pirson.dev, y reclamar ante la Agencia Española de Protección de Datos.</p>
 			</>
 		) : (
 			<>
@@ -36,10 +40,14 @@ const es = Astro.props.lang === 'es';
 				<p>You can change your choice at any time from "Cookie settings" at the bottom of every page.</p>
 				<h2>Security</h2>
 				<p>We log visitors' IP addresses to protect the site from abuse (legitimate interest), and use them only for that, for example to block abusive access.</p>
+				<p>If you have an account, we log each sign-in: date, IP, approximate city and country, browser and how you signed in. You see it in your account, and the site's staff see it to spot stolen or shared accounts (legitimate interest).</p>
 				<h2>Accounts</h2>
 				<p>If you create an account we keep your name, your email (if you give one), your profile picture and how you sign in (hashed password, Google or Battle.net). From Battle.net we receive your BattleTag and, if you ask, your character's avatar. You can delete your account at any time from your profile. When you create an account or ask for a password reset, Cloudflare Turnstile checks that you are not a bot; Cloudflare processes technical data about your browser for this and sets no tracking cookies.</p>
+				<p>If you turn on two-step verification, we keep the key of your codes app and your backup codes, encrypted. They are deleted when you turn it off.</p>
+				<h2>Bugs and ideas</h2>
+				<p>What you write in the bug and idea forms, with your name and the screenshots you attach, is posted on our Discord, where anyone can read it. Do not put personal data there.</p>
 				<h2>Retention and rights</h2>
-				<p>Analytics events are kept for at most 13 months. You can ask for access, correction or deletion of your data at info@pirson.dev.</p>
+				<p>Analytics events are kept for at most 13 months, and sign-ins for 12. You can ask for access, correction or deletion of your data at info@pirson.dev.</p>
 			</>
 		)
 	}

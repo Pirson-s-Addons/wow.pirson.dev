@@ -1,0 +1,10 @@
+---
+// The period buttons of a page's head: same address, other days.
+import { RANGES, rangeName } from '../../lib/admin';
+const { d } = Astro.props as { d: number };
+const link = (r: number) => { const q = new URLSearchParams(Astro.url.searchParams); q.set('days', String(r)); return `?${q}`; };
+---
+
+<nav class="range" aria-label="Periodo">
+	{RANGES.map((r) => <a href={link(r)} aria-current={r === d ? 'page' : undefined}>{rangeName(r)}</a>)}
+</nav>

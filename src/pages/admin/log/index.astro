@@ -1,0 +1,49 @@
+---
+// What the staff did in the panel (admins only).
+import Admin from '../../../components/admin/Admin.astro';
+import { db } from '../../../lib/db';
+import { when } from '../../../lib/admin';
+
+export const prerender = false;
+
+const ACTIONS: Record<string, string> = {
+	ban: 'Baneó la cuenta',
+	unban: 'Quitó el baneo de la cuenta',
+	role: 'Cambió el rol',
+	'close-sessions': 'Cerró las sesiones',
+	'two-step-off': 'Quitó los dos pasos',
+	'ban-ip': 'Baneó la IP',
+	'unban-ip': 'Quitó el baneo de la IP',
+	'comment-hide': 'Ocultó el comentario',
+	'comment-restore': 'Volvió a mostrar el comentario',
+	publish: 'Publicó la página',
+	'delete-post': 'Borró la entrada',
+};
+const { rows } = await db.query<{ ts: Date; name: string | null; action: string; target: string | null }>(
+	'select l.ts, u.name, l.action, l.target from staff_log l left join "user" u on u.id = l.user_id order by l.ts desc limit 300',
+);
+---
+
+<Admin title="Registro" subtitle="Lo que ha hecho el equipo desde este panel: baneos, roles, comentarios y publicaciones.">
+	<div class="card" tabindex="0" role="region" aria-label="Registro del equipo">
+		{
+			rows.length === 0 ? (
+				<p class="empty">Aún no hay nada apuntado. Se registra desde el 28 de diciembre de 2026.</p>
+			) : (
+				<table>
+					<thead><tr><th>Cuándo</th><th>Quién</th><th>Qué hizo</th><th>A qué</th></tr></thead>
+					<tbody>
+						{rows.map((r) => (
+							<tr>
+								<td>{when(r.ts)}</td>
+								<td>{r.name ?? 'Cuenta borrada'}</td>
+								<td>{ACTIONS[r.action] ?? r.action}</td>
+								<td>{r.target ?? '—'}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			)
+		}
+	</div>
+</Admin>

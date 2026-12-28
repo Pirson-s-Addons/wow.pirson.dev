@@ -8,35 +8,77 @@ const es = Astro.props.lang === 'es';
 const p = es ? '/es' : '';
 const next = safeNext(Astro.url.searchParams.get('next'), `${p}/account/`);
 const failed = Astro.url.searchParams.has('error');
+// second step: the password was right (?code) or Google, Battle.net or a link opened a session that still needs its code
+const code = Astro.locals.codeMissing || Astro.url.searchParams.has('code');
 ---
 
-<Shell title={es ? 'Bienvenido de nuevo' : 'Welcome back'} subtitle={es ? 'Entra con Battle.net, con Google o con tu correo.' : 'Sign in with Battle.net, Google or your email.'}>
-	{failed && <p class="auth-alert">{es ? 'No se pudo iniciar sesión. Inténtalo de nuevo.' : 'Sign-in failed. Please try again.'}</p>}
-	<section>
-		<Social es={es} />
-		<p class="or">{es ? 'o con tu correo' : 'or with your email'}</p>
-		<form class="fields" data-form="login" data-next={next}>
-			<label>{es ? 'Correo' : 'Email'}<input name="email" type="email" autocomplete="email" required /></label>
-			<label>
-				<span class="label-row">{es ? 'Contraseña' : 'Password'}<a href={`${p}/forgot-password/`}>{es ? '¿La olvidaste?' : 'Forgot it?'}</a></span>
-				<input name="password" type="password" autocomplete="current-password" required />
-			</label>
-			<label class="check"><input name="remember" type="checkbox" checked /> {es ? 'Mantener la sesión iniciada' : 'Keep me signed in'}</label>
-			<p data-out hidden></p>
-			<button type="submit">{es ? 'Entrar' : 'Sign in'}</button>
-		</form>
-	</section>
-	<p class="foot">{es ? '¿No tienes cuenta?' : 'New here?'} <a href={`${p}/register/`}>{es ? 'Crea una gratis' : 'Create a free account'}</a></p>
-	<Why slot="side" es={es} />
-</Shell>
+{
+	code ? (
+		<Shell title={es ? 'Un paso más' : 'One more step'} subtitle={es ? 'Tu cuenta tiene la verificación en dos pasos.' : 'Your account has two-step verification.'}>
+			<section>
+				<form class="fields" data-form="code" data-next={next}>
+					<label for="totp">{es ? 'Código de verificación' : 'Verification code'}</label>
+					<p class="muted" id="totp-hint">{es ? 'Los 6 dígitos que muestra ahora tu aplicación de códigos.' : 'The 6 digits your authenticator app shows right now.'}</p>
+					<input class="otp" id="totp" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" aria-describedby="totp-hint" required autofocus />
+					<p data-out hidden></p>
+					<button type="submit">{es ? 'Entrar' : 'Sign in'}</button>
+				</form>
+				<details>
+					<summary>{es ? '¿No tienes el móvil a mano?' : 'Phone not at hand?'}</summary>
+					<form class="fields" data-form="backup" data-next={next}>
+						<label for="backup">{es ? 'Código de respaldo' : 'Backup code'}</label>
+						<p class="muted" id="backup-hint">{es ? 'Uno de los que guardaste al activarla. Cada uno sirve una vez.' : 'One of those you saved when you turned it on. Each works once.'}</p>
+						<input class="otp" id="backup" name="code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="backup-hint" required />
+						<p data-out hidden></p>
+						<button type="submit">{es ? 'Entrar con este código' : 'Sign in with this code'}</button>
+					</form>
+				</details>
+			</section>
+			<p class="foot"><button type="button" class="small" data-restart={`${p}/login/`}>{es ? 'Entrar con otra cuenta' : 'Use another account'}</button></p>
+			<Why slot="side" es={es} />
+		</Shell>
+	) : (
+		<Shell title={es ? 'Bienvenido de nuevo' : 'Welcome back'} subtitle={es ? 'Entra con Battle.net, con Google o con tu correo.' : 'Sign in with Battle.net, Google or your email.'}>
+			{failed && <p class="auth-alert">{es ? 'No se pudo iniciar sesión. Inténtalo de nuevo.' : 'Sign-in failed. Please try again.'}</p>}
+			<section>
+				<Social es={es} />
+				<p class="or">{es ? 'o con tu correo' : 'or with your email'}</p>
+				<form class="fields" data-form="login" data-next={next}>
+					<label>{es ? 'Correo' : 'Email'}<input name="email" type="email" autocomplete="email" required /></label>
+					<label>
+						<span class="label-row">{es ? 'Contraseña' : 'Password'}<a href={`${p}/forgot-password/`}>{es ? '¿La olvidaste?' : 'Forgot it?'}</a></span>
+						<input name="password" type="password" autocomplete="current-password" required />
+					</label>
+					<label class="check"><input name="remember" type="checkbox" checked /> {es ? 'Mantener la sesión iniciada' : 'Keep me signed in'}</label>
+					<p data-out hidden></p>
+					<button type="submit">{es ? 'Entrar' : 'Sign in'}</button>
+				</form>
+			</section>
+			<p class="foot">{es ? '¿No tienes cuenta?' : 'New here?'} <a href={`${p}/register/`}>{es ? 'Crea una gratis' : 'Create a free account'}</a></p>
+			<Why slot="side" es={es} />
+		</Shell>
+	)
+}
 
 <script>
 	import { form, post, socialButtons } from '../../lib/auth-client';
-	const next = document.querySelector<HTMLFormElement>('[data-form=login]')!.dataset.next!;
-	socialButtons(next);
+	const next = document.querySelector<HTMLFormElement>('[data-next]')!.dataset.next!;
+	const step = `${location.pathname}?next=${encodeURIComponent(next)}`;
+	socialButtons(step); // back here, where a session without its code is asked for it and any other goes on to `next`
+	let more = false;
 	form(
 		'login',
-		(f) => post('/api/auth/sign-in/email', { email: f.get('email'), password: f.get('password'), rememberMe: f.has('remember'), callbackURL: next }),
-		() => (location.href = next),
+		async (f) => {
+			const r = await post('/api/auth/sign-in/email', { email: f.get('email'), password: f.get('password'), rememberMe: f.has('remember'), callbackURL: next });
+			more = r.ok && !!r.data.twoFactorRedirect;
+			return r;
+		},
+		() => (location.href = more ? `${step}&code=1` : next),
 	);
+	form('code', (f) => post('/api/auth/two-factor/verify-totp', { code: f.get('code') }), () => (location.href = next));
+	form('backup', (f) => post('/api/auth/two-factor/verify-backup-code', { code: String(f.get('code')).trim() }), () => (location.href = next));
+	document.querySelector<HTMLButtonElement>('[data-restart]')?.addEventListener('click', async (e) => {
+		await post('/api/auth/sign-out');
+		location.href = (e.target as HTMLElement).dataset.restart!;
+	});
 </script>

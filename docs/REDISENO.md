@@ -1,6 +1,6 @@
 # Rediseño de la web: estado y siguiente paso
 
-Última sesión: 2026-12-24, en el PC de Linux. **Todo está en la rama `feat/redesign`, sin publicar.** `main` despliega producción, así que no se fusiona sin el sí de Pirson.
+**Publicado el 2026-12-28** (`e69de74`), con el sí de Pirson. `main` despliega producción: cada cambio que se fusione ahí sale a la web.
 
 ## Por dónde seguir
 
@@ -118,6 +118,40 @@ Después, «Falta, en este orden».
 ### Empezado, sin usar todavía
 - `src/lib/lua.ts`: lee un archivo SavedVariables sin ejecutar nada. Probado en Chrome con un ejemplo y cinco entradas rotas. Falta probarlo con archivos reales.
 
+## Panel, seguridad y miniaturas (2026-12-28)
+
+### Panel de control (`/admin/`)
+| Pieza | Fichero |
+| --- | --- |
+| **Clics**: se elige página, de quién (todos, con cuenta, sin cuenta, un usuario o un visitante), pantalla y periodo. Pinta el calor sobre la página de verdad, encima de lo que se pulsó. Al lado, lo más pulsado, los clics en vano y lo que ya no se puede pintar | `src/pages/admin/clicks/`, `src/lib/clicks.ts` |
+| El clic guarda el elemento y el punto dentro de él (`q`, `rx`, `ry`), no solo un punto de la pantalla: por eso cae en su sitio a cualquier ancho. Los de antes de esta fecha se buscan por su enlace y su texto | `src/components/Tracker.astro` |
+| **Accesos**: cuentas que entran desde varios países o ciudades y todos los inicios de sesión, con búsqueda por nombre, IP, ciudad o país. Marca «país nuevo» y las IP que comparten varias cuentas | `src/pages/admin/logins/`, `src/lib/logins.ts` |
+| **Usuarios**: lista con búsqueda, y una ficha por cuenta (`/admin/users/<id>/`) con sus lugares, IP, accesos y lo que se puede hacer con ella | `src/pages/admin/users/` |
+| **Registro**: lo que hace el equipo en el panel (solo admin) | `src/pages/admin/log/`, `logStaff` en `src/lib/db.ts` |
+| Resumen con comparación con el periodo anterior y avisos de la semana; Visitas con los mismos filtros que Clics | `src/pages/admin/index.astro`, `visits/` |
+
+Un moderador ve Usuarios, Accesos, Comentarios, Reportes y Baneos, y nunca el correo, la IP ni los accesos del equipo.
+
+### Seguridad
+- **Verificación en dos pasos** (aplicación de códigos y 10 códigos de respaldo), en «Tu cuenta». Obligatoria para admin y moderador: sin ella el panel manda a activarla. Vale para todas las formas de entrar, también Google y Battle.net: `src/lib/second-factor.ts`. A los 10 códigos malos se bloquea 15 minutos.
+- **Quien pierda el móvil** entra con un código de respaldo. Sin ellos, un admin se la quita desde su ficha (se avisa por correo). Si es el único admin, por SQL: ver `apps-coolify.md` en el repositorio `servidor`.
+- **Sesiones** en «Tu cuenta»: últimos 5 accesos, «Ver más» y cerrar una sola. Tabla `login`, 12 meses.
+- **Cabeceras** en todas las respuestas, también en las páginas estáticas: `server.mjs`, que es lo que arranca el `Dockerfile`. Si se añade un script de otra web, hay que ponerlo en su `content-security-policy` o el navegador lo bloqueará.
+- Arreglado: el mapa de clics podía cargar otra web; un visitante podía romper el panel con datos inventados (`src/lib/event.ts`); un moderador podía saltarse sus límites llamando a `/api/auth/admin/*` (cerrado); se podía registrar el correo provisional de otro jugador de Battle.net; los accesos de Google y Battle.net se guardaban sin cifrar; las ciudades con acentos se guardaban mal (se corrigen solas al arrancar); aceptar las cookies dos veces contaba doble y rechazarlas no paraba hasta cambiar de página.
+- La librería 3D externa lleva `integrity`: al cambiar de versión hay que cambiar también el hash (`BossTabs.astro`, `Collection.astro`).
+- Sin hacer, a propósito: llaves de acceso (passkeys), correo al entrar desde un país nuevo, registro de intentos fallidos y CSP sin `unsafe-inline`.
+
+**Comprobado en Chrome** el 2026-12-28, con cuentas inventadas y una base de datos en memoria: activar los dos pasos (QR, clave y respaldo), entrar con contraseña y con un Battle.net de mentira, código malo, bloqueo, código de respaldo gastado, cerrar una sesión suelta, límites del moderador (también con rutas disfrazadas) y todas las páginas del panel a 390, 820 y 1366 px. Compilación completa (69.013 páginas) servida con `server.mjs`: modelos 3D, vídeo, buscador, mapa y herramientas cargan con las cabeceras puestas, y un script de otra web se bloquea. **Sin probar:** una aplicación de códigos real, entrar con Google (usa el mismo camino que Battle.net), Safari y móviles reales.
+
+### Miniaturas de los addons
+`python3 scripts/covers.py` dibuja `public/covers/<id>.webp`: escena original del juego, luz del color de su calidad y el logotipo del addon. Un addon nuevo necesita su línea en `ART`.
+
+### Guías y textos de los addons (2026-12-28)
+- Las 48 guías (24 addons, es y en) se rehicieron desde los README de la **versión publicada**: las de la base de datos iban varias versiones por detrás. Instalación con las tres fuentes en todas, capturas guardadas en `public/images/addons/` y enlaces entre guías. El SQL está en `.cache/qa/import-guides-2026-12-28.sql`: deja lo anterior en `page_revision` y se para si alguna guía ha cambiado. Sustituye a los 42 borradores de `feat/guides-refresh`.
+- Donde el README se queda corto, la guía va por delante: marcos de grupo y perfiles (Health Bar Text), addons que lee Azeroth AI, nombres oficiales de las mazmorras (HandyNotes).
+- Azeroth Tic-Tac-Toe: la guía es la de la 1.09. El README ya cuenta la 2.00 (Azeroth Tavern Games, con damas): rehacerla cuando se publique, con el nombre, el repositorio y la carpeta nuevos.
+- **Los textos cortos no se cambian aquí**: `npm run sync` los trae del catálogo del repositorio `Pirson-s-Addons/.github` (`ADDONS` y `ONE` en `scripts/build.mjs`), y la sincronización diaria pisa lo que se escriba en `addons.json`.
+
 ## Falta, en este orden
 
 1. **Importador** (`tools/import`, clave `import`), también en el perfil y en cada herramienta:
@@ -146,8 +180,6 @@ Al terminar cada herramienta: crear su página en `src/content/docs/{,es/}tools/
 - Los iconos 626003 (Golpe Sagrado) y 615099 (Maldición de los Elementos) no están en el cliente instalado: salen del servidor de Wowhead, como los de clase (`NOT_INSTALLED` en `src/lib/rotations/data.ts`). Si `world:talents` los encuentra algún día, gana el nuestro.
 - 6 talentos salen sin descripción, porque usan fórmulas que `talents.py` no resuelve: Shifting Power, Riposte, Death Mark, Piercing Howl, Prayer of Mending y Demonic Brand.
 - `public/world/1414.webp` y `1415.webp` (continentes enteros, 157 KB cada uno) no los usa ninguna página, tampoco el mapa: se pueden borrar.
-- Revisar el catálogo en producción: las guías de `azeroth-ai` y `chocolate-xp-bar` no están en la base de datos de prueba y sus enlaces dan 404 en local.
-- Las 23 guías de la base de datos y la entrada del blog `green-map-wow-forever` solo nombran CurseForge y GitHub en «Instalación»: añadir Wago y la descarga directa.
 - Azeroth AI no tiene descarga directa: su repositorio es privado.
 - `docs/att-export.md` describe la versión de la rama; revisarlo cuando exista el importador.
 
@@ -182,15 +214,12 @@ Al terminar cada herramienta: crear su página en `src/content/docs/{,es/}tools/
 
 ## Decisiones que faltan (Pirson)
 
-- Publicar: fusionar `feat/redesign` en `main`.
-- Cargar en la base de datos de producción los 42 borradores de guías (`.cache/qa/import-guides.sql`, que sale de `feat/guides-refresh`).
-- La portada y el mapa de Azeroth usan datos de AzerothMapsGPS, addon sin publicar. ¿Se puede usar ya? La imagen unida viene de OpenMap, de jigrobbulus (acreditado en el mapa); su arte es de Blizzard.
+- La portada y el mapa de Azeroth usan datos de AzerothMapsGPS, addon sin publicar. **Ya está en la web publicada**: ¿se queda? La imagen unida viene de OpenMap, de jigrobbulus (acreditado en el mapa); su arte es de Blizzard.
 - Dungeon Quest Atlas lleva tarjetas dibujadas por nosotros «de momento». Podría usar las pantallas de carga del juego por su `FileDataID`, sin empaquetar nada (Dalaran es la 7963775).
 - Mantener «Pirson's Addons» como nombre de la web ahora que es más que addons.
 - RotationGuide: Iron Will (12962) tiene 5 rangos en el addon y 3 en el cliente.
 - RotationGuide: un enlace de Wowhead mal formado (un talento más allá del final de su árbol) da error de Lua en `Core/Builds.lua:195` en vez de rechazarse. La web sí lo rechaza.
 - RotationGuide: la build «Banda» de druida Equilibrio gasta 44 de los 51 puntos.
-- Falta el banner `public/og/profession-reagents-{en,es}.jpg`.
 
 ## Entorno de pruebas local
 

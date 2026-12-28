@@ -1,9 +1,12 @@
 ---
 // The signed-in user's page: who they are, which picture they show, name, email, password,
-// linked sign-ins, sessions, and deleting the account.
+// linked sign-ins, two-step verification, sign-in log, and deleting the account.
 import Shell from './Shell.astro';
 import ProviderIcon from './ProviderIcon.astro';
+import SignIns from './SignIns.astro';
+import TwoStep from './TwoStep.astro';
 import { auth, hasRealEmail } from '../../lib/auth';
+import { isStaff } from '../../lib/admin';
 import { chosen, ensureBattletag, importMissing, pictures } from '../../lib/avatar';
 
 const es = Astro.props.lang === 'es';
@@ -58,7 +61,7 @@ const methods = [
 			</ul>
 		</div>
 		<div class="hero-actions">
-			{user.role === 'admin' && <a class="btn primary" href="/admin/">{t('Admin panel', 'Panel de administración')}</a>}
+			{isStaff(user.role) && <a class="btn primary" href="/admin/">{t('Admin panel', 'Panel de administración')}</a>}
 			<button type="button" data-signout={`${p}/`}>{t('Sign out', 'Cerrar sesión')}</button>
 		</div>
 	</header>
@@ -242,13 +245,9 @@ const methods = [
 				</ul>
 			</section>
 
-			<section>
-				<div class="card-head">
-					<h2>{t('Sessions', 'Sesiones')}</h2>
-					<p class="muted">{t('Signed in on a shared computer? Close every other session.', '¿Entraste en un ordenador compartido? Cierra todas las demás sesiones.')}</p>
-				</div>
-				<button type="button" data-revoke>{t('Sign out other devices', 'Cerrar sesión en los demás dispositivos')}</button>
-			</section>
+			<TwoStep es={es} hasPassword={hasPassword} />
+
+			<SignIns es={es} />
 
 			<section class="danger-zone">
 				<div class="card-head">
@@ -629,6 +628,7 @@ const methods = [
 	click('[data-resend]', (b) => post('/api/auth/send-verification-email', { email: b.dataset.resend, callbackURL: here + '?verified=1' }), (b) => (b.textContent = say('Sent', 'Enviado')));
 	click('[data-unlink]', (b) => post('/api/auth/unlink-account', { providerId: b.dataset.unlink }));
 	click('[data-signout]', () => post('/api/auth/sign-out'), (b) => (location.href = b.dataset.signout!));
-	click('[data-revoke]', () => post('/api/auth/revoke-other-sessions'), (b) => (b.textContent = say('Done', 'Hecho')));
+	click('[data-close]', (b) => post('/api/profile/session', { id: b.dataset.close }));
+	click('[data-revoke]', () => post('/api/auth/revoke-other-sessions'));
 	click('[data-delete]', () => post('/api/auth/delete-user', {}), (b) => (location.href = b.dataset.delete!));
 </script>

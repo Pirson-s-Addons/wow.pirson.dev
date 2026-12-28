@@ -1,0 +1,116 @@
+---
+// Where the account was signed in: the last five, and the rest of the log behind "Show more".
+// One that is still open can be closed on its own.
+import { db } from '../../lib/db';
+import { placeName } from '../../lib/place';
+import { parseUA } from '../../lib/ua';
+
+const { es } = Astro.props as { es: boolean };
+const t = (en: string, sp: string) => (es ? sp : en);
+const lang = es ? 'es' : 'en';
+const { user, session } = Astro.locals.session!;
+const { rows } = await db.query<{ ts: Date; session_id: string; method: string; mfa: boolean | null; ip: string | null; country: string | null; city: string | null; ua: string | null; open: boolean }>(
+	`select l.ts, l.session_id, l.method, l.mfa, host(l.ip) as ip, l.country, l.city, l.ua, s.id is not null as open
+	   from login l left join session s on s.id = l.session_id and s."expiresAt" > now()
+	  where l.user_id = $1 order by l.ts desc limit 100`,
+	[user.id],
+);
+const METHOD: Record<string, string> = {
+	email: t('with your password', 'con tu contraseña'),
+	google: t('with Google', 'con Google'),
+	battlenet: t('with Battle.net', 'con Battle.net'),
+	link: t('from an email link', 'desde un enlace del correo'),
+};
+// read on the visitor's own clock by the script below; this is what it says without it
+const when = (d: Date) => d.toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Madrid' });
+const parts = [rows.slice(0, 5), rows.slice(5)];
+---
+
+<section id="sessions">
+	<div class="card-head">
+		<h2>{t('Sessions', 'Sesiones')}</h2>
+		<p class="muted">{t('Where your account was signed in. If you do not recognise one, close it and change your password.', 'Desde dónde se ha entrado en tu cuenta. Si no reconoces alguna, ciérrala y cambia tu contraseña.')}</p>
+	</div>
+	{rows.length === 0 && <p class="muted">{t('Your next sign-in will show up here.', 'Aquí aparecerá tu próximo inicio de sesión.')}</p>}
+	{
+		parts.map((part, i) => {
+			const list = (
+				<ul class="signins">
+					{part.map((l) => {
+						const { browser, os } = parseUA(l.ua ?? '');
+						const mine = l.session_id === session.id;
+						const how = METHOD[l.method] && `${t('signed in', 'entró')} ${METHOD[l.method]}${l.mfa ? t(' and a code', ' y un código') : l.mfa === false ? t(', but did not give the code', ', pero no puso el código') : ''}`;
+						return (
+							<li>
+								<b>{placeName(l, lang) ?? t('Unknown place', 'Lugar desconocido')}</b>
+								<small>
+									<time datetime={l.ts.toISOString()}>{when(l.ts)}</time>
+									{l.ua && ` · ${browser} ${t('on', 'en')} ${os}`}
+								</small>
+								<small>
+									{[l.ip && `IP ${l.ip}`, how].filter(Boolean).join(' · ')}
+								</small>
+								{mine ? (
+									<span class="state here">{t('This device', 'Este dispositivo')}</span>
+								) : l.open ? (
+									<button type="button" class="small" data-close={l.session_id} aria-label={t(`Close the session of ${when(l.ts)}`, `Cerrar la sesión del ${when(l.ts)}`)}>
+										{t('Close', 'Cerrar')}
+									</button>
+								) : (
+									<span class="state">{t('Closed', 'Cerrada')}</span>
+								)}
+							</li>
+						);
+					})}
+				</ul>
+			);
+			return i === 0 ? list : part.length > 0 && (
+				<details>
+					<summary>{t(`Show more (${part.length})`, `Ver más (${part.length})`)}</summary>
+					{list}
+				</details>
+			);
+		})
+	}
+	<button type="button" data-revoke>{t('Sign out other devices', 'Cerrar sesión en los demás dispositivos')}</button>
+	<p class="muted">{t('Kept for 12 months, for your security. The site’s staff can see it too.', 'Se guarda 12 meses, por tu seguridad. También lo ve el equipo de la web.')}</p>
+</section>
+
+<style>
+	.signins {
+		display: grid;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.signins li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0.1rem 1rem;
+		margin: 0;
+		padding: 0.7rem 0;
+		border-bottom: 1px solid var(--line);
+	}
+	.signins small {
+		grid-column: 1;
+		color: var(--muted);
+		overflow-wrap: anywhere;
+	}
+	.signins :is(.state, button) {
+		grid-column: 2;
+		grid-row: 1 / span 3;
+		align-self: center;
+	}
+	.state {
+		color: var(--muted);
+		font-size: 0.82rem;
+		font-weight: 600;
+	}
+	.here {
+		color: var(--ok);
+	}
+</style>
+
+<script>
+	for (const el of document.querySelectorAll<HTMLTimeElement>('.signins time')) el.textContent = new Date(el.dateTime).toLocaleString(document.documentElement.lang, { dateStyle: 'medium', timeStyle: 'short' });
+</script>

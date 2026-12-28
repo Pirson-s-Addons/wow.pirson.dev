@@ -1,0 +1,85 @@
+---
+// Who signed in, when and from where: accounts seen in several countries or cities first, then every sign-in.
+import Admin from '../../../components/admin/Admin.astro';
+import SignInTable from '../../../components/admin/SignInTable.astro';
+import { db } from '../../../lib/db';
+import { rangeName, since, when } from '../../../lib/admin';
+import { signIns, visible } from '../../../lib/logins';
+import { countryName } from '../../../lib/place';
+
+export const prerender = false;
+
+const amAdmin = Astro.locals.session!.user.role === 'admin';
+const PERIODS = [7, 30, 90, 365];
+const d = PERIODS.find((x) => x === Number(Astro.url.searchParams.get('days'))) ?? 90;
+const q = (Astro.url.searchParams.get('q') ?? '').trim().slice(0, 100);
+const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
+// a country can be searched by its Spanish name too
+const codes = q.length > 2 ? [...new Set((await db.query<{ country: string }>('select distinct country from login where country is not null')).rows.map((r) => r.country))].filter((c) => countryName(c)?.toLowerCase().includes(q.toLowerCase())) : [q.toUpperCase()];
+
+const [spread, rows] = await Promise.all([
+	db
+		.query<{ id: string; name: string; n: number; countries: string[]; cities: string[]; ips: number; last: Date }>(
+			`select u.id, u.name, count(*)::int as n, array_agg(distinct l.country) filter (where l.country is not null) as countries,
+			        array_agg(distinct l.city) filter (where l.city is not null) as cities, count(distinct l.ip)::int as ips, max(l.ts) as last
+			   from login l join "user" u on u.id = l.user_id where l.ts > ${since(d)} and ${visible(amAdmin)}
+			  group by u.id, u.name having count(distinct l.country) > 1 or count(distinct l.city) > 1
+			  order by count(distinct l.country) desc, count(distinct l.city) desc, last desc limit 50`,
+		)
+		.then((r) => r.rows),
+	signIns(amAdmin, `l.ts > ${since(d)} and ($1 = '%%' or u.name ilike $1 or u.email ilike $1 or host(l.ip) ilike $1 or l.city ilike $1 or l.country = any($2))`, [like, codes]),
+]);
+const list = (xs: string[]) => (xs.length > 6 ? `${xs.slice(0, 6).join(', ')} y ${xs.length - 6} más` : xs.join(', '));
+---
+
+<Admin title="Accesos" subtitle="Quién ha iniciado sesión, cuándo y desde dónde. El lugar sale de la IP: es aproximado y cambia con una VPN o con datos móviles.">
+	<form class="toolbar card mb" method="get">
+		<label>
+			Buscar
+			<input type="search" name="q" value={q} placeholder="Nombre, correo, IP, ciudad o país" />
+		</label>
+		<div class="field">
+			<span id="days-l">Periodo</span>
+			<span class="range" role="group" aria-labelledby="days-l">
+				{PERIODS.map((r) => <a href={'?' + new URLSearchParams({ days: String(r), ...(q && { q }) })} aria-current={r === d ? 'page' : undefined}>{r === 365 ? '1 año' : rangeName(r)}</a>)}
+			</span>
+		</div>
+		<input type="hidden" name="days" value={d} />
+		<button>Buscar</button>
+	</form>
+
+	{
+		!q && (
+			<div class="card mb" tabindex="0" role="region" aria-labelledby="spread-h">
+				<h2 id="spread-h">Cuentas que entran desde varios sitios <span class="muted">{spread.length}</span></h2>
+				{spread.length === 0 ? (
+					<p class="empty">Ninguna: cada cuenta entra siempre desde la misma ciudad.</p>
+				) : (
+					<table>
+						<thead><tr><th>Usuario</th><th>Países</th><th>Ciudades</th><th class="n">IP distintas</th><th class="n">Accesos</th><th>Último</th></tr></thead>
+						<tbody>
+							{spread.map((r) => (
+								<tr>
+									<td><a href={`/admin/users/${r.id}/`}>{r.name}</a></td>
+									<td>
+										{(r.countries ?? []).length > 1 && <span class="tag bad">{r.countries.length} países</span>} {list((r.countries ?? []).map((c) => countryName(c) ?? c))}
+									</td>
+									<td>{list(r.cities ?? []) || '—'}</td>
+									<td class="n">{r.ips}</td>
+									<td class="n">{r.n}</td>
+									<td>{when(r.last)}</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				)}
+			</div>
+		)
+	}
+
+	<div class="card" tabindex="0" role="region" aria-labelledby="all-h">
+		<h2 id="all-h">{q ? `Accesos con «${q}»` : 'Todos los accesos'} <span class="muted">{rows.length === 300 ? 'los 300 últimos' : rows.length}</span></h2>
+		{rows.length ? <SignInTable rows={rows} /> : <p class="empty">Ningún acceso con estos filtros.</p>}
+	</div>
+	<p class="muted">Se guardan 12 meses.</p>
+</Admin>

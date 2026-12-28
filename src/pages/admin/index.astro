@@ -1,8 +1,11 @@
 ---
+// The site at a glance: what is waiting for the staff, the figures against the period before, pages and origins.
 import Admin from '../../components/admin/Admin.astro';
 import Breakdown from '../../components/admin/Breakdown.astro';
 import { db } from '../../lib/db';
-import { RANGES, days, dur, since } from '../../lib/admin';
+import Range from '../../components/admin/Range.astro';
+import { days, dur, since } from '../../lib/admin';
+import { countryName } from '../../lib/place';
 
 export const prerender = false;
 
@@ -12,7 +15,7 @@ const q = async <T,>(sql: string) => (await db.query(sql)).rows as T[];
 const top = (col: string, where = "type = 'pageview'") =>
 	q<{ k: string | null; n: number }>(`select ${col} as k, count(*)::int as n from event where ${w} and ${where} group by 1 order by 2 desc limit 12`);
 
-const [[k], daily, pages, refs, countries, cities, browsers, oses, devices, langs, entries, [u]] = await Promise.all([
+const [[k], [before], [todo], daily, pages, refs, countries, cities, browsers, oses, devices, langs, entries, [u]] = await Promise.all([
 	q<{ views: number; visitors: number; visits: number; anon: number; avg_ms: number; clicks: number }>(
 		`select count(*) filter (where type = 'pageview')::int as views,
 		        count(distinct visitor)::int as visitors,
@@ -21,6 +24,18 @@ const [[k], daily, pages, refs, countries, cities, browsers, oses, devices, lang
 		        avg((data->>'ms')::float) filter (where type = 'leave' and (data->>'ms')::float < 3600000) as avg_ms,
 		        count(*) filter (where type = 'click')::int as clicks
 		   from event where ${w}`,
+	),
+	// the same figures of the period before; nothing to compare with while it has no data
+	q<{ views: number; visitors: number; visits: number; clicks: number }>(
+		`select count(*) filter (where type = 'pageview')::int as views, count(distinct visitor)::int as visitors, count(distinct visit)::int as visits, count(*) filter (where type = 'click')::int as clicks
+		   from event where ts <= ${since(d)} and ts > ${since(d * 2)}`,
+	),
+	q<{ reports: number; comments: number; abroad: number }>(
+		`select (select count(*)::int from report where created_at > now() - interval '7 days') as reports,
+		        (select count(*)::int from comment where created_at > now() - interval '7 days' and deleted_at is null) as comments,
+		        (select count(distinct l.user_id)::int from login l where l.ts > now() - interval '7 days'
+		          and exists (select 1 from login b where b.user_id = l.user_id and b.country <> l.country and b.ts < l.ts)
+		          and not exists (select 1 from login b where b.user_id = l.user_id and b.country = l.country and b.ts < l.ts)) as abroad`,
 	),
 	q<{ day: string; views: number; visitors: number }>(
 		`select to_char(date_trunc('day', ts at time zone 'Europe/Madrid'), 'DD/MM') as day, count(*) filter (where type = 'pageview')::int as views, count(distinct visitor)::int as visitors
@@ -55,21 +70,32 @@ const maxV = tick * 4;
 const bw = Math.min(56, daily.length ? (W - L) / daily.length : W);
 const n = (x: number) => x.toLocaleString('es');
 const label = d === 1 ? 'últimas 24 h' : `últimos ${d} días`;
+const change = (now: number, was: number) => (was ? `${now >= was ? '▲' : '▼'} ${Math.abs(Math.round(((now - was) / was) * 100))} % sobre ${d === 1 ? 'el día anterior' : `los ${d} días anteriores`}` : 'sin datos de antes');
+const TODO = [
+	['/admin/reports/', todo.reports, 'reporte nuevo', 'reportes nuevos'],
+	['/admin/comments/', todo.comments, 'comentario nuevo', 'comentarios nuevos'],
+	['/admin/logins/?days=7', todo.abroad, 'cuenta entró desde un país nuevo', 'cuentas entraron desde un país nuevo'],
+] as const;
 ---
 
 <Admin title="Resumen" subtitle={`Cómo va la web en los ${label}`}>
-	<nav slot="actions" class="range" aria-label="Periodo">
-		{RANGES.map((r) => <a href={`?days=${r}`} aria-current={r === d ? 'page' : undefined}>{r === 1 ? '24 h' : `${r} días`}</a>)}
-	</nav>
+	<Range slot="actions" d={d} />
+
+	<p class="todo">
+		<span class="muted">Esta semana:</span>
+		{TODO.map(([href, x, one, many]) => <a href={href} class:list={['tag', { accent: x > 0 }]}>{x} {x === 1 ? one : many}</a>)}
+	</p>
 
 	<div class="kpis">
-		<div class="card kpi hero"><b>{n(k.views)}</b><span>Páginas vistas</span><small>{n(k.anon)} sin consentimiento</small></div>
-		<div class="card kpi"><b>{n(k.visitors)}</b><span>Visitantes</span><small>con consentimiento</small></div>
-		<div class="card kpi"><b>{n(k.visits)}</b><span>Visitas</span><small>sesiones de navegación</small></div>
+		<div class="card kpi hero"><b>{n(k.views)}</b><span>Páginas vistas</span><small>{change(k.views, before.views)}</small></div>
+		<div class="card kpi"><b>{n(k.visitors)}</b><span>Visitantes</span><small>{change(k.visitors, before.visitors)}</small></div>
+		<div class="card kpi"><b>{n(k.visits)}</b><span>Visitas</span><small>{change(k.visits, before.visits)}</small></div>
 		<div class="card kpi"><b>{dur(k.avg_ms)}</b><span>Tiempo medio</span><small>por página</small></div>
-		<div class="card kpi"><b>{n(k.clicks)}</b><span>Clics</span><small>en enlaces y botones</small></div>
+		<div class="card kpi"><b>{n(k.clicks)}</b><span>Clics</span><small>{change(k.clicks, before.clicks)}</small></div>
 		<div class="card kpi"><b>{n(u.users)}</b><span>Usuarios</span><small>{u.fresh} nuevos · {u.active} activos</small></div>
 	</div>
+
+	<p class="muted mb">Visitantes, visitas, tiempo y clics solo cuentan a quien acepta las analíticas; {n(k.anon)} de las {n(k.views)} páginas vistas son de quien no las acepta.</p>
 
 	<div class="card mb">
 		<h2>Páginas vistas por día <span class="muted">{n(k.views)} en total</span></h2>
@@ -133,7 +159,7 @@ const label = d === 1 ? 'últimas 24 h' : `últimos ${d} días`;
 	<div class="grid">
 		<Breakdown title="Páginas de entrada" rows={entries} />
 		<Breakdown title="Desde dónde llegan" rows={refs} />
-		<Breakdown title="Países" rows={countries} />
+		<Breakdown title="Países" rows={countries.map((r) => ({ ...r, k: countryName(r.k) }))} />
 		<Breakdown title="Ciudades" rows={cities} />
 		<Breakdown title="Navegadores" rows={browsers} />
 		<Breakdown title="Sistemas" rows={oses} />
@@ -141,3 +167,18 @@ const label = d === 1 ? 'últimas 24 h' : `últimos ${d} días`;
 		<Breakdown title="Idiomas" rows={langs} />
 	</div>
 </Admin>
+
+<style>
+	.todo {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		align-items: center;
+		margin: 0 0 1rem;
+	}
+	.todo a {
+		padding: 0.25rem 0.8rem;
+		font-size: 0.82rem;
+		text-decoration: none;
+	}
+</style>

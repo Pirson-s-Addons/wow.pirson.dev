@@ -67,6 +67,7 @@ export const prerender = false;
 </style>
 
 <script>
+	import { countryName, placeName, type Place } from '../../../lib/place';
 	type Here = { path: string; title: string; since: number; country: string | null; city: string | null; browser: string; os: string; device: string; user: string | null };
 	type Ev = { ts: string; type: string; path: string; country: string | null; city: string | null; device: string; browser: string; text: string | null; anon: boolean };
 	type Live = { now: number; online: Here[]; anon5: number; perMinute: number[]; feed: Ev[] };
@@ -79,7 +80,7 @@ export const prerender = false;
 		e.append(...kids.filter((k) => k !== null));
 		return e;
 	};
-	const place = (r: { city: string | null; country: string | null }) => [r.city, r.country].filter(Boolean).join(', ') || '—';
+	const place = (r: Place) => placeName(r) ?? '—';
 	const ago = (ms: number) => {
 		const s = Math.max(0, Math.round(ms / 1000));
 		return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
@@ -139,7 +140,7 @@ export const prerender = false;
 		);
 		$<HTMLElement>('[data-online-empty]').hidden = d.online.length > 0;
 		ranked($('[data-pages]'), count(d.online.map((v) => v.path)));
-		ranked($('[data-countries]'), count(d.online.map((v) => v.country ?? '—')));
+		ranked($('[data-countries]'), count(d.online.map((v) => countryName(v.country) ?? '—')));
 
 		$('[data-feed]').replaceChildren(
 			...d.feed.map((e) =>

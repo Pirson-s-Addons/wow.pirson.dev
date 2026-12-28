@@ -100,6 +100,8 @@ const count = (cat: string) => list.filter((c) => c.cat === cat).length;
 		const s = document.createElement('script');
 		s.type = 'module';
 		s.src = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js';
+		s.integrity = 'sha384-sr9b4Ux0WhAUGclJ0ym0FSY2zSOMmNSn0bP/SA0e6bNCrpn/5W3QL8mm+LdlQMKw';
+		s.crossOrigin = 'anonymous';
 		s.dataset.viewer = '';
 		return s;
 	}
