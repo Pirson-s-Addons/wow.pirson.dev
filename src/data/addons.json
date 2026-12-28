@@ -23,7 +23,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 160544,
+		"downloads": 160965,
 		"version": "5.01",
 		"wago": "mNwwdzNo"
 	},
@@ -79,7 +79,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 108142,
+		"downloads": 108207,
 		"version": "2.21",
 		"wago": "aN0aAa6j"
 	},
@@ -107,7 +107,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 93304,
+		"downloads": 93372,
 		"version": "1.11",
 		"wago": "qGYB8eNg"
 	},
@@ -135,7 +135,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 77054,
+		"downloads": 77135,
 		"version": "1.18",
 		"wago": "aNerpX62"
 	},
@@ -146,7 +146,7 @@
 		"repo": "SealTimersForever",
 		"url": "https://www.curseforge.com/wow/addons/seal-timers-forever",
 		"cf": 1701053,
-		"color": "#c77dff",
+		"color": "#ff8000",
 		"cat": [
 			"Interface",
 			"Interfaz"
@@ -163,7 +163,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 27198,
+		"downloads": 27217,
 		"version": "1.17",
 		"wago": "b6mznqKP"
 	},
@@ -203,7 +203,7 @@
 				"Classic Era"
 			]
 		],
-		"downloads": 23966,
+		"downloads": 24002,
 		"version": "1.10",
 		"wago": "qGZAMoKd"
 	},
@@ -239,7 +239,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 12001,
+		"downloads": 12005,
 		"version": "1.20",
 		"wago": "kGr0w76y"
 	},
@@ -267,7 +267,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 7417,
+		"downloads": 7418,
 		"version": "1.08",
 		"wago": "5NRgP163"
 	},
@@ -278,7 +278,7 @@
 		"repo": "DRTrackerForever",
 		"url": "https://www.curseforge.com/wow/addons/dr-tracker-forever",
 		"cf": 1744981,
-		"color": "#4aa3ff",
+		"color": "#c77dff",
 		"cat": [
 			"PvP",
 			"JcJ"
@@ -295,7 +295,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 5614,
+		"downloads": 5628,
 		"version": "1.06",
 		"wago": "QNl4xENe"
 	},
@@ -323,7 +323,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 3831,
+		"downloads": 3835,
 		"version": "1.05",
 		"wago": "vNAWA8Ko"
 	},
@@ -351,7 +351,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 3086,
+		"downloads": 3089,
 		"version": "1.13",
 		"wago": "56nboD69"
 	},
@@ -407,7 +407,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 1668,
+		"downloads": 1669,
 		"version": "1.09",
 		"wago": "XKqEPwKy"
 	},
@@ -435,7 +435,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 1396,
+		"downloads": 1398,
 		"version": "1.14",
 		"wago": "n6VYJqNd"
 	},
@@ -475,7 +475,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 1186,
+		"downloads": 1188,
 		"version": "1.12",
 		"wago": "ANz7E264"
 	},
@@ -507,7 +507,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 931,
+		"downloads": 933,
 		"version": "1.11",
 		"wago": "rNkgXBNa"
 	},
@@ -631,7 +631,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 709,
+		"downloads": 713,
 		"version": "1.05",
 		"wago": "qKQglqNx"
 	},
@@ -659,8 +659,8 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 483,
-		"version": "1.09",
+		"downloads": 484,
+		"version": "1.10",
 		"wago": "b6XydBKp"
 	},
 	{
