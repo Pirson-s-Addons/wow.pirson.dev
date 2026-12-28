@@ -442,6 +442,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 		setCard(null);
 		if (n && !(here && count(here, n))) flyTo(richest(n)[0]);
 	};
+	const everything = () => (look(''), canvas.current?.focus({ preventScroll: true })); // the button pressed goes away
 	const toggle = (ids: string[], on: boolean) =>
 		setOff((o) => {
 			const next = new Set(o);
@@ -596,7 +597,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 				{card.kind === 'node' && (
 					<>
 						{nodes[card.node].loot.length > 0 && <Loot of={nodes[card.node]} l={l} lang={lang} most={4} />}
-						{node !== card.node && <button type="button" onClick={() => look(card.node)}>{t.only}</button>}
+						{node === card.node ? <button type="button" onClick={everything}>{t.back}</button> : <button type="button" onClick={() => look(card.node)}>{t.only}</button>}
 					</>
 				)}
 				{mark?.kind === 'door' && <a className="wmap-go" href={(mark.data as Door).url}>{t.openDoor}</a>}
@@ -645,6 +646,13 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 			<canvas ref={canvas} tabIndex={0} role="application" aria-label={t.map} aria-describedby="wmap-keys" />
 			<p id="wmap-keys" hidden>{t.keys}</p>
 			<i className="wmap-cross" ref={cross} aria-hidden="true" />
+			{info && (
+				<p className="wmap-only">
+					<img src={`/icons/${info.icon}.webp`} alt="" width="28" height="28" />
+					<span>{t.just} <b>{info.name[l]}</b></span>
+					<button type="button" onClick={everything}>{t.all}</button>
+				</p>
+			)}
 			{tip && !card && (
 				<p className="wmap-tip" data-left={tip.left || undefined} style={{ left: tip.x, top: tip.y }} aria-hidden="true"><b>{tip.lines[0]}</b>{tip.lines[1]}</p>
 			)}
@@ -743,6 +751,7 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 					{info && (
 						<section>
 							<h3 className="wmap-title"><img src={`/icons/${info.icon}.webp`} alt="" width="32" height="32" />{info.name[l]}</h3>
+							<button type="button" onClick={everything}>{t.back}</button>
 							{t.skill[info.kind] && <p>{t.skill[info.kind]}{info.skill > 0 && ` ${info.skill}`}</p>}
 							{info.loot.length > 0 && <Loot of={info} l={l} lang={lang} />}
 							<h4>{t.most}</h4>
@@ -751,7 +760,6 @@ export default function WorldMap({ lang, doors, classes }: { lang: Lang; doors: 
 									<li key={z}><button type="button" aria-current={z === here || undefined} onClick={() => flyTo(z)}>{zones[z].name[l]} <small style={{ color: levelColor(zones[z].levels, level) }}>{span(zones[z].levels)}</small><span>{zones[z].count[node]}</span></button></li>
 								))}
 							</ul>
-							<button type="button" onClick={() => setNode('')}>{t.back}</button>
 						</section>
 					)}
 

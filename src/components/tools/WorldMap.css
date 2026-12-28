@@ -407,6 +407,37 @@ body:has(.wmap) .th.th .th-addon img {
 	color: var(--muted);
 }
 
+/* only one resource on the map: which one, and the way back, always in sight */
+.wmap .wmap-only {
+	position: absolute;
+	inset: 0.75rem 4.25rem auto 22rem;
+	display: flex;
+	gap: 0.6rem;
+	align-items: center;
+	width: fit-content;
+	max-width: calc(100% - 26.25rem);
+	margin-inline: auto;
+	padding: 0.35rem 0.35rem 0.35rem 0.6rem;
+	line-height: 1.25;
+	background: rgb(18 16 26 / 0.96);
+	border: 1px solid var(--gold);
+	border-radius: 10px;
+	box-shadow: 0 6px 20px rgb(0 0 0 / 0.5);
+}
+.wmap-only b {
+	color: #fff;
+}
+.wmap .wmap-only button {
+	flex: none;
+	font-weight: 700;
+	color: #241600;
+	background: var(--gold);
+	border-color: transparent;
+}
+.wmap .wmap-only ~ .wmap-said {
+	top: 4.5rem;
+}
+
 /* the buttons, the notices, the names under the pointer */
 .wmap-tools {
 	position: absolute;
@@ -575,6 +606,15 @@ body:has(.wmap) .th.th .th-addon img {
 	.wmap .wmap-more {
 		display: block;
 		flex: none;
+	}
+	.wmap .wmap-only {
+		inset-inline-start: 0.75rem;
+		max-width: none;
+		margin-inline: 0;
+		font-size: 0.9rem;
+	}
+	.wmap .wmap-only button {
+		min-height: 2.75rem;
 	}
 	.wmap-card,
 	.wmap-card[data-below] {

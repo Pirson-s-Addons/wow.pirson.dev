@@ -5,6 +5,7 @@ import pg from 'pg';
 import { docsLoader, i18nLoader } from '@astrojs/starlight/loaders';
 import { docsSchema, i18nSchema } from '@astrojs/starlight/schema';
 import { blogSchema } from 'starlight-blog/schema';
+import { withGalleries } from './lib/gallery';
 
 // The home and the install guide stay as files (they are mostly components); addon guides and blog posts
 // come from the database (table page, edited at /admin/content/). Published copies only: a build is a publish.
@@ -37,12 +38,14 @@ function pagesLoader(): Loader {
 					// where the file would be: Starlight's sidebar and starlight-blog place entries by it, and its
 					// Markdown plugins (:::caution boxes, heading links) only run on files of the docs folder
 					const filePath = `src/content/docs/${r.id}.md`;
+					const rendered = await ctx.renderMarkdown(r.body, { fileURL: new URL(filePath, ctx.config.root) });
+					if (r.data.addon) rendered.html = withGalleries(rendered.html, r.id.startsWith('es/'));
 					ctx.store.set({
 						id: r.id,
 						data: await ctx.parseData({ id: r.id, data: raw }),
 						body: r.body,
 						filePath,
-						rendered: await ctx.renderMarkdown(r.body, { fileURL: new URL(filePath, ctx.config.root) }),
+						rendered,
 						digest: ctx.generateDigest(JSON.stringify(r)),
 					});
 				}

@@ -1,6 +1,6 @@
 ---
 // The top of an addon's guide: the frame of every page (PageHead) with the addon's numbers and the three ways to get it.
-// Its script turns runs of screenshots in the guide into a gallery with a full-screen viewer.
+// Its script moves the guide's galleries (src/lib/gallery.ts) and opens its pictures full screen.
 import addons from '../data/addons.json';
 import Crumbs from './Crumbs.astro';
 import PageHead from './PageHead.astro';
@@ -39,45 +39,107 @@ const get = [
 	</div>
 </PageHead>
 
-<dialog class="ah-viewer" data-ah-viewer>
-	<form method="dialog"><button class="ah-close" aria-label={es ? 'Cerrar' : 'Close'}>×</button></form>
-	<img alt="" data-ah-viewer-img />
-	<p data-ah-viewer-cap></p>
+<dialog class="ah-viewer not-content" data-ah-viewer aria-label={es ? 'Capturas a pantalla completa' : 'Full-screen screenshots'}>
+	<div data-ah-view></div>
+	<form method="dialog"><button class="ah-close" aria-label={es ? 'Cerrar' : 'Close'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></form>
 </dialog>
 
 <script>
-	// runs of screenshot paragraphs -> one horizontal gallery; any guide image opens the viewer
-	const md = document.querySelector('.sl-markdown-content');
-	if (md) {
-		const isShot = (el: Element | null) => el?.tagName === 'P' && el.children.length === 1 && el.firstElementChild!.tagName === 'IMG' && el.textContent!.trim() === '';
-		for (const p of [...md.querySelectorAll(':scope > p')]) {
-			if (!isShot(p) || isShot(p.previousElementSibling)) continue;
-			const run = [p];
-			while (isShot(run.at(-1)!.nextElementSibling)) run.push(run.at(-1)!.nextElementSibling!);
-			if (run.length < 2) continue;
-			const g = document.createElement('div');
-			g.className = 'ah-gallery not-content';
-			p.before(g);
-			for (const r of run) {
-				const fig = document.createElement('figure');
-				const img = r.firstElementChild as HTMLImageElement;
-				fig.append(img);
-				if (img.alt) fig.insertAdjacentHTML('beforeend', `<figcaption></figcaption>`), (fig.lastElementChild!.textContent = img.alt);
-				g.append(fig);
-				r.remove();
-			}
+	// What the galleries of the guide do (their HTML: src/lib/gallery.ts), and the full-screen view, which is the same gallery again.
+	import { gallery } from '../lib/gallery';
+
+	const still = matchMedia('(prefers-reduced-motion: reduce)');
+	const $ = <T extends HTMLElement>(el: ParentNode, q: string) => el.querySelector<T>(q)!;
+
+	function wire(el: HTMLElement, open: (i: number) => void, empty = () => {}) {
+		const track = $(el, '.ah-track'), slides = [...track.children] as HTMLElement[], n = slides.length;
+		const thumbs = [...el.querySelectorAll('.ah-thumbs button')];
+		const [name, place] = $(el, '.ah-cap').children;
+		let at = 0, goal = -1, frame = 0; // goal: where a button is taking it, until it gets there
+		const spot = (i: number) => Math.min(slides[i].offsetLeft - slides[0].offsetLeft, track.scrollWidth - track.clientWidth);
+		const off = (i: number) => Math.abs(spot(i) - track.scrollLeft);
+		const mark = (i: number) => {
+			if (i === at) return;
+			slides[at].removeAttribute('data-on'), thumbs[at].removeAttribute('aria-current');
+			slides[i].setAttribute('data-on', ''), thumbs[i].setAttribute('aria-current', 'true');
+			name.textContent = slides[i].querySelector('img')!.alt;
+			place.textContent = `${i + 1} / ${n}`;
+			at = i;
+		};
+		const nearest = () => mark(slides.reduce((a, _, i) => (off(i) < off(a) ? i : a), 0));
+		const go = (i: number, smooth = Math.abs(i - at) < 3 && !still.matches) => {
+			mark(i);
+			goal = off(i) > 2 ? i : -1;
+			track.scrollTo({ left: spot(i), behavior: smooth ? 'smooth' : 'instant' });
+		};
+		const step = (d: number) => go((at + d + n) % n);
+		const settle = () => {
+			if (goal >= 0 && off(goal) > 2) return; // the end of an earlier scroll: this one is on its way
+			goal = -1;
+			nearest();
+		};
+		track.addEventListener('scroll', () => goal < 0 && (frame ||= requestAnimationFrame(() => ((frame = 0), nearest()))), { passive: true });
+		if ('onscrollend' in window) track.addEventListener('scrollend', settle);
+		else {
+			let wait = 0;
+			track.addEventListener('scroll', () => (clearTimeout(wait), (wait = window.setTimeout(settle, 120))), { passive: true });
 		}
-		const viewer = document.querySelector<HTMLDialogElement>('[data-ah-viewer]')!;
-		const vImg = viewer.querySelector<HTMLImageElement>('[data-ah-viewer-img]')!;
-		const vCap = viewer.querySelector<HTMLElement>('[data-ah-viewer-cap]')!;
-		md.addEventListener('click', (e) => {
-			const img = (e.target as HTMLElement).closest('img');
-			if (!img || img.closest('a')) return;
-			vImg.src = img.src;
-			vImg.alt = img.alt;
-			vCap.textContent = img.alt;
-			viewer.showModal();
+		new ResizeObserver(() => go(at, false)).observe(track); // a turned phone keeps its picture
+		// a finger, the wheel or a key takes over from the button
+		for (const e of ['pointerdown', 'wheel', 'keydown']) track.addEventListener(e, () => (goal = -1), { passive: true });
+		el.addEventListener('click', (e) => {
+			const on = (e.target as Element).closest<HTMLElement>('button, .ah-slide');
+			if (!on) return;
+			if (on.dataset.step) return step(+on.dataset.step);
+			if ('full' in on.dataset) return open(at);
+			const thumb = thumbs.indexOf(on), slide = slides.indexOf(on);
+			if (thumb >= 0) go(thumb);
+			else if (slide !== at) go(slide);
+			else (e.target as Element).tagName === 'IMG' ? open(at) : empty();
 		});
-		viewer.addEventListener('click', (e) => e.target === viewer && viewer.close());
+		return { go, step, slide: () => slides[at], at: () => at };
 	}
+
+	const viewer = $<HTMLDialogElement>(document, '[data-ah-viewer]');
+	const room = $(viewer, '[data-ah-view]');
+	let inside: ReturnType<typeof wire> | undefined, page: ReturnType<typeof wire> | undefined;
+	function show(section: HTMLElement, i: number, from: HTMLElement | null, owner?: ReturnType<typeof wire>) {
+		room.replaceChildren(section);
+		inside = wire(section, () => {}, () => viewer.close());
+		page = owner;
+		const next = $<HTMLButtonElement>(section, '[data-step="1"]');
+		next.autofocus = true;
+		const swap = () => {
+			viewer.showModal();
+			inside!.go(i, false);
+		};
+		if (!from || still.matches || !document.startViewTransition) return swap();
+		// the picture grows from its place in the page
+		from.style.viewTransitionName = 'shot';
+		let to: HTMLElement;
+		document.startViewTransition(async () => {
+			from.style.viewTransitionName = '';
+			swap();
+			to = inside!.slide().querySelector('img')!;
+			await (to as HTMLImageElement).decode().catch(() => {});
+			to.style.viewTransitionName = 'shot';
+		}).finished.finally(() => (to.style.viewTransitionName = ''));
+	}
+	viewer.addEventListener('keydown', (e) => {
+		const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+		if (d) (e.preventDefault(), inside?.step(d));
+	});
+	viewer.addEventListener('close', () => (page?.go(inside!.at(), false), room.replaceChildren())); // the page stays on the last one seen
+
+	for (const el of document.querySelectorAll<HTMLElement>('.sl-markdown-content .ah-gallery')) {
+		const g = wire(el, (i) => show(el.cloneNode(true) as HTMLElement, i, g.slide().querySelector('img'), g));
+	}
+	// a picture on its own in the guide opens too
+	$(document, '.sl-markdown-content')?.addEventListener('click', (e) => {
+		const img = e.target as HTMLImageElement;
+		if (img.tagName !== 'IMG' || img.closest('a, .ah-gallery')) return;
+		const box = document.createElement('div');
+		box.innerHTML = gallery([img.outerHTML], document.documentElement.lang === 'es');
+		show(box.firstElementChild as HTMLElement, 0, img);
+	});
 </script>
