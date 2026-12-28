@@ -1,4 +1,5 @@
 // @ts-check
+import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightBlog from 'starlight-blog';
@@ -14,6 +15,9 @@ export default defineConfig({
 	vite: { server: { watch: { ignored: ['**/.claude/**'] } } },
 	security: { allowedDomains: [{ hostname: 'wow.pirson.dev', protocol: 'https' }] },
 	integrations: [
+		// ours, so Starlight leaves its own out: that one looks for each page's translations among all the others, minutes with
+		// 69,000 pages, and every page already names them (hreflang)
+		sitemap(),
 		starlight({
 			title: "Pirson's Addons",
 			description: 'Guides for WoW addons by Pirson: WoW Forever, MoP Classic and more.',
@@ -33,6 +37,9 @@ export default defineConfig({
 			// no editLink: database pages carry their own editUrl to /admin/content/ (content.config.ts)
 			lastUpdated: true,
 			customCss: ['./src/styles/custom.css'],
+			// The index of guides and blog posts is made by "npm run build" once Astro has ended, and only from their folders (a new
+			// one goes in its --glob): Starlight's opens the 69,000 atlas pages too, and the server runs out of memory.
+			pagefind: false,
 			routeMiddleware: './src/routeData.ts',
 			components: {
 				Hero: './src/components/Hero.astro',
