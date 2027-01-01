@@ -23,7 +23,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 163522,
+		"downloads": 163928,
 		"version": "5.01",
 		"wago": "mNwwdzNo"
 	},
@@ -79,7 +79,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 112675,
+		"downloads": 113206,
 		"version": "2.22",
 		"wago": "aN0aAa6j"
 	},
@@ -107,7 +107,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 94282,
+		"downloads": 94450,
 		"version": "1.11",
 		"wago": "qGYB8eNg"
 	},
@@ -135,7 +135,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 78251,
+		"downloads": 78460,
 		"version": "1.18",
 		"wago": "aNerpX62"
 	},
@@ -163,7 +163,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 27638,
+		"downloads": 27724,
 		"version": "1.17",
 		"wago": "b6mznqKP"
 	},
@@ -203,7 +203,7 @@
 				"Classic Era"
 			]
 		],
-		"downloads": 24535,
+		"downloads": 24670,
 		"version": "1.10",
 		"wago": "qGZAMoKd"
 	},
@@ -239,7 +239,7 @@
 				"TBC Classic"
 			]
 		],
-		"downloads": 12082,
+		"downloads": 12103,
 		"version": "1.20",
 		"wago": "kGr0w76y"
 	},
@@ -267,7 +267,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 7435,
+		"downloads": 7443,
 		"version": "1.08",
 		"wago": "5NRgP163"
 	},
@@ -295,7 +295,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 5800,
+		"downloads": 5827,
 		"version": "1.06",
 		"wago": "QNl4xENe"
 	},
@@ -323,7 +323,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 3883,
+		"downloads": 3894,
 		"version": "1.05",
 		"wago": "vNAWA8Ko"
 	},
@@ -351,7 +351,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 3186,
+		"downloads": 3199,
 		"version": "1.13",
 		"wago": "56nboD69"
 	},
@@ -407,7 +407,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 1685,
+		"downloads": 1686,
 		"version": "1.09",
 		"wago": "XKqEPwKy"
 	},
@@ -435,7 +435,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 1419,
+		"downloads": 1425,
 		"version": "1.14",
 		"wago": "n6VYJqNd"
 	},
@@ -507,7 +507,7 @@
 				"MoP Classic"
 			]
 		],
-		"downloads": 944,
+		"downloads": 948,
 		"version": "1.11",
 		"wago": "rNkgXBNa"
 	},
@@ -543,41 +543,9 @@
 				"Wrath Classic"
 			]
 		],
-		"downloads": 843,
+		"downloads": 844,
 		"version": "1.12",
 		"wago": "nKWwaqKE"
-	},
-	{
-		"id": "ea",
-		"slug": "move-extra-action-button",
-		"name": "Move Extra Action Button",
-		"repo": "MoveExtraActionButton",
-		"url": "https://www.curseforge.com/wow/addons/move-extra-action-button",
-		"cf": 1439079,
-		"color": "#1eff00",
-		"cat": [
-			"Interface",
-			"Interfaz"
-		],
-		"one": [
-			"Move the Extra Action Button anywhere",
-			"Mueve el botón de acción extra"
-		],
-		"en": "Move the Extra Action Button and the alternate power bar anywhere on screen.",
-		"es": "Mueve el botón de acción extra y la barra de poder alternativo donde quieras.",
-		"clients": [
-			[
-				"MoP Classic",
-				"MoP Classic"
-			],
-			[
-				"TBC Classic",
-				"TBC Classic"
-			]
-		],
-		"downloads": 768,
-		"version": "1.06",
-		"wago": "RNL4X0No"
 	},
 	{
 		"id": "pr",
@@ -631,9 +599,41 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 757,
+		"downloads": 770,
 		"version": "1.05",
 		"wago": "qKQglqNx"
+	},
+	{
+		"id": "ea",
+		"slug": "move-extra-action-button",
+		"name": "Move Extra Action Button",
+		"repo": "MoveExtraActionButton",
+		"url": "https://www.curseforge.com/wow/addons/move-extra-action-button",
+		"cf": 1439079,
+		"color": "#1eff00",
+		"cat": [
+			"Interface",
+			"Interfaz"
+		],
+		"one": [
+			"Move the Extra Action Button anywhere",
+			"Mueve el botón de acción extra"
+		],
+		"en": "Move the Extra Action Button and the alternate power bar anywhere on screen.",
+		"es": "Mueve el botón de acción extra y la barra de poder alternativo donde quieras.",
+		"clients": [
+			[
+				"MoP Classic",
+				"MoP Classic"
+			],
+			[
+				"TBC Classic",
+				"TBC Classic"
+			]
+		],
+		"downloads": 769,
+		"version": "1.06",
+		"wago": "RNL4X0No"
 	},
 	{
 		"id": "ai",
@@ -799,7 +799,7 @@
 				"Legado (WoD a Shadowlands)"
 			]
 		],
-		"downloads": 177,
+		"downloads": 178,
 		"version": "1.03",
 		"wago": "ZKxO836k"
 	},
@@ -827,7 +827,7 @@
 				"WoW Forever"
 			]
 		],
-		"downloads": 17,
+		"downloads": 19,
 		"version": "1.01",
 		"wago": "nKWew4NE"
 	}
